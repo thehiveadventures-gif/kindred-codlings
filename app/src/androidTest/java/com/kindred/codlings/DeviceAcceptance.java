@@ -42,6 +42,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 check(repository.healthy(), "AtomicFile world loaded");
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
+                if ("keyboard".equals(phase)) {
+                  keyboard(repository, target);
+                  finishResult(result, true);
+                  return;
+                }
                 if ("media".equals(phase)) {
                   media(repository, target);
                   finishResult(result, true);
@@ -187,6 +192,70 @@ public final class DeviceAcceptance extends Instrumentation {
             },
             "kindred-device-acceptance")
         .start();
+  }
+
+  private void keyboard(WorldRepository repository, Context target) throws Exception {
+    Activity chat =
+        startActivitySync(
+            new Intent(target, ConversationActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    waitForIdleSync();
+    try (android.os.ParcelFileDescriptor.AutoCloseInputStream output =
+        new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            getUiAutomation()
+                .executeShellCommand("settings put secure show_ime_with_hard_keyboard 1"))) {
+      byte[] buffer = new byte[128];
+      while (output.read(buffer) != -1) {}
+    }
+    runOnMainSync(
+        () -> {
+          EditText field = firstInput(chat.getWindow().getDecorView());
+          field.requestFocus();
+          field.setText("A keyboard visibility check");
+          ((android.view.inputmethod.InputMethodManager)
+                  target.getSystemService(Context.INPUT_METHOD_SERVICE))
+              .showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        });
+    long until = System.currentTimeMillis() + 10_000;
+    final boolean[] visible = {false};
+    do {
+      runOnMainSync(
+          () -> {
+            android.view.WindowInsets insets =
+                chat.getWindow().getDecorView().getRootWindowInsets();
+            visible[0] = insets != null && insets.isVisible(android.view.WindowInsets.Type.ime());
+          });
+      if (visible[0]) break;
+      Thread.sleep(200);
+    } while (System.currentTimeMillis() < until);
+    check(visible[0], "Android soft keyboard opened for conversation");
+    Thread.sleep(400);
+    saveScreenshot(target, "conversation-keyboard.png");
+    final boolean[] usable = {false};
+    runOnMainSync(
+        () -> {
+          TextView send = find(chat.getWindow().getDecorView(), "Send");
+          android.graphics.Rect rect = new android.graphics.Rect();
+          boolean shown = send.getGlobalVisibleRect(rect);
+          android.view.WindowInsets insets = chat.getWindow().getDecorView().getRootWindowInsets();
+          int keyboardHeight = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+          int screenHeight =
+              ((android.view.WindowManager) chat.getSystemService(Context.WINDOW_SERVICE))
+                  .getCurrentWindowMetrics()
+                  .getBounds()
+                  .height();
+          int[] position = new int[2];
+          send.getLocationOnScreen(position);
+          usable[0] =
+              shown
+                  && rect.height() >= send.getHeight() * .95
+                  && position[1] + send.getHeight() <= screenHeight - keyboardHeight + 2;
+        });
+    check(usable[0], "Conversation Send stays fully visible above the keyboard");
+    runOnMainSync(
+        () -> {
+          chat.getWindow().getInsetsController().hide(android.view.WindowInsets.Type.ime());
+          chat.finish();
+        });
   }
 
   private void media(WorldRepository repository, Context target) throws Exception {

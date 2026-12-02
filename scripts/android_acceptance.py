@@ -17,13 +17,18 @@ def adb(*args):
 adb("install", "-r", app)
 adb("install", "-r", tests)
 adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
-for phase in ("exercise", "verify-restart", "media", "external-features"):
+for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features"):
     if phase == "verify-restart":
         adb("shell", "am", "force-stop", "com.kindred.codlings")
     output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
                  "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
     pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
     print(output)
+    if phase == "keyboard":
+        try:
+            adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
+        except RuntimeError:
+            pass  # The instrumentation result reports a missing screenshot as a failure.
     if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
         raise SystemExit(f"Android acceptance failed: {phase}")
 
