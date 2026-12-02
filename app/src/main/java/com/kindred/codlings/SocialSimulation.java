@@ -13,6 +13,7 @@ public final class SocialSimulation {
             if(!"Biome".equals(c.optString("home")))continue;
             long last=c.optLong("lastSocialDay",-1);
             long today=nowMillis/day;
+            if(last>today)continue; // Clock rollback must not replay or move the checkpoint backward.
             if(last<0)last=today-1;
             long steps=Math.min(7,Math.max(0,today-last));
             for(long d=today-steps+1;d<=today;d++) {
