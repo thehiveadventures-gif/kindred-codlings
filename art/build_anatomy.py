@@ -97,7 +97,7 @@ for prefix in ['eyeBlink', 'mouthSmile']:
     for i in ids: floats([(a+b)*.1 for a,b in zip(left[i],right[i])])
 for face in triangles:
     for i,uv in face: integer(index[i]); floats(uvs[uv])
-target = OUT / 'anatomy-v1.bin.gz'
+target = OUT / 'anatomy-v1.knd'
 target.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
 # Original, tileable procedural microstructure. No third-party texture or image service.
 rng = random.Random(129834)

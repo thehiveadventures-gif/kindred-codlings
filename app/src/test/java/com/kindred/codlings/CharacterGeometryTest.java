@@ -10,7 +10,7 @@ import org.junit.Test;
 public class CharacterGeometryTest {
   private CharacterGeometry.Source source() throws Exception {
     return new CharacterGeometry.Source(
-        new FileInputStream("src/main/assets/characters/anatomy-v1.bin.gz"));
+        new FileInputStream("src/main/assets/characters/anatomy-v1.knd"));
   }
 
   private JSONObject codling(String barcode, String genre, String gender, int stage)
@@ -97,5 +97,31 @@ public class CharacterGeometryTest {
       fail("Corruption accepted");
     } catch (IOException expected) {
     }
+  }
+
+  @Test
+  public void accessoryWindingAgreesWithItsLightingNormals() throws Exception {
+    CharacterGeometry g = new CharacterGeometry(source(), codling("036000291452", "Fantasy", "Female", 2));
+    int checked = 0;
+    for (int i = 0; i < g.indices.length; i += 3) {
+      int a = (g.indices[i] & 65535) * CharacterGeometry.STRIDE;
+      int b = (g.indices[i + 1] & 65535) * CharacterGeometry.STRIDE;
+      int c = (g.indices[i + 2] & 65535) * CharacterGeometry.STRIDE;
+      float material = g.vertices[a + 22];
+      if (material < 4 || material > 10) continue;
+      float[] u = new float[3], v = new float[3], normal = new float[3];
+      for (int k = 0; k < 3; k++) {
+        u[k] = g.vertices[b + k] - g.vertices[a + k];
+        v[k] = g.vertices[c + k] - g.vertices[a + k];
+        normal[k] = g.vertices[a + 3 + k] + g.vertices[b + 3 + k] + g.vertices[c + 3 + k];
+      }
+      float[] face = CharacterGeometry.cross(u, v);
+      double area = Math.sqrt(face[0] * face[0] + face[1] * face[1] + face[2] * face[2]);
+      if (area < 1e-10) continue;
+      float dot = face[0] * normal[0] + face[1] * normal[1] + face[2] * normal[2];
+      assertTrue("Accessory material " + material + " has an inward-facing surface", dot >= -1e-9);
+      checked++;
+    }
+    assertTrue(checked > 5000);
   }
 }

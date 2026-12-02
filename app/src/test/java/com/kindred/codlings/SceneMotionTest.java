@@ -8,6 +8,28 @@ import org.junit.Test;
 
 public class SceneMotionTest {
   @Test
+  public void fourNurseryPlacesAreDistinctAndDoNotChangeSavedState() throws Exception {
+    JSONObject c = new JSONObject().put("id", "nest-resident")
+        .put("needs", new JSONObject().put("energy", 20));
+    String saved = c.toString();
+    List<SceneMotion.Pose> poses = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      SceneMotion.Pose a = SceneMotion.nest(i, c), empty = SceneMotion.nest(i, null);
+      assertEquals(a.x, empty.x, 0);
+      assertEquals(a.z, empty.z, 0);
+      assertEquals("sleep", a.action);
+      assertEquals(0, a.speed, 0);
+      assertTrue(Math.abs(a.x) < 3.1 && Math.abs(a.z) < 2.5);
+      for (SceneMotion.Pose other : poses)
+        assertTrue(Math.hypot(a.x - other.x, a.z - other.z) > 1.8);
+      poses.add(a);
+    }
+    assertEquals(saved, c.toString());
+    try { SceneMotion.nest(4, c); fail("A fifth Nursery place was allowed"); }
+    catch (IllegalArgumentException expected) { }
+  }
+
+  @Test
   public void sharedMovementIsDeterministicBoundedAndSeparatesResidents() throws Exception {
     List<JSONObject> c = new ArrayList<>();
     for (int i = 0; i < 4; i++) c.add(new JSONObject().put("id", "resident-" + i));

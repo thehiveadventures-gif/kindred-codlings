@@ -138,6 +138,10 @@ public final class CharacterGeometry {
         y += p[id + 1] / 3;
         z += p[id + 2] / 3;
       }
+      // The opaque tunic replaces its covered torso surface; anatomical details
+      // must not protrude through clothing when a genome changes the body shape.
+      if (y > joints[4] - .16f && y < joints[10] - .035f && Math.abs(x) < broad * .21f)
+        continue;
       int material = 0;
       if (y < waist) material = y < ankle + .16f ? 2 : 1;
       else if (y < joints[3 * 3 + 1] - .06f && Math.abs(x) < broad * .205f)
@@ -186,6 +190,8 @@ public final class CharacterGeometry {
         b.index(existing);
       }
     }
+    // A separate, loose garment bridges the anatomical surface instead of painting it.
+    b.tunic(p, joints, broad, a.robot);
     float[] head = joint(4);
     float eyeY = joints[20 * 3 + 1], eyeZ = joints[20 * 3 + 2];
     // Sculpted scalp, opaque layered locks and eyebrows fit the altered skull.
@@ -491,7 +497,62 @@ public final class CharacterGeometry {
     }
 
     void quad(int a, int b, int c, int d) {
-      for (int i : new int[] {a, b, c, a, c, d}) index(i);
+      triangle(a, b, c);
+      triangle(a, c, d);
+    }
+
+    void triangle(int a, int b, int c) {
+      int ia = a * STRIDE, ib = b * STRIDE, ic = c * STRIDE;
+      float ux = v[ib] - v[ia], uy = v[ib + 1] - v[ia + 1], uz = v[ib + 2] - v[ia + 2];
+      float vx = v[ic] - v[ia], vy = v[ic + 1] - v[ia + 1], vz = v[ic + 2] - v[ia + 2];
+      float nx = v[ia + 3] + v[ib + 3] + v[ic + 3];
+      float ny = v[ia + 4] + v[ib + 4] + v[ic + 4];
+      float nz = v[ia + 5] + v[ib + 5] + v[ic + 5];
+      boolean inward = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz < 0;
+      index(a);
+      index(inward ? c : b);
+      index(inward ? b : c);
+    }
+
+    void tunic(float[] anatomy, float[] joints, float broad, boolean armor) {
+      int rings = 24, slices = 48, start = size / STRIDE;
+      float hem = joints[4] - .16f, collar = joints[10] - .035f, centerZ = joints[8];
+      float chestDepth = .14f;
+      for (int i = 0; i < anatomy.length; i += 3)
+        if (anatomy[i + 1] > joints[4] + .12f && anatomy[i + 1] < collar - .04f
+            && Math.abs(anatomy[i]) < .14f * broad)
+          chestDepth = Math.max(chestDepth, Math.abs(anatomy[i + 2] - centerZ));
+      float[] widths = new float[rings + 1], depths = new float[rings + 1];
+      for (int j = 0; j <= rings; j++) {
+        float t = j / (float) rings, curve = (float)Math.sin(Math.PI * t);
+        float neck = Math.max(0, Math.min(1, (t - .76f) / .24f));
+        neck = neck * neck * (3 - 2 * neck);
+        widths[j] = ((.18f + .025f * curve) * (1 - neck) + .078f * neck) * broad;
+        depths[j] = (.139f + (chestDepth - .115f) * curve) * (1 - neck) + .076f * neck;
+        if (j < 4) widths[j] *= 1.06f;
+      }
+      float step = (collar - hem) / rings;
+      for (int j = 0; j <= rings; j++) {
+        float t = j / (float) rings, y = hem + t * (collar - hem);
+        int lo = Math.max(0, j - 1), hi = Math.min(rings, j + 1);
+        float dx = (widths[hi] - widths[lo]) / ((hi - lo) * step);
+        float dz = (depths[hi] - depths[lo]) / ((hi - lo) * step);
+        for (int i = 0; i <= slices; i++) {
+          double theta = i * Math.PI * 2 / slices;
+          float x = (float)Math.cos(theta), z = (float)Math.sin(theta);
+          float fold = (float)Math.sin(theta * 12) * .003f * (1 - t);
+          float[] n = {x / widths[j], -dx / widths[j] * x * x - dz / depths[j] * z * z, z / depths[j]};
+          normalize(n, 0);
+          float upper = Math.max(0, Math.min(1, (y - joints[4]) / Math.max(.1f, joints[7] - joints[4])));
+          vertex(new float[] {x * (widths[j] + fold), y, centerZ + z * (depths[j] + fold)}, n,
+              i / (float)slices, t, new float[] {1, 2, 0, 0}, new float[] {1 - upper, upper, 0, 0},
+              new float[3], new float[3], armor ? 3 : 1);
+        }
+      }
+      for (int j = 0; j < rings; j++) for (int i = 0; i < slices; i++) {
+        int a = start + j * (slices + 1) + i;
+        quad(a, a + slices + 1, a + slices + 2, a + 1);
+      }
     }
 
     void sphere(float[] center, float[] r, int mat, int bone, int slices, int rings) {

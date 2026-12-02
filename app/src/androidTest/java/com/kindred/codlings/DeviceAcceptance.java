@@ -40,10 +40,30 @@ public final class DeviceAcceptance extends Instrumentation {
                 Context target = getTargetContext();
                 WorldRepository repository = WorldRepository.get(target);
                 check(repository.healthy(), "AtomicFile world loaded");
+                if ("prepare-upgrade".equals(phase)) {
+                  prepareUpgrade(repository, target);
+                  finishResult(result, true);
+                  return;
+                }
+                if ("verify-upgrade".equals(phase)) {
+                  String expected = target.getSharedPreferences("upgrade-acceptance", Context.MODE_PRIVATE)
+                      .getString("world", "");
+                  check(!expected.isEmpty() && sameJson(new JSONObject(expected), new JSONObject(repository.export())),
+                      "Install-over retains every UUID, genome, memory, conversation, relationship, care value and journal entry");
+                  check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("quiet", false),
+                      "Install-over retains saved settings");
+                  finishResult(result, true);
+                  return;
+                }
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
                 if ("graphics".equals(phase)) {
                   graphics(target);
+                  finishResult(result, true);
+                  return;
+                }
+                if ("game-ui".equals(phase)) {
+                  gameUi(repository, target);
                   finishResult(result, true);
                   return;
                 }
@@ -191,6 +211,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 runOnMainSync(chat::finish);
                 finishResult(result, true);
               } catch (Throwable e) {
+                try {
+                  saveScreenshot(getTargetContext(), "acceptance-failure.png");
+                } catch (Throwable captureError) {
+                  evidence.append("Failure screenshot unavailable: ").append(captureError).append('\n');
+                }
                 result.putString(
                     "stream",
                     evidence + "FAIL " + e + "\n" + android.util.Log.getStackTraceString(e));
@@ -265,6 +290,47 @@ public final class DeviceAcceptance extends Instrumentation {
         });
   }
 
+  private void prepareUpgrade(WorldRepository repository, Context target) throws Exception {
+    long now = System.currentTimeMillis();
+    repository.mutate(candidate -> {
+      JSONObject c = WorldState.genesis(candidate, Collections.singletonList("036000291452"), "Fantasy", "Female", now);
+      c.put("name", "Nox-B171"); // Synthetic fixture, never the owner's phone save.
+      JSONObject neighbor = WorldState.genesis(candidate, Collections.singletonList("4006381333931"), "Robotic", "Male", now);
+      WorldState.selectPrimary(candidate, c.getString("id"));
+      CodlingLife.care(c, "Attention", now);
+      OfflineConversation.saveTurn(c, "remember this upgrade check", "A saved test memory.", "local", now);
+      c.getJSONObject("relationships").put(neighbor.getString("id"), new JSONObject()
+          .put("friendship", 42).put("affection", 23).put("rivalry", 0).put("compatibility", 65));
+    });
+    check(target.getSharedPreferences("upgrade-acceptance", Context.MODE_PRIVATE).edit()
+        .putString("world", repository.export()).commit(), "Previous release persisted a populated synthetic Nox world");
+    check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+        .putBoolean("quiet", true).commit(), "Previous release persisted settings");
+    evidence.append("BASELINE ").append(target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName).append('\n');
+  }
+
+  private static boolean sameJson(Object a, Object b) throws JSONException {
+    if (a instanceof JSONObject && b instanceof JSONObject) {
+      JSONObject left = (JSONObject) a, right = (JSONObject) b;
+      if (left.length() != right.length()) return false;
+      Iterator<String> keys = left.keys();
+      while (keys.hasNext()) {
+        String key = keys.next();
+        if (!right.has(key) || !sameJson(left.get(key), right.get(key))) return false;
+      }
+      return true;
+    }
+    if (a instanceof JSONArray && b instanceof JSONArray) {
+      JSONArray left = (JSONArray) a, right = (JSONArray) b;
+      if (left.length() != right.length()) return false;
+      for (int i = 0; i < left.length(); i++) if (!sameJson(left.get(i), right.get(i))) return false;
+      return true;
+    }
+    if (a instanceof Number && b instanceof Number)
+      return Double.compare(((Number) a).doubleValue(), ((Number) b).doubleValue()) == 0;
+    return Objects.equals(a, b);
+  }
+
   private void graphics(Context target) throws Exception {
     Activity activity =
         startActivitySync(
@@ -313,6 +379,162 @@ public final class DeviceAcceptance extends Instrumentation {
       runOnMainSync(view[0]::onPause);
     }
     runOnMainSync(activity::finish);
+  }
+
+  private void tapResident(SceneView view, int index) throws Exception {
+    float[] point = view.scene.screenPoints[index];
+    int[] origin = new int[2];
+    runOnMainSync(() -> view.getLocationOnScreen(origin));
+    long down = android.os.SystemClock.uptimeMillis();
+    for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action,
+          origin[0] + point[0], origin[1] + point[1], 0);
+      event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted resident touch " + action);
+      event.recycle();
+    }
+    waitForIdleSync();
+  }
+
+  private void orbitAndPinch(SceneView view) throws Exception {
+    int[] origin = new int[2];
+    runOnMainSync(() -> view.getLocationOnScreen(origin));
+    float x = origin[0] + view.getWidth() * .5f, y = origin[1] + view.getHeight() * .5f;
+    long down = android.os.SystemClock.uptimeMillis();
+    int[] actions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP};
+    float[] offsets = {0, 70, 0, 0};
+    for (int i = 0; i < actions.length; i++) {
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), actions[i], x + offsets[i], y, 0);
+      event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted orbit event " + i);
+      event.recycle();
+      Thread.sleep(30);
+    }
+    MotionEvent.PointerProperties[] props = {new MotionEvent.PointerProperties(), new MotionEvent.PointerProperties()};
+    for (int i = 0; i < 2; i++) { props[i].id = i; props[i].toolType = MotionEvent.TOOL_TYPE_FINGER; }
+    int[] pinchActions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+        MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE,
+        MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), MotionEvent.ACTION_UP};
+    down = android.os.SystemClock.uptimeMillis();
+    for (int i = 0; i < pinchActions.length; i++) {
+      int pointers = i == 0 || i == pinchActions.length - 1 ? 1 : 2;
+      MotionEvent.PointerCoords[] coords = {new MotionEvent.PointerCoords(), new MotionEvent.PointerCoords()};
+      for (int finger = 0; finger < 2; finger++) {
+        coords[finger].x = x + (finger == 0 ? -1 : 1) * (i == 2 ? 140 : i == 3 && finger == 1 ? 160 : 80);
+        coords[finger].y = y; coords[finger].pressure = 1; coords[finger].size = 1;
+      }
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), pinchActions[i], pointers,
+          props, coords, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted pinch event " + i);
+      event.recycle();
+      Thread.sleep(30);
+    }
+    waitForIdleSync();
+  }
+
+  private void gameUi(WorldRepository repository, Context target) throws Exception {
+    Activity activity = startActivitySync(new Intent(target, MainActivity.class)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    click(activity, "Home");
+    SceneView home = scene(activity);
+    waitFrame(home);
+    check(home.scene.habitatMode && home.scene.screenPoints.length == 1,
+        "Game home focuses the Primary in a real 3D habitat");
+    JSONObject original = WorldState.primary(repository.snapshot());
+    String id = original.getString("id"), genome = original.getString("genome");
+    int care = original.optInt("care");
+    saveSceneScreenshot(target, home, "game-home.png");
+    tapResident(home, 0);
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
+        "Tapping the home Codling persists attention exactly once");
+    orbitAndPinch(scene(activity));
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
+        "Orbit and pinch gestures never trigger accidental care");
+    click(activity, "Care");
+    click(activity, "Feed");
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 2,
+        "Quick care tray performs and saves the selected action");
+    check(id.equals(WorldState.primary(repository.snapshot()).optString("id"))
+        && genome.equals(FamilyLife.find(repository.snapshot(), id).optString("genome")),
+        "Game interactions preserve the Primary UUID and genome");
+    repository.mutate(candidate -> {
+      if (HabitatPolicy.count(candidate, "Nursery") == 4)
+        for (int i = candidate.size() - 1; i >= 0; i--)
+          if ("Nursery".equals(candidate.get(i).optString("home")) && !candidate.get(i).optBoolean("primary")) {
+            WorldState.transfer(candidate, candidate.get(i).optString("id"), "Sanctuary", System.currentTimeMillis());
+            break;
+          }
+    });
+    click(activity, "Nursery");
+    SceneView nursery = scene(activity);
+    waitFrame(nursery);
+    check(nursery.scene.nurseryMode, "Nursery renders four recognizable 3D nests");
+    int count = HabitatPolicy.count(repository.snapshot(), "Nursery");
+    check(count > 0 && count < 4, "Nursery fixture has both occupied and empty places");
+    for (int i = 0; i < 4; i++) {
+      View nest = activity.getWindow().getDecorView().findViewWithTag("nursery-place-" + i);
+      check(nest != null && nest.isFocusable() && nest.getContentDescription() != null,
+          "Nursery place " + (i + 1) + " has a keyboard and accessibility control");
+    }
+    saveSceneScreenshot(target, nursery, "game-nursery.png");
+    tapResident(nursery, 0);
+    waitFrame(scene(activity));
+    check(!scene(activity).scene.nurseryMode, "Tapping a Nursery resident opens their profile safely");
+    click(activity, "Home");
+    click(activity, "Nursery");
+    runOnMainSync(() -> activity.getWindow().getDecorView()
+        .findViewWithTag("nursery-place-" + count).performClick());
+    waitForIdleSync();
+    check(firstInput(activity.getWindow().getDecorView()) != null,
+        "An empty nest opens working Barcode Genesis");
+    click(activity, "More");
+    click(activity, "Settings & permissions");
+    runOnMainSync(() -> {
+      TextView toggle = find(activity.getWindow().getDecorView(), "Reduce motion in habitats and character previews");
+      if (!((Switch)toggle).isChecked()) toggle.performClick();
+    });
+    check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("reducedMotion", false),
+        "Reduced-motion preference is saved through its real control");
+    click(activity, "Home");
+    waitFrame(scene(activity));
+    check(scene(activity).scene.reducedMotion, "New habitats honor reduced motion");
+    WorldState.validate(repository.snapshot());
+    runOnMainSync(activity::finish);
+  }
+
+  private void saveSceneScreenshot(Context target, SceneView view, String name) throws Exception {
+    android.graphics.Rect viewport = new android.graphics.Rect();
+    runOnMainSync(() -> view.getGlobalVisibleRect(viewport));
+    check(viewport.width() > 0 && viewport.height() > 0, "Habitat viewport is visible");
+    long until = System.currentTimeMillis() + 10_000;
+    do {
+      Bitmap bitmap = getUiAutomation().takeScreenshot();
+      if (bitmap != null) {
+        int samples = 0, visible = 0;
+        Set<Integer> palette = new HashSet<>();
+        for (int y = Math.max(0, viewport.top + 12); y < Math.min(bitmap.getHeight(), viewport.bottom - 12); y += 8)
+          for (int x = Math.max(0, viewport.left + 12); x < Math.min(bitmap.getWidth(), viewport.right - 12); x += 8) {
+            int pixel = bitmap.getPixel(x, y);
+            int r = android.graphics.Color.red(pixel), g = android.graphics.Color.green(pixel), b = android.graphics.Color.blue(pixel);
+            samples++;
+            if (Math.abs(r - 11) + Math.abs(g - 18) + Math.abs(b - 27) > 45) {
+              visible++;
+              palette.add((r / 16 << 8) | (g / 16 << 4) | (b / 16));
+            }
+          }
+        if (visible > samples / 20 && palette.size() > 6) {
+          try (FileOutputStream output = new FileOutputStream(new File(target.getExternalFilesDir(null), name))) {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
+          }
+          bitmap.recycle();
+          check(true, "Composited habitat pixels are visible in " + name);
+          return;
+        }
+        bitmap.recycle();
+      }
+      Thread.sleep(100);
+    } while (System.currentTimeMillis() < until);
+    throw new AssertionError("Blank composited habitat screenshot: " + name);
   }
 
   private void media(WorldRepository repository, Context target) throws Exception {
@@ -533,7 +755,7 @@ public final class DeviceAcceptance extends Instrumentation {
         && System.currentTimeMillis() < until) Thread.sleep(200);
     check(
         view.scene.failure.isEmpty() && view.scene.ready && view.scene.hasFrame(),
-        "OpenGL ES scene produced a frame on Android");
+        "OpenGL ES scene produced a frame on Android (ready=" + view.scene.ready + ", failure=" + view.scene.failure + ")");
   }
 
   private void check(boolean value, String name) {
