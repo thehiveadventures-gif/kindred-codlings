@@ -1,3 +1,12 @@
+## Interactive continuation — December 2, 2026, approximately 09:52 Central
+
+- Read canonical pipeline, ledger, and issue #1; inspected source and Forge live worker registry. Four Forge agents report available=false; no Kindred job queued. No spending or Faith changes.
+- **Verified** push-triggered GitHub Actions run [46908520527](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46908520527), conclusion success, for transactional Genesis/care commit `b322f30b0f4dd192a44034b0a8fd4997bbb0891b`. This is CI only, not Galaxy/device testing.
+- Fixed offline simulation startup to deep-copy Codlings, persist the simulated snapshot first, and replace live residents only after successful write: `533e77970697d9b115af173b4a077a2da4ae4d87`. Failed writes now preserve the existing in-memory snapshot and disable mutations for recovery.
+- Prevented system-clock rollback from rewinding `lastSocialDay` and replaying already-accounted days: `3d9475345e203f893d794d30724d2c1f27f87c28`. Added regression tests for clock rollback and repeated seven-day replay: `b331c117371600d88035cc69748a888c560faa8c`.
+- **Verification pending** for the three new commits: initial push-run lookup for `b331c117371600d88035cc69748a888c560faa8c` returned no runs yet. No new APK digest, emulator, or physical Galaxy result. Do not label these commits green.
+- **Next:** inspect push-triggered Actions for `b331c117371600d88035cc69748a888c560faa8c` and this ledger commit, repair any failure; add failure-injection tests for transactional persistence using an extracted testable coordinator; obtain inner APK SHA-256/signature and physical GPU/camera acceptance when available.
+
 ## Scheduled recovery cycle — December 2, 2026, 08:56 Central
 
 - Read authoritative pipeline, ledger, and issue #1 first. Issue opening body remains stale. Checked Forge worker registry: four registered workers, all `available=false`; no Kindred job queued.
