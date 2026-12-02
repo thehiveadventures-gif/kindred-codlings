@@ -2,7 +2,7 @@
 
 **Born from a code. Raised by you.** An Android barcode companion ecosystem, developed with $0 additional expenditure.
 
-The integrated **0.3.0 Living World Alpha** implements barcode Genesis, distinct procedural 3D characters, a four-resident shared biome, persistent personality and care, autonomous relationships and inherited offspring, conversation, an optional overlay and a living wallpaper. It remains a prerelease until physical Samsung Galaxy S26 / Android 17 acceptance is completed.
+The integrated **0.3.1 Living World Alpha** implements barcode Genesis, distinct procedural 3D characters, a four-resident shared biome, persistent personality and care, autonomous relationships and inherited offspring, conversation, an optional overlay and a living wallpaper. It remains a prerelease until physical Samsung Galaxy S26 / Android 17 acceptance is completed.
 
 - [Release candidate and phone acceptance](docs/RELEASE_CANDIDATE.md)
 - [Current recovery ledger](docs/RECOVERY_LEDGER.md)

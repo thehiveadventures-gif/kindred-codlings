@@ -1,3 +1,10 @@
+## Keyboard regression found and repaired — December 2, 2026
+
+- Published verified 0.3.0 alpha from commit `6db40c3fe624f700b235c5346a094164445a2f24`, Actions **46933007499**. Both JVM variants passed all 59 cases; release lint had zero errors; four Android suites passed (shared scene/lifecycle, restart, real selected-gallery URI and backup transfer, real overlay drag/Close and wallpaper preview/pause). Actual APK SHA-256 `3be531bf67db6f97d1288d678606763655968f051cd835f971d803422e24041b`. Direct APK delivered for early phone testing. Release certificate remains the stable Kindred certificate.
+- Additional keyboard regression at test-only commit `d6048c71e76b696f70f6acf31e765ab35638839f`, Actions **46933900605**, found a real 0.3.0 defect: software keyboard opens but covers the conversation Send control. Preserve this failed result; publication was disabled for that test run. Existing positive tests are not proof of keyboard usability.
+- Implemented a 0.3.1 patch: explicit edge-to-edge inset handling uses the larger of system-bar and IME bottom insets; the conversation 3D preview temporarily hides while typing so the message and Send controls have room. Raised version code to **4**, version name **0.3.1-living-world-alpha**, preserving package, schema and signing identity. A new release is required; never overwrite the 0.3.0 release.
+- Next: verify the 0.3.1 patch in the full five-suite public-runner pipeline, publish only after success, deliver the updated APK and exact verification details, update issue #1 and this ledger, and clear the interactive lease. User has been given the 0.3.0 download link and asked for the indispensable physical Galaxy opening/data check; no physical result has been received yet.
+
 ## Verified living-world Android acceptance — December 2, 2026, 11:00 Central
 
 - Integrated implementation committed as `d896e5c34bc9185278c505edd429ff21b3122ff7`.

@@ -94,7 +94,17 @@ public final class Ui {
     return e;
   }
 
+  public interface KeyboardState {
+    void changed(boolean visible);
+  }
+
   public static void insets(Activity activity, View target) {
+    insets(activity, target, null);
+  }
+
+  public static void insets(Activity activity, View target, KeyboardState keyboard) {
+    if (Build.VERSION.SDK_INT >= 30) activity.getWindow().setDecorFitsSystemWindows(false);
+
     activity.getWindow().setStatusBarColor(BG);
     activity.getWindow().setNavigationBarColor(BG);
     int left = target.getPaddingLeft(),
@@ -106,7 +116,10 @@ public final class Ui {
           if (Build.VERSION.SDK_INT >= 30) {
             android.graphics.Insets b =
                 i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            v.setPadding(left + b.left, top + b.top, right + b.right, bottom + b.bottom);
+            int ime = i.getInsets(WindowInsets.Type.ime()).bottom;
+            v.setPadding(
+                left + b.left, top + b.top, right + b.right, bottom + Math.max(b.bottom, ime));
+            if (keyboard != null) keyboard.changed(i.isVisible(WindowInsets.Type.ime()));
           } else
             v.setPadding(
                 left + i.getSystemWindowInsetLeft(),

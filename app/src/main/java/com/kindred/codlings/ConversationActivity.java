@@ -43,7 +43,13 @@ public final class ConversationActivity extends Activity implements RecognitionL
     root.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
     root.setBackgroundColor(Ui.BG);
     setContentView(root);
-    Ui.insets(this, root);
+    Ui.insets(
+        this,
+        root,
+        visible -> {
+          if (scene != null)
+            scene.setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
+        });
     root.addView(Ui.title(this, c.optString("name")));
     scene = new SceneView(this, Collections.singletonList(c), false, false, null);
     root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 150)));

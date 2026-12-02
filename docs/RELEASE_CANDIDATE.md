@@ -1,4 +1,4 @@
-# Kindred 0.3.0 — Living World Alpha
+# Kindred 0.3.1 — Living World Alpha
 
 An integrated playable candidate for Android. **Physical Galaxy S26 / Android 17 acceptance remains open.** This is a prerelease, not a declaration that every device criterion has passed.
 
@@ -19,7 +19,7 @@ An integrated playable candidate for Android. **Physical Galaxy S26 / Android 17
 
 ## Save and update compatibility
 
-The delivered candidate is a non-debuggable release APK. Instrumentation is run against that exact release APK using the same dedicated signing identity. Package `com.kindred.codlings`; version code **3**, version name **0.3.0-living-world-alpha**. Installs over stable-key 0.2.0 without uninstalling. The install-over emulator test preserved an individual created and cared for through the 0.2 UI, including UUID, genome, care and first evolution. Legacy v1/v2 preferences remain untouched; the new v3 world uses Android AtomicFile and publishes mutations only after the candidate has been written.
+The delivered candidate is a non-debuggable release APK. Instrumentation is run against that exact release APK using the same dedicated signing identity. Package `com.kindred.codlings`; version code **4**, version name **0.3.1-living-world-alpha**. Installs over stable-key 0.2.0 or 0.3.0 without uninstalling. The 0.3.1 patch keeps Send above the software keyboard and makes room for text conversation by hiding the 3D preview while typing. The install-over emulator test preserved an individual created and cared for through the 0.2 UI, including UUID, genome, care and first evolution. Legacy v1/v2 preferences remain untouched; the new v3 world uses Android AtomicFile and publishes mutations only after the candidate has been written.
 
 The signing certificate SHA-256 is `8f2a081495846994dff972991e488c79b90d44a9694cb7577097e46856c107b5`. The private signing bundle is stored as a private repository Actions secret, never in source or artifacts. Old 0.1 runner-created APKs had ephemeral keys; compatibility with those artifacts is not guaranteed. **Do not uninstall or clear data to resolve a signing conflict.**
 
