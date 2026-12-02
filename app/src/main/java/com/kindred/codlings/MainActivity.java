@@ -43,7 +43,7 @@ public final class MainActivity extends Activity {
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
         button("My Codlings",this::showCollection);
         button("Living Biome",this::showBiome);
-        root.addView(text("Genesis prototype • local saves • procedural creatures. Camera scan, voice and autonomous social life are not yet enabled.",13));
+        root.addView(text("Genesis prototype • local saves • procedural creatures. Camera/gallery barcode import available; voice and autonomous relationships are not yet enabled.",13));
     }
     private void showCreate(){
         base("BARCODE GENESIS");
