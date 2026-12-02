@@ -1,3 +1,12 @@
+## Persistent-worker activation work — December 1, 2026
+
+- Inspected Forge source and live hosted worker registry. All four listed Forge workers report `available=false`; there is no verified always-on host.
+- Created safe Windows worker launcher in Catalyst Forge main branch commit `40b63f1e075e6daa61c1832660ebb9779db25277`, `scripts/start-windows-worker.ps1`. It requires preexisting authenticated process environment and local Qwen model; it does not register startup or store secrets.
+- Created activation/acceptance runbook in Forge main commit `0da9762cd22c662cf06c097f024a20dfbb06ccef`, `docs/WINDOWS_UNATTENDED_WORKER.md`. Actual persistent Windows activation still requires an authorized PC execution session and safe credential provision.
+- Added Kindred JVM tests for simulation replay idempotency, 7-day catch-up, nursery exclusion and deterministic outcomes, commit `fb632af35caa81ada6dc6be0de3e602705a7db9a`; real JSON dependency commit `0983fdd33f11b9b15444db7ad0169bcf559001c5`.
+- Latest Android CI runs `46804309142` and `46804300438` pending when checked; inspect their results and fix failures.
+- **Do not claim 24/7 worker active** until actual unattended job success after authoring session. Forge currently accepts only its own repository; Kindred cannot yet be directly processed by Forge.
+
 ## Autonomous production pipeline established — December 1, 2026
 
 - Added executable ordered backlog and coordination contract at `docs/AUTONOMOUS_PIPELINE.md`, commit `74e743554acedd388eb6fbda6de62ed7a127f670`.
