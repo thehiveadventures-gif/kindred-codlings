@@ -1,6 +1,6 @@
 {
-  "owner": "interactive-work-20261202",
-  "branch": "feature/foundation-genesis-20261201",
-  "lease_until_utc": "2026-12-02T23:30:00Z",
-  "purpose": "Active detailed-character graphics implementation from S26 feedback. Scheduled runs retain read-only checks until this lease expires or is cleared."
+  "owner": "work-illustrated-village-20261202",
+  "branch": "feature/illustrated-village-20261202",
+  "lease_until_utc": "2026-12-03T01:30:00Z",
+  "purpose": "Active Warcodes-reference investigation and original illustrated village implementation following owner feedback. Production recovery PR4 merged. Other sessions verify independently; do not mutate this branch or start competing release while this lease is valid."
 }
