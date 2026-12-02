@@ -1,3 +1,10 @@
+## Autonomous production pipeline established — December 1, 2026
+
+- Added executable ordered backlog and coordination contract at `docs/AUTONOMOUS_PIPELINE.md`, commit `74e743554acedd388eb6fbda6de62ed7a127f670`.
+- Updated existing hourly Kindred automation `Automation_c5933756025c8191b7dfafdb75dc1966` to read plan first and execute successive unblocked tasks autonomously, not just report status.
+- Inspected Catalyst Forge current hosted state: persistent queue operational, but every registered worker reports `available=false`; Forge initially only supports its own repository. A truly continuous 24/7 Kindred worker is NOT verified. First operational priority is securing a safe $0 persistent worker and proving unattended job completion; scheduled GitHub-connected execution remains fallback.
+- User requests waking up to meaningful functional APK, not shell builds. Preserve strict acceptance and device verification.
+
 ## On-demand autonomous development run — December 1, 2026
 
 - User asked for continuous background development. Explained that chat cannot run indefinitely; enabled existing hourly recovery automation and invoked its run-now action. The invocation executed inline in chat, not as a verified always-on worker.
