@@ -14,6 +14,8 @@ import com.google.zxing.common.HybridBinarizer;
 
 public final class MainActivity extends Activity {
     private final ArrayList<JSONObject> codlings=new ArrayList<>();
+    private boolean storageHealthy=true;
+    private String storageWarning="";
     private static final int PICK_BARCODE_IMAGE=4401, CAPTURE_BARCODE=4402;
     private LinearLayout root, list;
     private EditText codeInput;
@@ -37,9 +39,10 @@ public final class MainActivity extends Activity {
     private void showHome(){
         base("KINDRED: CODLINGS");
         root.addView(text("Born from a code. Raised by you.",16));
+        if(!storageHealthy)root.addView(text("SAVE RECOVERY REQUIRED: "+storageWarning+" Existing data is protected; creation and care changes are disabled.",15));
         int nursery=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nursery++;
         root.addView(text("Your nursery: "+nursery+"/4 • Total Codlings: "+codlings.size(),19));
-        if(nursery<4) button("Create a Codling",this::showCreate);
+        if(nursery<4 && storageHealthy) button("Create a Codling",this::showCreate);
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
         button("My Codlings",this::showCollection);
         button("Living Biome",this::showBiome);
@@ -116,17 +119,17 @@ public final class MainActivity extends Activity {
         root.addView(text("Genome "+c.optString("genome").substring(0,16)+"…\nIdentity "+c.optString("id").substring(0,8)+"\nEvolution "+c.optInt("stage")+" • Care "+c.optInt("care"),13));
         String primary=getPreferences(MODE_PRIVATE).getString("primary-id","");
         root.addView(text(c.optString("id").equals(primary)?"★ Primary Codling":"Not primary",15));
-        button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
+        if(storageHealthy)button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
         root.addView(text("Mood "+c.optInt("mood",50)+"/100 • Daily offline mood changes (up to 7 days)",14));
         if(c.has("lastSocialEvent"))root.addView(text("Latest activity: "+c.optString("lastSocialEvent"),14));
         root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
-        button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
-        if("Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
+        if(storageHealthy)button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
+        if(storageHealthy && "Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
             int residents=0;for(JSONObject x:codlings)if("Biome".equals(x.optString("home")))residents++;
             if(residents>=4){new AlertDialog.Builder(this).setMessage("Biome full (4/4).").setPositiveButton("OK",null).show();return;}
             try{c.put("home","Biome");if(c.optInt("stage")==0)c.put("stage",1);save();showCodling(c);}catch(Exception ignored){}
         });
-        else button("Return to Nursery",()->{
+        else if(storageHealthy && !"Nursery".equals(c.optString("home"))) button("Return to Nursery",()->{
             int n=0;for(JSONObject x:codlings)if("Nursery".equals(x.optString("home")))n++;
             if(n>=4){new AlertDialog.Builder(this).setMessage("Nursery full (4/4).").setPositiveButton("OK",null).show();return;}
             try{c.put("home","Nursery");save();showCodling(c);}catch(Exception ignored){}
@@ -141,13 +144,28 @@ public final class MainActivity extends Activity {
         button("Back",this::showHome);
     }
     private void save(){
-        JSONArray a=new JSONArray();for(JSONObject c:codlings)a.put(c);
-        getPreferences(MODE_PRIVATE).edit().putString("codlings-v1",a.toString()).apply();
+        if(!storageHealthy)return;
+        try {
+            String encoded=CodlingStore.encode(codlings);
+            if(!getPreferences(MODE_PRIVATE).edit().putString("codlings-v2",encoded).commit())
+                throw new IllegalStateException("Android storage commit failed");
+        } catch(Exception e) {
+            storageHealthy=false;
+            storageWarning="Unable to write local snapshot. Do not clear app data.";
+            new AlertDialog.Builder(this).setTitle("Save not completed").setMessage(storageWarning).setPositiveButton("OK",null).show();
+        }
     }
     private void load(){
-        try{JSONArray a=new JSONArray(getPreferences(MODE_PRIVATE).getString("codlings-v1","[]"));
-            for(int i=0;i<a.length();i++)codlings.add(a.getJSONObject(i));
-        }catch(Exception ignored){}
+        String v2=getPreferences(MODE_PRIVATE).getString("codlings-v2",null);
+        String legacy=getPreferences(MODE_PRIVATE).getString("codlings-v1","[]");
+        try {
+            codlings.addAll(v2!=null?CodlingStore.decode(v2):CodlingStore.decodeLegacy(legacy));
+            // Preserve original v1 save as a rollback copy during migration.
+            if(v2==null && !codlings.isEmpty())save();
+        } catch(Exception e) {
+            storageHealthy=false;
+            storageWarning="Local save could not be decoded. Do not uninstall or clear app data.";
+        }
     }
     private static final class CreatureView extends View {
         private final String genome;private final Paint p=new Paint(3);
