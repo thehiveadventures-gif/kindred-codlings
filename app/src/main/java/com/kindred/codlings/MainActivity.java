@@ -33,8 +33,9 @@ public final class MainActivity extends Activity {
     private void showHome(){
         base("KINDRED: CODLINGS");
         root.addView(text("Born from a code. Raised by you.",16));
-        root.addView(text("Your nursery: "+codlings.size()+"/4",19));
-        if(codlings.size()<4) button("Create a Codling",this::showCreate);
+        int nursery=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nursery++;
+        root.addView(text("Your nursery: "+nursery+"/4 • Total Codlings: "+codlings.size(),19));
+        if(nursery<4) button("Create a Codling",this::showCreate);
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
         button("My Codlings",this::showCollection);
         button("Living Biome",this::showBiome);
@@ -48,11 +49,12 @@ public final class MainActivity extends Activity {
         root.addView(text("Gender",15));genderInput=spinner(genders);
         status=text("",14);root.addView(status);
         button("Generate Codling",()->{
-            String[] raw=codeInput.getText().toString().split("[,;\\\\n]+");
+            String[] raw=codeInput.getText().toString().split("[,;\\n]+");
             ArrayList<String> codes=new ArrayList<>();
             for(String entry:raw){String normalized=Genome.normalize(entry);if(!Genome.valid(normalized)){status.setText("Invalid UPC-A/EAN-13 barcode or checksum: "+normalized);return;}codes.add(normalized);}
             if(codes.isEmpty()){status.setText("Enter at least one barcode.");return;}
-            if(codlings.size()>=4){status.setText("Nursery full.");return;}
+            int nurseryCount=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nurseryCount++;
+            if(nurseryCount>=4){status.setText("Nursery full.");return;}
             try{
                 String genre=genreInput.getSelectedItem().toString(),gender=genderInput.getSelectedItem().toString();
                 String genome=Genome.hash(codes,genre,gender);
