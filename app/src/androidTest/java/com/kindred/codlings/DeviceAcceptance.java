@@ -62,6 +62,11 @@ public final class DeviceAcceptance extends Instrumentation {
                   finishResult(result, true);
                   return;
                 }
+                if ("game-ui".equals(phase)) {
+                  gameUi(repository, target);
+                  finishResult(result, true);
+                  return;
+                }
                 if ("keyboard".equals(phase)) {
                   keyboard(repository, target);
                   finishResult(result, true);
@@ -373,6 +378,88 @@ public final class DeviceAcceptance extends Instrumentation {
       saveScreenshot(target, "graphics-" + genre.toLowerCase(Locale.ROOT) + ".png");
       runOnMainSync(view[0]::onPause);
     }
+    runOnMainSync(activity::finish);
+  }
+
+  private void tapResident(SceneView view, int index) throws Exception {
+    float[] point = view.scene.screenPoints[index];
+    int[] origin = new int[2];
+    runOnMainSync(() -> view.getLocationOnScreen(origin));
+    long down = android.os.SystemClock.uptimeMillis();
+    for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action,
+          origin[0] + point[0], origin[1] + point[1], 0);
+      event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted resident touch " + action);
+      event.recycle();
+    }
+    waitForIdleSync();
+  }
+
+  private void gameUi(WorldRepository repository, Context target) throws Exception {
+    Activity activity = startActivitySync(new Intent(target, MainActivity.class)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    click(activity, "Home");
+    SceneView home = scene(activity);
+    waitFrame(home);
+    check(home.scene.habitatMode && home.scene.screenPoints.length == 1,
+        "Game home focuses the Primary in a real 3D habitat");
+    JSONObject original = WorldState.primary(repository.snapshot());
+    String id = original.getString("id"), genome = original.getString("genome");
+    int care = original.optInt("care");
+    saveScreenshot(target, "game-home.png");
+    tapResident(home, 0);
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
+        "Tapping the home Codling persists attention exactly once");
+    click(activity, "Care");
+    click(activity, "Feed");
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 2,
+        "Quick care tray performs and saves the selected action");
+    check(id.equals(WorldState.primary(repository.snapshot()).optString("id"))
+        && genome.equals(FamilyLife.find(repository.snapshot(), id).optString("genome")),
+        "Game interactions preserve the Primary UUID and genome");
+    repository.mutate(candidate -> {
+      if (HabitatPolicy.count(candidate, "Nursery") == 4)
+        for (int i = candidate.size() - 1; i >= 0; i--)
+          if ("Nursery".equals(candidate.get(i).optString("home")) && !candidate.get(i).optBoolean("primary")) {
+            WorldState.transfer(candidate, candidate.get(i).optString("id"), "Sanctuary", System.currentTimeMillis());
+            break;
+          }
+    });
+    click(activity, "Nursery");
+    SceneView nursery = scene(activity);
+    waitFrame(nursery);
+    check(nursery.scene.nurseryMode, "Nursery renders four recognizable 3D nests");
+    int count = HabitatPolicy.count(repository.snapshot(), "Nursery");
+    check(count > 0 && count < 4, "Nursery fixture has both occupied and empty places");
+    for (int i = 0; i < 4; i++) {
+      View nest = activity.getWindow().getDecorView().findViewWithTag("nursery-place-" + i);
+      check(nest != null && nest.isFocusable() && nest.getContentDescription() != null,
+          "Nursery place " + (i + 1) + " has a keyboard and accessibility control");
+    }
+    saveScreenshot(target, "game-nursery.png");
+    tapResident(nursery, 0);
+    waitFrame(scene(activity));
+    check(!scene(activity).scene.nurseryMode, "Tapping a Nursery resident opens their profile safely");
+    click(activity, "Home");
+    click(activity, "Nursery");
+    runOnMainSync(() -> activity.getWindow().getDecorView()
+        .findViewWithTag("nursery-place-" + count).performClick());
+    waitForIdleSync();
+    check(firstInput(activity.getWindow().getDecorView()) != null,
+        "An empty nest opens working Barcode Genesis");
+    click(activity, "More");
+    click(activity, "Settings & permissions");
+    runOnMainSync(() -> {
+      TextView toggle = find(activity.getWindow().getDecorView(), "Reduce motion in habitats and character previews");
+      if (!((Switch)toggle).isChecked()) toggle.performClick();
+    });
+    check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("reducedMotion", false),
+        "Reduced-motion preference is saved through its real control");
+    click(activity, "Home");
+    waitFrame(scene(activity));
+    check(scene(activity).scene.reducedMotion, "New habitats honor reduced motion");
+    WorldState.validate(repository.snapshot());
     runOnMainSync(activity::finish);
   }
 

@@ -1,3 +1,10 @@
+## Native habitat and four-place Nursery — December 2, 2026
+
+- Graphics refinement commit **`1fcd6be7d8427ae245bea8e996d7fa4584746e49`**, Actions **46980967015**, passed both JVM variants (**64 distinct cases each**), release lint/identity/asset checks and all eight API35 Android phases. Inspected the actual four genre captures; hair/accessory lighting now works. Smoothed the new garment silhouette further for the next candidate; that additional source change still requires verification.
+- Implemented the first native game-interface slice: Primary-focused scenic 3D home, real tap-for-attention, compact Mood/Energy/Satiety display, quick care tray, Talk/Explore, icon navigation, four actual 3D nursery nests with direct resident selection and keyboard/TalkBack alternatives. Empty places open existing Genesis. One shared renderer/surface; original world/identity/storage invariants retained. Added saved Reduced Motion setting and respect for Android's animation setting.
+- Preparing **0.5.0-living-habitat-alpha**, version code **6**, combining the recovered graphics with home/Nursery. No 0.4.0 release has been published or overwritten. The additional game-ui Android phase exercises real injected resident touches, persisted care exactly once, UUID/genome preservation, nursery/empty-place navigation and reduced motion. Implementation is not a passing claim; full candidate verification is next.
+- Work remains isolated from the still-reserved production branch in PR #4. After green Android checks: inspect captures, publish the signed versioned APK, record exact digest/run, and link the new authoritative checkpoint from the canonical issue. Full six-screen game-UI acceptance and physical Galaxy testing remain open.
+
 ## Independent graphics recovery — December 2, 2026
 
 - Production head `e8c239e13918ecc5b1ef80eae986a55ba86cfad9` and its valid execution lease are preserved. Recovery work is isolated on `repair/graphics-recovery-20261202`, [PR #4](https://github.com/thehiveadventures-gif/kindred-codlings/pull/4); hourly recovery is enabled. No Faith changes or expenditure.

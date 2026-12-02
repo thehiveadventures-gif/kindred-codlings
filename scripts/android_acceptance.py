@@ -43,8 +43,8 @@ def phase_result(phase):
     return output
 
 def run_phases():
-    for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
-        if phase in ("verify-restart", "graphics"):
+    for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui"):
+        if phase in ("verify-restart", "graphics", "game-ui"):
             adb("shell", "am", "force-stop", "com.kindred.codlings")
         phase_result(phase)
         if phase == "keyboard":
@@ -54,6 +54,9 @@ def run_phases():
         if phase == "graphics":
             for genre in ("demonic", "fantasy", "robotic", "angelic"):
                 adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
+        if phase == "game-ui":
+            for screen in ("home", "nursery"):
+                adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/game-{screen}.png", f"android-acceptance-game-{screen}.png")
 
 try:
     accept()

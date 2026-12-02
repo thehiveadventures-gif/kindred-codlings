@@ -18,6 +18,8 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
   public volatile String failure = "";
   public volatile float yaw = 0, pitch = 26, distance = 8;
   public volatile boolean ready;
+  public volatile boolean habitatMode, nurseryMode, reducedMotion;
+  private final long stillTime = System.currentTimeMillis();
   public volatile float[][] screenPoints = new float[0][];
   public volatile List<SceneMotion.Pose> lastPoses = Collections.emptyList();
   private final float[] projection = new float[16],
@@ -43,6 +45,8 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
     this.residents = new ArrayList<>(residents);
     this.shared = shared;
     this.transparent = transparent;
+    reducedMotion = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        .getBoolean("reducedMotion", false) || !android.animation.ValueAnimator.areAnimatorsEnabled();
     for (JSONObject c : residents) bodies.add(new CodlingAppearance(c));
     distance = shared ? 9.2f : 3.8f;
     pitch = shared ? 38 : 12;
@@ -121,8 +125,8 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
     GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
     if (!ready) return;
     try {
-      long now = System.currentTimeMillis();
-      float seconds = now % 1_000_000 / 1000f;
+      long now = reducedMotion ? stillTime : System.currentTimeMillis();
+      float seconds = reducedMotion ? 0 : now % 1_000_000 / 1000f;
       float rad = (float) Math.toRadians(yaw), elevation = (float) Math.toRadians(pitch);
       float target = shared ? .5f : .82f;
       cameraPosition[0] = (float) (distance * Math.sin(rad) * Math.cos(elevation));
@@ -145,15 +149,17 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       GLES20.glEnableVertexAttribArray(posHandle);
       GLES20.glEnableVertexAttribArray(normalHandle);
       Matrix.setIdentityM(actor, 0);
-      if (shared)
+      if (shared || habitatMode)
         environment(residents.isEmpty() ? "Fantasy" : residents.get(0).optString("genre"), seconds);
+      if (nurseryMode) nursery();
       List<SceneMotion.Pose> poses =
-          shared ? SceneMotion.shared(residents, now) : new ArrayList<>();
+          shared && !nurseryMode ? SceneMotion.shared(residents, now) : new ArrayList<>();
       float[][] points = new float[residents.size()][];
       for (int i = 0; i < residents.size(); i++) {
         JSONObject c = residents.get(i);
         SceneMotion.Pose p;
-        if (shared) p = poses.get(i);
+        if (nurseryMode) { p = SceneMotion.nest(i, c); poses.add(p); }
+        else if (shared) p = poses.get(i);
         else {
           p = new SceneMotion.Pose();
           p.action = c.optString("activity", "idle");
@@ -162,7 +168,7 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
           poses.add(p);
         }
         Matrix.setIdentityM(actor, 0);
-        Matrix.translateM(actor, 0, p.x, 0, p.z);
+        Matrix.translateM(actor, 0, p.x, nurseryMode ? .16f : 0, p.z);
         Matrix.rotateM(actor, 0, p.yaw, 0, 1, 0);
         float scale = bodies.get(i).scale;
         Matrix.scaleM(actor, 0, scale, scale, scale);
@@ -226,6 +232,25 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       program = 0;
     }
     ready = false;
+  }
+
+  private void nursery() {
+    for (int slot = 0; slot < 4; slot++) {
+      SceneMotion.Pose nest = SceneMotion.nest(slot, null);
+      draw(sphere, nest.x, .035f, nest.z, .83f, .12f, .68f,
+          new float[] {.35f, .23f, .15f, 1}, 0, 0, 0);
+      draw(sphere, nest.x, .14f, nest.z, .66f, .045f, .50f,
+          new float[] {.30f, .43f, .30f, 1}, 0, 0, 0);
+      for (int twig = 0; twig < 16; twig++) {
+        double angle = twig * Math.PI / 8;
+        draw(cube, nest.x + (float)Math.cos(angle) * .75f, .16f,
+            nest.z + (float)Math.sin(angle) * .60f, .15f, .035f, .045f,
+            new float[] {.50f, .36f, .22f, 1}, 0, -twig * 22.5f, 12);
+      }
+      if (slot >= residents.size())
+        draw(sphere, nest.x, .28f, nest.z, .10f, .15f, .10f,
+            new float[] {.73f, .65f, .39f, 1}, 0, 0, 0);
+    }
   }
 
   private void environment(String genre, float seconds) {

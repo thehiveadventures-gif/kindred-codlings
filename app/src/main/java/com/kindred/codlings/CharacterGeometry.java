@@ -511,29 +511,37 @@ public final class CharacterGeometry {
     }
 
     void tunic(float[] anatomy, float[] joints, float broad, boolean armor) {
-      int rings = 16, slices = 48, start = size / STRIDE;
+      int rings = 24, slices = 48, start = size / STRIDE;
       float hem = joints[4] - .16f, collar = joints[10] - .035f, centerZ = joints[8];
-      float band = (collar - hem) / rings;
+      float chestDepth = .14f;
+      for (int i = 0; i < anatomy.length; i += 3)
+        if (anatomy[i + 1] > joints[4] + .12f && anatomy[i + 1] < collar - .04f
+            && Math.abs(anatomy[i]) < .14f * broad)
+          chestDepth = Math.max(chestDepth, Math.abs(anatomy[i + 2] - centerZ));
+      float[] widths = new float[rings + 1], depths = new float[rings + 1];
+      for (int j = 0; j <= rings; j++) {
+        float t = j / (float) rings, curve = (float)Math.sin(Math.PI * t);
+        float neck = Math.max(0, Math.min(1, (t - .76f) / .24f));
+        neck = neck * neck * (3 - 2 * neck);
+        widths[j] = ((.18f + .025f * curve) * (1 - neck) + .078f * neck) * broad;
+        depths[j] = (.139f + (chestDepth - .115f) * curve) * (1 - neck) + .076f * neck;
+        if (j < 4) widths[j] *= 1.06f;
+      }
+      float step = (collar - hem) / rings;
       for (int j = 0; j <= rings; j++) {
         float t = j / (float) rings, y = hem + t * (collar - hem);
-        float rx = .13f * broad, rz = .105f;
-        for (int i = 0; i < anatomy.length; i += 3)
-          if (Math.abs(anatomy[i + 1] - y) <= band && Math.abs(anatomy[i]) < .24f * broad) {
-            rx = Math.max(rx, Math.abs(anatomy[i]));
-            rz = Math.max(rz, Math.abs(anatomy[i + 2] - centerZ));
-          }
-        rx = rx * 1.17f + .009f;
-        rz = rz * 1.22f + .009f;
-        if (j == rings) { rx = .078f * broad; rz = .076f; }
-        if (j < 3) rx *= 1.08f;
+        int lo = Math.max(0, j - 1), hi = Math.min(rings, j + 1);
+        float dx = (widths[hi] - widths[lo]) / ((hi - lo) * step);
+        float dz = (depths[hi] - depths[lo]) / ((hi - lo) * step);
         for (int i = 0; i <= slices; i++) {
           double theta = i * Math.PI * 2 / slices;
-          float x = (float) Math.cos(theta), z = (float) Math.sin(theta);
-          float fold = (float) Math.sin(theta * 12) * .003f * (1 - t);
-          float[] n = {x / rx, 0, z / rz}; normalize(n, 0);
+          float x = (float)Math.cos(theta), z = (float)Math.sin(theta);
+          float fold = (float)Math.sin(theta * 12) * .003f * (1 - t);
+          float[] n = {x / widths[j], -dx / widths[j] * x * x - dz / depths[j] * z * z, z / depths[j]};
+          normalize(n, 0);
           float upper = Math.max(0, Math.min(1, (y - joints[4]) / Math.max(.1f, joints[7] - joints[4])));
-          vertex(new float[] {x * (rx + fold), y, centerZ + z * (rz + fold)}, n,
-              i / (float) slices, t, new float[] {1, 2, 0, 0}, new float[] {1 - upper, upper, 0, 0},
+          vertex(new float[] {x * (widths[j] + fold), y, centerZ + z * (depths[j] + fold)}, n,
+              i / (float)slices, t, new float[] {1, 2, 0, 0}, new float[] {1 - upper, upper, 0, 0},
               new float[3], new float[3], armor ? 3 : 1);
         }
       }

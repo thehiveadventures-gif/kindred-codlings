@@ -55,6 +55,7 @@ public class SceneView extends GLSurfaceView {
     }
     setPreserveEGLContextOnPause(true);
     scene = new SceneRenderer(context, residents, shared, transparent);
+    if (scene.reducedMotion) frameDelay = 250;
     setRenderer(scene);
     setRenderMode(RENDERMODE_WHEN_DIRTY);
     setContentDescription(
@@ -71,6 +72,7 @@ public class SceneView extends GLSurfaceView {
                     Math.max(
                         shared ? 5f : 2.2f,
                         Math.min(shared ? 16f : 6f, scene.distance / d.getScaleFactor()));
+                requestRender();
                 return true;
               }
             });
@@ -121,6 +123,7 @@ public class SceneView extends GLSurfaceView {
         }
         lastX = e.getX();
         lastY = e.getY();
+        requestRender();
         getParent().requestDisallowInterceptTouchEvent(true);
         return true;
       case MotionEvent.ACTION_UP:

@@ -186,6 +186,7 @@ public final class MainActivity extends Activity {
       item.setGravity(Gravity.CENTER);
       item.setMinHeight(Ui.dp(this, 60));
       item.setContentDescription("Navigate to " + tab);
+      HabitatUi.navigation(this, item, tab, tab.equals(newPage));
       nav.addView(item, new LinearLayout.LayoutParams(0, -1, 1));
       item.setOnClickListener(v -> show(tab));
     }
@@ -293,13 +294,42 @@ public final class MainActivity extends Activity {
       card.addView(Ui.button(this, "Begin Barcode Genesis", this::genesis));
       root.addView(card);
     } else {
-      addScene(Collections.singletonList(primary), false, 260);
-      line(
-          "PRIMARY  ·  "
-              + primary.optString("name")
-              + "  ·  "
-              + CodlingLife.stageName(primary.optInt("stage")));
-      action("Talk with " + primary.optString("name"), this::talk);
+      String id = primary.optString("id");
+      TextView name = Ui.text(this, primary.optString("name"), 23, Ui.INK);
+      name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+      root.addView(name);
+      root.addView(Ui.text(this, "★ Primary · " + primary.optString("genre") + " · "
+          + CodlingLife.stageName(primary.optInt("stage")), 12, Ui.ACCENT));
+      scene = new SceneView(this, Collections.singletonList(primary), false, false,
+          selected -> careAtHome(selected, "Attention"));
+      scene.setTag("home-companion");
+      scene.setContentDescription(primary.optString("name") + " in their habitat. Tap for attention, or use Care below.");
+      scene.scene.habitatMode = true;
+      scene.scene.distance = primary.optInt("stage") == 0 ? 2.8f : 3.6f;
+      scene.scene.pitch = 13;
+      int height = Math.max(240, Math.min(340,
+          Math.round(getResources().getDisplayMetrics().heightPixels
+              / getResources().getDisplayMetrics().density * .40f)));
+      root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, height)));
+      JSONObject needs = primary.optJSONObject("needs");
+      root.addView(HabitatUi.status(this, new String[] {"Mood", "Energy", "Satiety"},
+          new int[] {primary.optInt("mood", 60), needs == null ? 70 : needs.optInt("energy", 70),
+              needs == null ? 70 : needs.optInt("satiety", 70)}));
+      LinearLayout controls = Ui.row(this), careTray = Ui.row(this);
+      HabitatUi.action(this, controls, "Talk", this::talk)
+          .setContentDescription("Talk with " + primary.optString("name"));
+      HabitatUi.action(this, controls, "Care", () -> {
+        boolean opening = careTray.getVisibility() != View.VISIBLE;
+        careTray.setVisibility(opening ? View.VISIBLE : View.GONE);
+        if (opening) careTray.post(() -> careTray.requestRectangleOnScreen(
+            new Rect(0, 0, careTray.getWidth(), careTray.getHeight()), false));
+      });
+      HabitatUi.action(this, controls, "Explore", this::world);
+      root.addView(controls);
+      for (String care : new String[] {"Feed", "Attention", "Rest"})
+        HabitatUi.action(this, careTray, care, () -> careAtHome(id, care));
+      careTray.setVisibility(View.GONE);
+      root.addView(careTray);
     }
     line(
         HabitatPolicy.count(all, "Nursery")
@@ -331,7 +361,19 @@ public final class MainActivity extends Activity {
       action("Nursery", () -> collection("Nursery"));
       action("Activity journal", () -> journal(null));
     }
-    line("Early access · local simulation · no purchases or paid services");
+  }
+
+  private void careAtHome(String id, String care) {
+    try {
+      final String[] response = {""};
+      repository.mutate(candidate -> {
+        JSONObject resident = FamilyLife.find(candidate, id);
+        if (resident == null) throw new IllegalArgumentException("This Codling could not be found.");
+        response[0] = CodlingLife.care(resident, care, System.currentTimeMillis());
+      });
+      home();
+      notice(response[0]);
+    } catch (Exception e) { error(e); }
   }
 
   private void genesis() {
@@ -401,6 +443,7 @@ public final class MainActivity extends Activity {
   }
 
   private void collection(String home) {
+    if ("Nursery".equals(home)) { nursery(); return; }
     String target = home == null ? "Collection" : home;
     base(
         target,
@@ -418,6 +461,37 @@ public final class MainActivity extends Activity {
       }
     if (count == 0) line("No residents here yet.");
     if ("Nursery".equals(home)) action("Barcode Genesis", this::genesis);
+  }
+
+  private void nursery() {
+    List<JSONObject> residents = new ArrayList<>();
+    for (JSONObject c : all()) if ("Nursery".equals(c.optString("home"))) residents.add(c);
+    base("Nursery", "The Nursery", residents.size() + " / 4 nests · A quiet place for new lives.");
+    scene = new SceneView(this, residents, true, false, this::profile);
+    scene.setTag("nursery-habitat");
+    scene.setContentDescription("Four 3D nursery nests. Tap a Codling to meet them. The four nest buttons below provide the same choices.");
+    scene.scene.nurseryMode = true;
+    scene.scene.distance = 7.2f;
+    scene.scene.pitch = 34;
+    root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 310)));
+    for (int row = 0; row < 2; row++) {
+      LinearLayout places = Ui.row(this);
+      for (int col = 0; col < 2; col++) {
+        int slot = row * 2 + col;
+        JSONObject resident = slot < residents.size() ? residents.get(slot) : null;
+        String label = resident == null ? "Empty nest\nAwaken a Codling"
+            : resident.optString("name") + "\n" + CodlingLife.stageName(resident.optInt("stage"));
+        Button nest = HabitatUi.action(this, places, label,
+            resident == null ? this::genesis : () -> profile(resident.optString("id")));
+        nest.setTag("nursery-place-" + slot);
+        nest.setMinHeight(Ui.dp(this, 82));
+        nest.setContentDescription("Nursery nest " + (slot + 1) + ": "
+            + (resident == null ? "empty. Create a Codling." : resident.optString("name") + ". Open profile."));
+      }
+      root.addView(places);
+    }
+    line("Tap a resident to care, talk or move them to the Living Biome for their first awakening.");
+    action("Activity journal", () -> journal(null));
   }
 
   private void residentCard(JSONObject c) {
@@ -751,6 +825,7 @@ public final class MainActivity extends Activity {
     toggle("voice", "Spoken replies", true);
     toggle("microphone", "Microphone for conversation", false);
     toggle("quiet", "Quiet mode", false);
+    toggle("reducedMotion", "Reduce motion in habitats and character previews", false);
     toggle("wallpaperBiome", "Wallpaper shows the whole biome", true);
     line(
         "Microphone access is requested when you tap Listen in conversation. Listening stops when"

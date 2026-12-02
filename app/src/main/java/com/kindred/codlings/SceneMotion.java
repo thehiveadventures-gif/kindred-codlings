@@ -12,6 +12,17 @@ public final class SceneMotion {
 
   private SceneMotion() {}
 
+  public static Pose nest(int place, JSONObject resident) {
+    if (place < 0 || place >= 4) throw new IllegalArgumentException("Four Nursery places");
+    Pose pose = new Pose();
+    pose.x = place % 2 == 0 ? -1.25f : 1.25f;
+    pose.z = place < 2 ? -.95f : 1.10f;
+    pose.yaw = place % 2 == 0 ? 10 : -10;
+    JSONObject needs = resident == null ? null : resident.optJSONObject("needs");
+    pose.action = needs != null && needs.optInt("energy", 70) < 30 ? "sleep" : "idle";
+    return pose;
+  }
+
   private static float[] goal(JSONObject c, long segment) {
     String id = c.optString("id");
     Random r = new Random((id + "|goal|" + segment).hashCode());
