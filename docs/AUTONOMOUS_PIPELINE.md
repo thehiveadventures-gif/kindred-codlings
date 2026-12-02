@@ -1,3 +1,19 @@
+# Current ordered production work — after 0.5.0 release, December 2, 2026
+
+**Current deliverable:** [0.5.0 APK and evidence](https://github.com/thehiveadventures-gif/kindred-codlings/releases/tag/v0.5.0-alpha). Released source `4f5526925ec9a2f1e2859187b37ccd4b90e516c3`, verification run 46985893696, exact-artifact publication run 46987237569; **65 JVM cases per variant and nine real API35 phases passed**. Read the latest ledger and actual run results. Current recovery source is PR #4 / `repair/graphics-recovery-20261202`; the nominal production branch may still be older while its existing lease remains valid. Historical unchecked items below are not proof that implemented features are absent.
+
+1. **Integrate the verified recovery after coordination permits.** Read production `docs/ACTIVE_EXECUTION.json`, fresh refs and PR #4. Do not overwrite an unexpired lease. After expiry/release, compare and merge without dropping newer source. Verify any runtime changes beyond released `4f55269`; a documentation-only checkpoint does not change the tested APK. Keep hourly recovery enabled.
+2. **Genesis game presentation:** optional brief DNA/discovery/reveal sequence, immediate Skip and existing saved Reduced Motion support. Preserve camera/gallery/manual/multiple-barcode input, errors, identity and transactional persistence. Capture the actual Android result and test interaction/state restoration.
+3. **Collection and Journal field guide:** portraits/discoveries/milestones, readable expandable stories and native accessibility. Avoid one running GL context per list cell. Keep all memories, events, identities and existing controls.
+4. **Conversation and biome polish:** companion-focused presentation, readable dialogue/input, preserved voice/text and Send/IME regression; visible resident activities and contextual actions in a shared environment. Finish the remaining six-screen UI acceptance from issue #2. Home and Nursery are already implemented; do not rebuild them from the isolated HTML prototype.
+5. **Character/animation and voice quality:** improve the mostly humanoid silhouettes, wardrobe fit, wings and gait; auto-frame very tall/horned individuals; preserve deterministic genome reconstruction, shared renderer, overlay/wallpaper and stable mobile budgets. Keep actual screenshots and GL tests. Verify real voice/AICore behavior when supported; never call presets an LLM.
+6. **Physical acceptance and repair:** S26/Android17 update without uninstalling, retained Nox, new visual quality, camera/gallery, voice/model, overlay, wallpaper and battery/frame rate. Only device-only checks require the owner; independent work above continues while waiting. The existing old-version physical barcode success is not acceptance of the new graphics or these other capabilities.
+7. Continue the rest of the approved world/personality/relationships/evolution/offspring/care roadmap with replay-safe persistence and capacities Nursery=4, Biome=4, exactly one Primary. Existing systems are implemented; inspect source and tests before deciding a feature is missing.
+
+Package/signer/schema remain established. **Next release code must be at least 7**; do not overwrite v0.5.0-alpha or republish older code 5 as an update. Budget $0; public standard Actions only. Faith stays independent. A Forge queue entry or stale heartbeat does not prove execution and never blocks available Actions work. Record exact source/run/results at every milestone.
+
+---
+
 # Kindred: Codlings — autonomous production pipeline
 
 Status: EXECUTION PLAN, not proof of a running 24/7 worker.

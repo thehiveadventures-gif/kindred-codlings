@@ -13,3 +13,9 @@ Physical 0.3.0 installation and barcode Genesis were confirmed on the S26. **The
 Barcode scanning, care, habitats, persistent personalities, relationships, autonomous births, family history, photo offerings, backup/recovery and the keyboard repair are retained. Advanced model availability depends on the device. No paid services or extra spending. Faith remains unchanged.
 
 After installing over the previous build, inspect your existing Codling from the front and side, try an additional genre, and check walking and wallpaper/overlay stability. Do not uninstall to apply this update.
+
+## Verified 0.5.0 checkpoint
+
+Source `4f5526925ec9a2f1e2859187b37ccd4b90e516c3`; verification 46985893696; exact-artifact publication 46987237569. All 65 JVM cases in each variant and nine actual API35 phases passed, including signed 0.3.1 install-over, composited habitat pixels and orbit/pinch care safety. APK SHA-256 `64a4aeb3467ce8c10f9439e8cf37c383f1d2293820097d72ba89f9552b862089`. Public anonymous download checked against the reviewed artifact. Six original Android captures and a verification JSON are attached to v0.5.0-alpha.
+
+Art limits remain: mostly humanoid variants, garment fit, angular wings and procedural gait. Very tall/horned profiles may need pinch-to-zoom for framing. This is the first home/Nursery game-interface slice; the remaining core screens and physical Galaxy acceptance are open. The synthetic Nox fixture in tests is not the owner's phone save.
