@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 05:56 Central
+
+- Read canonical plan and ledger and GitHub issue #1 before edits. Checked latest workflow results and Forge live registry. Four Forge agents remain `available=false`; supported repository list still only `thehiveadventures-gif/catalyst-forge`; no Kindred job queued.
+- **VERIFIED** previous biome locomotion CI [46867254615](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46867254615): Android SDK installation, Gradle unit tests, debug APK build and upload all succeeded, head `3820e10faf69bfd6f0cf5216b6e6d8c92fc764a3`. No device GPU test or APK SHA-256 recorded.
+- **CI incident:** next ledger-only [46867294275](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46867294275) failed during Gradle dependency resolution: Maven Central HTTP **429 Too Many Requests** for Kotlin dependencies. This is an upstream transient rate limit, not a reported source/test failure; avoid speculative code changes and verify next run.
+- **Implemented first remaining P1 compatibility slice:** `HabitatPolicy.java` centralized capacity checks (Nursery 4, Biome 4, Sanctuary unlimited), commit `2ae7ee20003449a72a76b6fab0846352e76f6f2d`. `MainActivity.java` now offers Sanctuary screen and transfer in/out while retaining existing Codling identity, genome, care and stage; returning to Biome honors occupancy and initial evolution, commit `1995c459f03d11a59856d2598a1597b12247ac8a`. Added three JVM capacity/return tests, commit `553e9e366530f77e368054d7a07d2ab9b895a0a3`.
+- **Verification pending:** new code not yet proven by CI or on-device. No artifact SHA-256/signature or physical device result; no APK release claim. Existing save schema unchanged, Faith untouched, no additional expenditure.
+- **Next:** inspect GitHub Actions for the Sanctuary test commit and this ledger commit, distinguish Maven 429 from code failures, repair any actual compiler/test failures, obtain SHA-256 from verified debug APK artifact, then continue toward shared four-resident spatial biome, reliable Android GPU test, and Sanctuary/Education persistence acceptance.
+
 ## Scheduled recovery cycle — December 2, 2026, 05:02 Central
 
 - FIRST read ordered pipeline, ledger and issue #1. Issue #1 opening body is stale. Confirmed branch `feature/foundation-genesis-20261201`.
