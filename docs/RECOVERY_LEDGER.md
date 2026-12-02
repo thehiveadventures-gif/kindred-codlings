@@ -1,3 +1,14 @@
+## Standing autonomous execution authority — December 1, 2026
+
+The user authorizes independent sequencing, design and execution of non-monetary development decisions. Do not stop at a small checkpoint to request approval for obvious next steps. At every run: read this ledger, inspect current branch and latest CI, fix failures, choose highest-impact remaining functional milestone, implement it, run tests, record outcomes, then continue while execution capacity remains. Interrupt only for genuinely required external approval, expenditure, security-sensitive changes or device-only tests. Budget $0. Do not claim work continues between sessions except through actual scheduled automation. Do not deliver foundation-only APK as finished app.
+
+### Recent implementation and verification
+
+- Unit-test-gated CI passed in runs `46801894444` and `46801918670`. This is compilation and JVM unit tests, not device validation.
+- Fixed nursery capacity independent of total population and newline parsing for multi-barcode entry: `5bd87e1f3601299d228111a58d12325a4f6d0543`.
+- Added persistent single Primary selection UI: `eeb71ae2eb4d8b295216d66eb6f3c405371f0f71`.
+- Next: inspect latest CI, implement camera barcode acquisition, population tests, persisted social simulation, and character interaction. Real 3D, voice, offspring, wallpaper remain required gaps.
+
 ## Genesis tests and multi-barcode milestone — December 1, 2026
 
 - VERIFIED CI success for interactive Genesis commit `9c640be7be76afff56b04acd0115aaf9f8089024` (run `46801558122`) and ledger follow-up `eabaa772843a855c8aba03e916ed8dc56bb35c75` (run `46801589884`). These compile checks do not establish device functionality.
