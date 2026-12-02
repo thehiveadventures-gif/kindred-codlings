@@ -54,7 +54,7 @@ public class SceneView extends GLSurfaceView {
       getHolder().setFormat(PixelFormat.TRANSLUCENT);
     }
     setPreserveEGLContextOnPause(true);
-    scene = new SceneRenderer(residents, shared, transparent);
+    scene = new SceneRenderer(context, residents, shared, transparent);
     setRenderer(scene);
     setRenderMode(RENDERMODE_WHEN_DIRTY);
     setContentDescription(

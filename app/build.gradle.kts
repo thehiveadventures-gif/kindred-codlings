@@ -7,8 +7,8 @@ android {
         applicationId = "com.kindred.codlings"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.1-living-world-alpha"
+        versionCode = 5
+        versionName = "0.4.0-detailed-characters-alpha"
         testInstrumentationRunner = providers.gradleProperty("kindredTestRunner").getOrElse("com.kindred.codlings.DeviceAcceptance")
     }
     signingConfigs {

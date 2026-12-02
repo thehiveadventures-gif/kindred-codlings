@@ -1,0 +1,33 @@
+{
+  "format": "KND4/big-endian/v1",
+  "license": "CC0-1.0",
+  "source": "MakeHuman hm08 core assets; independent Kindred geometry/wardrobe/animation code",
+  "makehuman_revision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "faith_reference_revision": "bcee4cb9207993a7effe6f85c70f0b2298fdcf0f",
+  "vertices": 13380,
+  "triangles": 26756,
+  "joints": 23,
+  "skinning": "Authored MakeHuman CC0 weights collapsed to four normalized influences",
+  "expressions": [
+    "blink",
+    "smile"
+  ],
+  "gender_surfaces": [
+    "female",
+    "male"
+  ],
+  "asset_sha256": "43b035f0e75f1587fbbb18b3fd8b2dd7eb6b9b397b912e554d7941599a93ee78",
+  "texture_sha256": "3ad08bf41c26ada1b0e8d136575b566b0efed86c62cf564c15e36f465374ea58",
+  "sources": {
+    "LICENSE-CC0.txt": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+    "default.mhskel.gz": "a09fb1d526aec0384b636fbf5faff36ad3decdb712ccf781d147f5139d01337a",
+    "default_weights.mhw.gz": "6fcf3332b28d225ae75d5754bc3f7fa5e1d0a098dc389785baafa89323578a80",
+    "eyeBlinkLeft.target.gz": "f68257da3501e4df4fb616ba14a73654c00d30190197b3ac38d24a0138a4404d",
+    "eyeBlinkRight.target.gz": "afd0b913e27377fce26cc9754c5eee0f1fc499d422936bfd2ab233d0df479676",
+    "female.target.gz": "5df5ce4f859d307d1340588db20d399e5c895b08b628ed5f8900c58fdff0278e",
+    "makehuman-base.obj.gz": "abe544ec8046b07ffe3a31bb0ee88203d773cb1febb8ce58e89c0efc6b1d783c",
+    "male.target.gz": "bbb97ccf7f7dcfae93f81db16aa10d538b0751a0f2f2150cce9716178cb84d0f",
+    "mouthSmileLeft.target.gz": "2fba68aae8d6840d7d205dbadea3439e4301dd0af59b9c48976b5d630a66cd2f",
+    "mouthSmileRight.target.gz": "007f2071a776bf91820923daeaf23a2b3ce85bb8d516b63b5a0cb7079f4711e7"
+  }
+}

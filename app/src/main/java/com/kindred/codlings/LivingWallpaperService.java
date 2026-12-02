@@ -168,7 +168,7 @@ public final class LivingWallpaperService extends WallpaperService {
         if (primary != null) shown.add(primary);
       }
       if (renderer != null) renderer.release();
-      renderer = new SceneRenderer(shown, biome, false);
+      renderer = new SceneRenderer(LivingWallpaperService.this, shown, biome, false);
       renderer.onSurfaceCreated(null, null);
       renderer.onSurfaceChanged(null, width, height);
       refreshed = System.currentTimeMillis();

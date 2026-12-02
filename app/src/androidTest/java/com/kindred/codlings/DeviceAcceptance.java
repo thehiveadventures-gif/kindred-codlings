@@ -42,6 +42,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 check(repository.healthy(), "AtomicFile world loaded");
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
+                if ("graphics".equals(phase)) {
+                  graphics(target);
+                  finishResult(result, true);
+                  return;
+                }
                 if ("keyboard".equals(phase)) {
                   keyboard(repository, target);
                   finishResult(result, true);
@@ -126,6 +131,8 @@ public final class DeviceAcceptance extends Instrumentation {
                 SceneView scene = scene(activity);
                 check(scene != null, "One shared GL surface present");
                 waitFrame(scene);
+                check(
+                    scene.scene.detailedTriangles > 30000, "Detailed skinned resident mesh loaded");
                 check(
                     scene.scene.screenPoints.length == 4,
                     "All four residents rendered in one GL surface");
@@ -256,6 +263,56 @@ public final class DeviceAcceptance extends Instrumentation {
           chat.getWindow().getInsetsController().hide(android.view.WindowInsets.Type.ime());
           chat.finish();
         });
+  }
+
+  private void graphics(Context target) throws Exception {
+    Activity activity =
+        startActivitySync(
+            new Intent(target, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    waitForIdleSync();
+    for (String genre : new String[] {"Demonic", "Fantasy", "Robotic", "Angelic"}) {
+      List<JSONObject> temporary = new ArrayList<>();
+      JSONObject c =
+          WorldState.genesis(
+              temporary,
+              Collections.singletonList("036000291452"),
+              genre,
+              genre.equals("Demonic") || genre.equals("Robotic") ? "Male" : "Female",
+              System.currentTimeMillis());
+      c.put("stage", 2);
+      c.put("activity", "idle");
+      SceneView[] view = new SceneView[1];
+      runOnMainSync(
+          () -> {
+            view[0] = new SceneView(activity, Collections.singletonList(c), false, false, null);
+            view[0].scene.yaw = 18;
+            view[0].scene.pitch = 8;
+            activity.setContentView(view[0]);
+          });
+      waitForIdleSync();
+      waitFrame(view[0]);
+      long until = System.currentTimeMillis() + 20_000;
+      while (view[0].scene.framesDrawn < 12
+          && view[0].scene.failure.isEmpty()
+          && System.currentTimeMillis() < until) Thread.sleep(100);
+      check(
+          view[0].scene.framesDrawn >= 12 && view[0].scene.failure.isEmpty(),
+          genre + " detailed mesh, skinning and materials render repeatedly");
+      check(
+          view[0].scene.detailedTriangles > 30000,
+          genre + " has anatomical topology and fitted accessories");
+      evidence
+          .append("MEASURE ")
+          .append(genre)
+          .append(" triangles=")
+          .append(view[0].scene.detailedTriangles)
+          .append(" mean-render-ms=")
+          .append(view[0].scene.frameNanos / (double) view[0].scene.framesDrawn / 1_000_000)
+          .append('\n');
+      saveScreenshot(target, "graphics-" + genre.toLowerCase(Locale.ROOT) + ".png");
+      runOnMainSync(view[0]::onPause);
+    }
+    runOnMainSync(activity::finish);
   }
 
   private void media(WorldRepository repository, Context target) throws Exception {

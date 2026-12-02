@@ -17,7 +17,7 @@ def adb(*args):
 adb("install", "-r", app)
 adb("install", "-r", tests)
 adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
-for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features"):
+for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
     if phase == "verify-restart":
         adb("shell", "am", "force-stop", "com.kindred.codlings")
     output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
@@ -34,3 +34,6 @@ for phase in ("exercise", "verify-restart", "keyboard", "media", "external-featu
 
     if phase == "exercise":
         adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
+    if phase == "graphics":
+        for genre in ("demonic", "fantasy", "robotic", "angelic"):
+            adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")

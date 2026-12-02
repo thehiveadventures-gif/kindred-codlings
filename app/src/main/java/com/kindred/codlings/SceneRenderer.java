@@ -7,6 +7,11 @@ import org.json.*;
 
 /** Shared world geometry, also used by the overlay and EGL wallpaper surface. */
 public final class SceneRenderer implements GLSurfaceView.Renderer {
+  private final android.content.Context context;
+  private DetailedCharacterRenderer characters;
+  public volatile int detailedTriangles;
+  public volatile long framesDrawn, frameNanos;
+  private final float[] cameraPosition = new float[3];
   private final List<JSONObject> residents;
   private final List<CodlingAppearance> bodies = new ArrayList<>();
   private final boolean shared, transparent;
@@ -29,7 +34,12 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       BLACK = {.025f, .035f, .045f, 1},
       GOLD = {.87f, .68f, .33f, 1};
 
-  public SceneRenderer(List<JSONObject> residents, boolean shared, boolean transparent) {
+  public SceneRenderer(
+      android.content.Context context,
+      List<JSONObject> residents,
+      boolean shared,
+      boolean transparent) {
+    this.context = context.getApplicationContext();
     this.residents = new ArrayList<>(residents);
     this.shared = shared;
     this.transparent = transparent;
@@ -75,8 +85,11 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       wing = Mesh.wing();
       GLES20.glEnable(GLES20.GL_DEPTH_TEST);
       GLES20.glDisable(GLES20.GL_CULL_FACE);
+      characters = new DetailedCharacterRenderer(context, residents);
+      detailedTriangles = residents.isEmpty() ? 0 : characters.triangles(0);
       ready = true;
-    } catch (RuntimeException e) {
+    } catch (Exception | OutOfMemoryError e) {
+      android.util.Log.e("KindredRenderer", "Character initialization failed", e);
       failure = "3D presentation unavailable. Your Codlings remain saved.";
       ready = false;
     }
@@ -102,6 +115,7 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
 
   @Override
   public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl) {
+    long started = System.nanoTime();
     if (transparent) GLES20.glClearColor(0, 0, 0, 0);
     else GLES20.glClearColor(.045f, .075f, .11f, 1);
     GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
@@ -111,6 +125,9 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       float seconds = now % 1_000_000 / 1000f;
       float rad = (float) Math.toRadians(yaw), elevation = (float) Math.toRadians(pitch);
       float target = shared ? .5f : .82f;
+      cameraPosition[0] = (float) (distance * Math.sin(rad) * Math.cos(elevation));
+      cameraPosition[1] = target + (float) (distance * Math.sin(elevation));
+      cameraPosition[2] = (float) (distance * Math.cos(rad) * Math.cos(elevation));
       Matrix.setLookAtM(
           view,
           0,
@@ -149,7 +166,24 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
         Matrix.rotateM(actor, 0, p.yaw, 0, 1, 0);
         float scale = bodies.get(i).scale;
         Matrix.scaleM(actor, 0, scale, scale, scale);
-        character(c, bodies.get(i), p, seconds);
+        GLES20.glEnable(GLES20.GL_BLEND);
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        GLES20.glDepthMask(false);
+        draw(
+            sphere,
+            0,
+            .012f,
+            0,
+            .32f,
+            .006f,
+            .21f,
+            new float[] {.008f, .014f, .018f, .35f},
+            0,
+            0,
+            0);
+        GLES20.glDepthMask(true);
+        GLES20.glDisable(GLES20.GL_BLEND);
+        characters.draw(i, c, bodies.get(i), p, seconds, pv, actor, cameraPosition);
         if (shared && c.optBoolean("primary")) {
           draw(sphere, 0, .025f, 0, .55f, .025f, .55f, GOLD, 0, 0, 0);
         }
@@ -167,7 +201,12 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       GLES20.glDisableVertexAttribArray(posHandle);
       GLES20.glDisableVertexAttribArray(normalHandle);
       framed = true;
+      int error = GLES20.glGetError();
+      if (error != GLES20.GL_NO_ERROR) throw new IllegalStateException("GL error " + error);
+      framesDrawn++;
+      frameNanos += System.nanoTime() - started;
     } catch (RuntimeException e) {
+      android.util.Log.e("KindredRenderer", "Character frame failed", e);
       failure = "The 3D scene paused safely. Reopen this view to retry.";
       ready = false;
     }
@@ -178,6 +217,10 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
   }
 
   public void release() {
+    if (characters != null) {
+      characters.release();
+      characters = null;
+    }
     if (program != 0) {
       GLES20.glDeleteProgram(program);
       program = 0;
@@ -227,292 +270,6 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
           0);
   }
 
-  private void character(JSONObject c, CodlingAppearance a, SceneMotion.Pose pose, float time) {
-    float phase = time * (2.2f + CodlingLife.dna(c, 28, 15) / 10f),
-        step = (float) Math.sin(phase * 3) * pose.speed;
-    boolean sit = "sit".equals(pose.action) || "rest".equals(pose.action),
-        sleep = "sleep".equals(pose.action);
-    float base = sit ? .62f : 1;
-    if (sleep) {
-      Matrix.translateM(actor, 0, .65f, .30f, 0);
-      Matrix.rotateM(actor, 0, 85, 0, 0, 1);
-    }
-    float bob = sleep ? 0 : (float) Math.sin(phase) * .018f;
-    float h = a.height;
-    float torsoY = (a.body == 1 ? .65f : a.body == 2 ? .75f : .87f) * base + bob;
-    Mesh material = a.robot ? cube : sphere;
-    float torsoHeight = a.body == 1 ? .28f : a.body == 2 ? .48f : h * .31f;
-    draw(
-        material,
-        0,
-        torsoY,
-        0,
-        a.width,
-        torsoHeight,
-        a.body == 1 ? .57f : .24f,
-        a.skin,
-        0,
-        0,
-        sleep ? 90 : 0);
-    float headY = torsoY + (a.body == 1 ? .25f : torsoHeight + .2f),
-        headZ = a.body == 1 ? .5f : .03f;
-    draw(
-        a.robot ? cube : sphere,
-        0,
-        headY,
-        headZ,
-        a.head,
-        a.head * (a.body == 3 ? .78f : 1),
-        a.head * (a.body == 2 ? 1.35f : 1),
-        a.skin,
-        0,
-        (float) Math.sin(phase * .65f) * 9,
-        0);
-    float eyeY = headY + a.head * .12f, eyeZ = headZ + a.head * .88f;
-    boolean blink = time % 4.9f < .14f || sleep;
-    for (int eye = 0; eye < a.eyes; eye++) {
-      float x = (eye - (a.eyes - 1) / 2f) * a.head * .8f;
-      draw(sphere, x, eyeY, eyeZ, .065f, blink ? .008f : .052f, .024f, WHITE, 0, 0, 0);
-      if (!blink)
-        draw(
-            sphere,
-            x,
-            eyeY,
-            eyeZ + .022f,
-            .025f,
-            .036f,
-            .012f,
-            a.robot ? a.accent : BLACK,
-            0,
-            0,
-            0);
-    }
-    float smile = c.optInt("mood", 60) > 65 ? .025f : -.015f;
-    draw(cube, 0, headY - a.head * .42f, eyeZ, .07f, .012f, .012f, BLACK, 0, 0, smile * 90);
-    for (int i = 0; i < a.horns; i++) {
-      float x = (i - (a.horns - 1) / 2f) * a.head * .95f;
-      draw(cone, x, headY + a.head + .14f, headZ - .06f, .08f, .35f, .08f, GOLD, 0, 0, x * 35);
-    }
-    if (a.body == 2) {
-      for (int i = 0; i < 7; i++) {
-        float f = 1 - i / 9f;
-        draw(
-            sphere,
-            (float) Math.sin(phase + i * .55f) * .12f,
-            torsoY - i * .085f,
-            -.2f - i * .14f,
-            .23f * f,
-            .2f * f,
-            .25f * f,
-            a.skin,
-            0,
-            0,
-            0);
-      }
-    } else if (a.body == 1) {
-      for (int i = 0; i < 4; i++) {
-        float x = (i % 2 == 0 ? -1 : 1) * a.width * .8f, z = i < 2 ? .34f : -.34f;
-        float angle = step * (i % 2 == 0 ? 1 : -1) * .5f;
-        float endY = .62f * base - .52f * (float) Math.cos(angle),
-            endZ = z + .52f * (float) Math.sin(angle);
-        segment(material, x, .62f * base, z, x, endY, endZ, .085f, a.dark);
-        draw(material, x, endY - .02f, endZ + .06f, .12f, .07f, .16f, a.skin, 0, 0, 0);
-      }
-    } else {
-      for (int side = -1; side <= 1; side += 2) {
-        float x = side * a.width * .55f,
-            hipY = torsoY - torsoHeight * .65f,
-            legLength = Math.max(.22f, hipY - .14f);
-        float angle = sit ? 1.12f : step * side * .47f;
-        float endY = hipY - legLength * (float) Math.cos(angle),
-            endZ = legLength * (float) Math.sin(angle);
-        segment(material, x, hipY, 0, x, endY, endZ, .10f, a.dark);
-        draw(material, x, endY - .05f, endZ + .08f, .13f, .08f, .19f, a.skin, 0, 0, 0);
-        float shoulderX = side * (a.width + .02f), shoulderY = torsoY + torsoHeight * .64f;
-        boolean reacting =
-            c.optLong("reactionUntil") > System.currentTimeMillis() || "social".equals(pose.action);
-        float gesture = reacting ? (.55f + (float) Math.sin(phase * 3) * .3f) : .12f;
-        float reach = "forage".equals(pose.action) ? .8f : step * side * .4f;
-        float handX = shoulderX + side * (float) Math.sin(gesture) * a.limb;
-        float handY = shoulderY - (float) Math.cos(gesture) * a.limb;
-        float handZ = .03f + (float) Math.sin(reach) * a.limb;
-        segment(material, shoulderX, shoulderY, 0, handX, handY, handZ, .085f, a.skin);
-        draw(sphere, handX, handY, handZ, .09f, .09f, .08f, a.dark, 0, 0, 0);
-        if ("forage".equals(pose.action) && side == 1)
-          draw(
-              sphere,
-              handX,
-              handY,
-              handZ + .06f,
-              .09f,
-              .1f,
-              .09f,
-              new float[] {.85f, .4f, .2f, 1},
-              0,
-              0,
-              0);
-      }
-    }
-    if (a.body == 3) {
-      for (int side = -1; side <= 1; side += 2)
-        draw(
-            cone,
-            side * (a.width + .22f),
-            torsoY + .12f,
-            0,
-            .15f,
-            .55f,
-            .14f,
-            a.accent,
-            0,
-            0,
-            side * 80);
-    }
-    if (a.tail && a.body != 2) {
-      for (int i = 0; i < 5; i++)
-        draw(
-            sphere,
-            (float) Math.sin(phase + i * .4f) * i * .045f,
-            torsoY - .15f + i * .015f,
-            -.2f - i * .15f,
-            .12f - i * .016f,
-            .12f - i * .016f,
-            .18f,
-            a.dark,
-            0,
-            0,
-            0);
-    }
-    if (a.wings) {
-      float flap = (float) Math.sin(phase) * 10;
-      for (int side = -1; side <= 1; side += 2)
-        draw(
-            wing,
-            side * a.width * .8f,
-            torsoY + .12f,
-            -.16f,
-            side * .75f,
-            .7f,
-            .6f,
-            a.accent,
-            0,
-            side * (25 + flap),
-            0);
-    }
-    boolean armor =
-        a.robot
-            || Arrays.asList("Tactical", "Western", "Steampunk", "Superhero", "Fantasy")
-                .contains(c.optString("genre"));
-    if (armor) {
-      draw(
-          cube, 0, torsoY + .05f, .22f, a.width * .72f, torsoHeight * .72f, .045f, a.dark, 0, 0, 0);
-      draw(sphere, 0, torsoY + .1f, .275f, .075f, .095f, .04f, a.accent, 0, 0, 0);
-      draw(cube, 0, torsoY - torsoHeight * .75f, 0, a.width * 1.04f, .045f, .26f, GOLD, 0, 0, 0);
-    }
-    if (a.pattern != 0) {
-      for (int i = 0; i < 4; i++) {
-        float x = (i % 2 == 0 ? -1 : 1) * a.width * .5f, y = torsoY + (i / 2 == 0 ? -.11f : .13f);
-        draw(
-            sphere,
-            x,
-            y,
-            .228f,
-            a.pattern == 1 ? .045f : .11f,
-            .025f,
-            .015f,
-            a.accent,
-            0,
-            0,
-            a.pattern == 3 ? 45 : 0);
-      }
-    }
-    String genre = c.optString("genre");
-    if ("Western".equals(genre)) {
-      draw(sphere, 0, headY + a.head * .95f, headZ, .43f, .035f, .34f, GOLD, 0, 0, 0);
-      draw(cube, 0, headY + a.head + .11f, headZ, .23f, .13f, .2f, a.dark, 0, 0, 0);
-    }
-    if ("Tactical".equals(genre))
-      draw(
-          sphere,
-          0,
-          headY + a.head * .5f,
-          headZ - .03f,
-          a.head * 1.1f,
-          a.head * .72f,
-          a.head,
-          a.dark,
-          0,
-          0,
-          0);
-    if ("Steampunk".equals(genre))
-      for (int side = -1; side <= 1; side += 2)
-        draw(sphere, side * .1f, eyeY, eyeZ + .02f, .09f, .08f, .03f, GOLD, 0, 0, 0);
-    if ("Superhero".equals(genre))
-      draw(wing, -.25f, torsoY + .15f, -.25f, .65f, .8f, .25f, a.accent, 0, 0, 180);
-    if (a.pattern == 2 && !a.robot)
-      for (int tuft = 0; tuft < 3; tuft++)
-        draw(
-            cone,
-            (tuft - 1) * .1f,
-            headY + a.head + .07f,
-            headZ,
-            .09f,
-            .22f,
-            .07f,
-            a.dark,
-            0,
-            0,
-            (tuft - 1) * 25);
-    if (c.optInt("stage") >= 2) {
-      for (int side = -1; side <= 1; side += 2)
-        draw(
-            cone,
-            side * (a.width + .03f),
-            torsoY + torsoHeight + .1f,
-            0,
-            .14f,
-            .3f,
-            .13f,
-            a.accent,
-            0,
-            0,
-            side * 35);
-    }
-    if (c.optInt("stage") >= 3)
-      draw(sphere, 0, headY + a.head + .3f, 0, .13f, .13f, .13f, GOLD, 0, 0, 0);
-  }
-
-  private void segment(
-      Mesh mesh,
-      float ax,
-      float ay,
-      float az,
-      float bx,
-      float by,
-      float bz,
-      float radius,
-      float[] color) {
-    float dx = bx - ax,
-        dy = by - ay,
-        dz = bz - az,
-        length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (length < .001f) return;
-    float rz = -(float) Math.toDegrees(Math.asin(dx / length));
-    float rx = (float) Math.toDegrees(Math.atan2(dz, dy));
-    draw(
-        mesh,
-        (ax + bx) * .5f,
-        (ay + by) * .5f,
-        (az + bz) * .5f,
-        radius,
-        length * .5f,
-        radius,
-        color,
-        rx,
-        0,
-        rz);
-  }
-
   private void draw(
       Mesh mesh,
       float x,
@@ -525,6 +282,9 @@ public final class SceneRenderer implements GLSurfaceView.Renderer {
       float rx,
       float ry,
       float rz) {
+    GLES20.glUseProgram(program);
+    GLES20.glEnableVertexAttribArray(posHandle);
+    GLES20.glEnableVertexAttribArray(normalHandle);
     System.arraycopy(actor, 0, model, 0, 16);
     Matrix.translateM(model, 0, x, y, z);
     if (rx != 0) Matrix.rotateM(model, 0, rx, 1, 0, 0);
