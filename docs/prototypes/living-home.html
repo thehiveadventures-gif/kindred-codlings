@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kindred: Codlings — Living Home prototype</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f1db;--soft:#c3d6cb;--mint:#8de3bf;--gold:#f4cb79;--panel:#142d31}
+*{box-sizing:border-box}body{margin:0;background:#071b21;color:var(--ink);font:16px system-ui,-apple-system,sans-serif}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ffe09c;outline-offset:3px}
+main{max-width:560px;min-height:100svh;margin:auto;padding:20px 18px 94px;background:linear-gradient(#112b35 0%,#0a2529 65%,#091b22 100%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:.8rem;letter-spacing:.22em;color:var(--mint);font-weight:800}.level{color:var(--gold);font-weight:700}
+h1{font-size:clamp(1.7rem,6vw,2.4rem);margin:20px 0 4px}p{color:var(--soft);margin:4px 0 16px}
+.scene{position:relative;overflow:hidden;height:min(54svh,460px);min-height:290px;border:1px solid #497d73;border-radius:28px;background:radial-gradient(ellipse at 70% 20%,#a2d9c580 0 8%,transparent 36%),linear-gradient(#225767 0%,#376b63 54%,#2a5b46 55%,#173d3c 100%);box-shadow:0 20px 50px #0007}
+.scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 76%,#75ab66 0 8%,transparent 8.3%),radial-gradient(ellipse at 88% 73%,#75ab66 0 11%,transparent 11.3%),radial-gradient(ellipse at 50% 105%,#4b8a5d 0 39%,transparent 40%);opacity:.85}
+.moon{position:absolute;right:12%;top:12%;width:54px;height:54px;border-radius:50%;background:#f8edb3;box-shadow:0 0 50px #f8edb3aa}
+.tree{position:absolute;bottom:20%;width:85px;height:135px;border-radius:60% 60% 38% 38%;background:#163e3c;box-shadow:inset -12px 6px #30685a}.tree.left{left:-35px}.tree.right{right:-42px;transform:scale(1.3)}
+.creature{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:210px;height:200px;border:0;background:none;filter:drop-shadow(0 17px 8px #001b1c88);animation:breathe 3s ease-in-out infinite}
+.creature svg{width:100%;height:100%}.creature:active{transform:translate(-50%,-53%) scale(1.06)}
+@keyframes breathe{50%{transform:translate(-50%,-52%) scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.creature{animation:none}}
+.nameplate{position:absolute;left:16px;bottom:16px;padding:10px 14px;border-radius:14px;background:#0c2628d9;backdrop-filter:blur(6px);font-weight:800}.nameplate small{display:block;color:var(--mint);font-weight:500}
+.bubble{position:absolute;top:14px;left:14px;right:90px;background:#f9f0d9;color:#17332f;padding:10px 12px;border-radius:16px;font-weight:650;min-height:46px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}.stat{border:1px solid #37655c;background:var(--panel);border-radius:16px;padding:10px 8px;text-align:center}.stat strong{display:block;font-size:1.3rem;color:var(--gold)}.stat span{font-size:.75rem;color:var(--soft)}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.action{min-height:78px;border:1px solid #739c83;border-radius:20px;background:linear-gradient(#345d50,#1b3b38);color:var(--ink);font-weight:800;box-shadow:0 4px #102e2b}.action span{display:block;font-size:1.6rem;margin-bottom:3px}.action:active{transform:translateY(3px);box-shadow:0 1px #102e2b}
+.journal{margin-top:16px;padding:14px 16px;background:#162f33;border:1px solid #37635b;border-radius:18px}.journal strong{color:var(--gold)}.journal p{margin:6px 0 0;font-size:.9rem}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);display:flex;justify-content:space-around;padding:10px 4px max(10px,env(safe-area-inset-bottom));background:#0b2429;border-top:1px solid #386a61}nav button{color:var(--soft);background:none;border:0;padding:6px;font-size:.78rem;min-width:60px}nav button[aria-current=page]{color:var(--mint);font-weight:800}
+.note{font-size:.76rem;color:#b3c5bb;margin:12px 0}
+</style></head><body><main>
+<header><div class="brand">KINDRED / CODLINGS</div><div class="level">✦ Day 1</div></header>
+<h1>Your little world</h1><p>A new life is growing in your care.</p>
+<section class="scene" aria-label="Illustrated fantasy nursery habitat">
+<div class="moon" aria-hidden="true"></div><div class="tree left" aria-hidden="true"></div><div class="tree right" aria-hidden="true"></div>
+<div class="bubble" id="bubble" role="status" aria-live="polite">Nox is curious about you.</div>
+<button class="creature" id="nox" aria-label="Pet Nox-B171 to see a reaction" title="Pet Nox">
+<svg viewBox="0 0 220 200" role="img" aria-label="Illustrated green horned Codling"><defs><radialGradient id="skin"><stop stop-color="#9dd17f"/><stop offset="1" stop-color="#467d58"/></radialGradient></defs>
+<ellipse cx="106" cy="173" rx="75" ry="12" fill="#123f3b" opacity=".5"/>
+<path d="M64 104Q23 74 26 126" stroke="#4d875b" stroke-width="16" fill="none" stroke-linecap="round"/>
+<ellipse cx="104" cy="114" rx="63" ry="47" fill="url(#skin)"/>
+<path d="M70 134L60 168M130 133L142 168" stroke="#4a8659" stroke-width="22" stroke-linecap="round"/>
+<ellipse cx="60" cy="169" rx="19" ry="9" fill="#87c07a"/><ellipse cx="144" cy="169" rx="19" ry="9" fill="#87c07a"/>
+<path d="M132 69L139 14L153 68M161 69L179 20L186 86" fill="#f2c56d" stroke="#e4b35a" stroke-width="3"/>
+<ellipse cx="153" cy="89" rx="45" ry="42" fill="url(#skin)"/>
+<circle cx="173" cy="81" r="5" fill="#122b29"/><circle cx="175" cy="79" r="1.8" fill="white"/>
+<path d="M162 105Q176 117 189 103" fill="none" stroke="#2e6548" stroke-width="3" stroke-linecap="round"/>
+<circle cx="189" cy="94" r="4" fill="#82ba75"/>
+</svg></button>
+<div class="nameplate">Nox-B171<small>★ Primary · Thoughtful · Newborn</small></div>
+</section>
+<section class="stats" aria-label="Codling status"><div class="stat"><strong>60</strong><span>Mood / 100</span></div><div class="stat"><strong>1 / 4</strong><span>Nursery</span></div><div class="stat"><strong>0 / 4</strong><span>Biome</span></div></section>
+<div class="actions"><button class="action" data-action="talk"><span aria-hidden="true">💬</span>Talk</button><button class="action" data-action="care"><span aria-hidden="true">💚</span>Care</button><button class="action" data-action="explore"><span aria-hidden="true">🌿</span>Explore</button></div>
+<section class="journal"><strong>✦ First discovery</strong><p>Nox-B171 awakened from your barcode DNA. A new story begins.</p></section>
+<p class="note">Visual interaction prototype only. No saved-game access, barcode scanning, Android navigation or production renderer integration.</p>
+<nav aria-label="Prototype destinations"><button aria-current="page">⌂ Home</button><button data-action="genesis">✧ Genesis</button><button data-action="world">♧ World</button><button data-action="collection">◇ Collection</button><button data-action="more">☰ More</button></nav>
+</main><script>
+const bubble=document.getElementById('bubble');
+let petCount=0;
+document.getElementById('nox').addEventListener('click',()=>{const lines=['Nox leans into your hand.','A little happy wiggle!','Nox seems to recognize you.'];bubble.textContent=lines[petCount++%lines.length]});
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const replies={talk:'Nox wants to tell you about today.',care:'Nox looks ready for a little care.',explore:'The living biome is waiting to be discovered.',genesis:'Genesis will awaken another life.',world:'The biome has room for four residents.',collection:'Every Codling has a story.',more:'Settings and help live here.'};bubble.textContent=replies[b.dataset.action]}));
+</script></body></html>
