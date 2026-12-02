@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 01:02 Central
+
+- Read authoritative production plan, recovery ledger and issue #1. Issue #1's opening body remains stale; latest branch and ledger are authoritative. Forge live capabilities only register `thehiveadventures-gif/catalyst-forge`; all four workers `available=false`. No Kindred job enqueued there.
+- VERIFIED latest prior multi-scan CI: run [46821633102](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46821633102) for `61d9cd51f1682dce02ad1bdfa756ceda468941b7` **success**, and run [46821672166](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46821672166) for ledger commit `5d8240a60567714d6c455b22cba4c404962736d3` **success**. These confirm build/JVM CI, not on-device camera reliability.
+- Implemented full-resolution camera photo acquisition via restricted FileProvider: AndroidX core dependency commit `2c11d73874efd63f9b319dd66f3c8ae8a97786bd`, private cache path XML `126e10d00ab3b5347bd4fb9cd01367e506f954c6`, provider manifest `188419b8451b5b96a3ee31ceab372fc44409d5cc`, and MainActivity capture/restore/cleanup plus bounded two-pass decode `4ee4d856718488f98189d175d0bc120908b36e5e`.
+- Camera now requests an output URI instead of relying on a low-resolution intent thumbnail. Temporary images are stored in the app cache, deleted after capture processing, and a bounded inSampleSize is used for image decoding. Camera app and photo gallery still require physical device validation. No CAMERA permission added because capture delegates to the installed camera app.
+- New CI run [46829457076](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46829457076) for `4ee4d856718488f98189d175d0bc120908b36e5e` was **in progress** (setup step) at inspection. Do not claim new camera slice passed; artifact digest not yet available.
+- NEXT: inspect run `46829457076` and repair failures. Then add tests for camera lifecycle/URI behavior where feasible and begin actual procedural 3D renderer with orbit/animation. Preserve existing versioned saves, Faith and $0 hard limit.
+
 ## Scheduled recovery cycle — December 2, 2026, 00:02 Central
 
 - Read authoritative plan, ledger and issue #1; issue remains stale relative to current branch. Inspected Forge capabilities and live worker registry: only Forge repository registered and all workers `available=false`. Do not enqueue Kindred jobs there.
