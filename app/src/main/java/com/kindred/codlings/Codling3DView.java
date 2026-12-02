@@ -14,10 +14,11 @@ import java.nio.ShortBuffer;
 public final class Codling3DView extends GLSurfaceView {
     private final CreatureRenderer renderer;
     private float previousX;
-    public Codling3DView(Context context, String genome) {
+    public Codling3DView(Context context, String genome) { this(context, genome, false); }
+    public Codling3DView(Context context, String genome, boolean biomeMode) {
         super(context);
         setEGLContextClientVersion(2);
-        renderer = new CreatureRenderer(genome);
+        renderer = new CreatureRenderer(genome, biomeMode);
         setRenderer(renderer);
         setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
     }
@@ -38,12 +39,16 @@ public final class Codling3DView extends GLSurfaceView {
         private final int count;
         private final float[] color=new float[4];
         private final CodlingAnatomy anatomy;
+        private final String genome;
+        private final boolean biomeMode;
         private final float[] partModel=new float[16],partTemp=new float[16],partMvp=new float[16];
         private final float[] eyeColor={0.95f,0.98f,1f,1f};
         private float angle=0;
         private int program,positionHandle,normalHandle,mvpHandle,colorHandle;
         private long started=System.nanoTime();
-        CreatureRenderer(String genome) {
+        CreatureRenderer(String genome, boolean biomeMode) {
+            this.genome=genome;
+            this.biomeMode=biomeMode;
             int rings=22, slices=32;
             float[] v=new float[(rings+1)*(slices+1)*3],n=new float[v.length];
             short[] idx=new short[rings*slices*6];
@@ -125,7 +130,7 @@ public final class Codling3DView extends GLSurfaceView {
             float seconds=(System.nanoTime()-started)/1000000000f;
             Matrix.setLookAtM(view,0,0,0,4.1f,0,0,0,0,1,0);
             Matrix.setIdentityM(model,0);
-            Matrix.translateM(model,0,0,(float)Math.sin(seconds*2)*0.065f,0);
+            Matrix.translateM(model,0,biomeMode?CodlingMotion.wanderX(genome,seconds):0f,(float)Math.sin(seconds*2)*0.065f,0);
             Matrix.rotateM(model,0,angle+seconds*8,0,1,0);
             Matrix.multiplyMM(temp,0,view,0,model,0);
             Matrix.multiplyMM(mvp,0,projection,0,temp,0);
@@ -151,7 +156,8 @@ public final class Codling3DView extends GLSurfaceView {
                 boolean lower=i>=2;
                 float y=lower?-anatomy.height*0.66f:-anatomy.height*0.12f;
                 float x=side*anatomy.width*(lower?0.55f:0.94f);
-                drawPart(x,y,0f,0.19f,lower?0.35f:0.27f,0.19f,color);
+                float step=biomeMode?CodlingMotion.footSwing(seconds,i):0f;
+                drawPart(x,y+step,0f,0.19f,lower?0.35f:0.27f,0.19f,color);
             }
             GLES20.glDisableVertexAttribArray(positionHandle);
             GLES20.glDisableVertexAttribArray(normalHandle);
