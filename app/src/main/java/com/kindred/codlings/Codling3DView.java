@@ -44,9 +44,10 @@ public final class Codling3DView extends GLSurfaceView {
             int rings=22, slices=32;
             float[] v=new float[(rings+1)*(slices+1)*3],n=new float[v.length];
             short[] idx=new short[rings*slices*6];
-            float width=0.65f+Genome.trait(genome,3,35)/100f;
-            float height=0.8f+Genome.trait(genome,4,45)/100f;
-            int horns=Genome.trait(genome,5,4);
+            CodlingAnatomy anatomy=CodlingAnatomy.fromGenome(genome);
+            float width=anatomy.width;
+            float height=anatomy.height;
+            int horns=anatomy.horns;
             for(int r=0;r<=rings;r++){
                 float phi=(float)Math.PI*r/rings;
                 for(int s=0;s<=slices;s++){
@@ -65,7 +66,8 @@ public final class Codling3DView extends GLSurfaceView {
                             spike=Math.max(spike,Math.max(0f,1f-distance*5f)*Math.max(0f,1f-r/6f)*0.48f);
                         }
                     }
-                    v[k]=nx*(width+spike);v[k+1]=ny*(height+spike);v[k+2]=nz*(width+spike);
+                    float radial=anatomy.radialScale(ny);
+                    v[k]=nx*(width*radial+spike);v[k+1]=ny*(height+spike);v[k+2]=nz*(width*radial+spike);
                     n[k]=nx;n[k+1]=ny;n[k+2]=nz;
                 }
             }
