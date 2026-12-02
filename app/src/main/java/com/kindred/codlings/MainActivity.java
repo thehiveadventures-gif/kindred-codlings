@@ -42,20 +42,22 @@ public final class MainActivity extends Activity {
     }
     private void showCreate(){
         base("BARCODE GENESIS");
-        root.addView(text("Enter a UPC-A (12 digits) or EAN-13 (13 digits). Leading zeroes matter.",15));
-        codeInput=new EditText(this);codeInput.setHint("Barcode digits");codeInput.setSingleLine(true);codeInput.setInputType(2);root.addView(codeInput);
+        root.addView(text("Enter UPC-A (12 digits) or EAN-13 (13 digits). For multi-scan DNA, separate barcodes with commas or new lines. Leading zeroes matter.",15));
+        codeInput=new EditText(this);codeInput.setHint("Barcode digits");codeInput.setSingleLine(false);codeInput.setMinLines(2);codeInput.setInputType(2|0x20000);root.addView(codeInput);
         root.addView(text("World genre",15));genreInput=spinner(genres);
         root.addView(text("Gender",15));genderInput=spinner(genders);
         status=text("",14);root.addView(status);
         button("Generate Codling",()->{
-            String code=Genome.normalize(codeInput.getText().toString());
-            if(!Genome.valid(code)){status.setText("Invalid UPC-A/EAN-13 barcode or checksum. Please check the digits.");return;}
+            String[] raw=codeInput.getText().toString().split("[,;\\\\n]+");
+            ArrayList<String> codes=new ArrayList<>();
+            for(String entry:raw){String normalized=Genome.normalize(entry);if(!Genome.valid(normalized)){status.setText("Invalid UPC-A/EAN-13 barcode or checksum: "+normalized);return;}codes.add(normalized);}
+            if(codes.isEmpty()){status.setText("Enter at least one barcode.");return;}
             if(codlings.size()>=4){status.setText("Nursery full.");return;}
             try{
                 String genre=genreInput.getSelectedItem().toString(),gender=genderInput.getSelectedItem().toString();
-                String genome=Genome.hash(Collections.singletonList(code),genre,gender);
+                String genome=Genome.hash(codes,genre,gender);
                 JSONObject c=new JSONObject();
-                c.put("id",UUID.randomUUID().toString());c.put("barcode",code);c.put("genre",genre);c.put("gender",gender);c.put("genome",genome);
+                c.put("id",UUID.randomUUID().toString());c.put("barcode",String.join(",",new TreeSet<>(codes)));c.put("genre",genre);c.put("gender",gender);c.put("genome",genome);
                 c.put("name",names[Genome.trait(genome,0,names.length)]+"-"+genome.substring(0,4).toUpperCase(Locale.US));
                 c.put("home","Nursery");c.put("stage",0);c.put("care",0);
                 codlings.add(c);save();showCodling(c);
