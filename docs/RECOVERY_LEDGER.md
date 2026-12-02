@@ -1,3 +1,11 @@
+## Scheduled recovery cycle — December 2, 2026, 08:56 Central
+
+- Read authoritative pipeline, ledger, and issue #1 first. Issue opening body remains stale. Checked Forge worker registry: four registered workers, all `available=false`; no Kindred job queued.
+- GitHub commit-run lookup for prior test commit `ec362343fb142e1137a03cc534ea48a4d6660dca` returned zero runs because connector only exposes pull-request-triggered runs. Public Actions page was inaccessible in this runtime. **Latest CI status is unverified**, not green. Last independently verified build remains run 46876420010; artifact archive SHA-256 `b0b7e4b86bfa7dad95416f150eeeb5d0315007cead2e11d38b5e4f288f5211ed`, NOT inner APK SHA-256.
+- Inspected current `MainActivity.java` and found a literal escaped `\\n` in the transfer method after `selectedIndex`, a Java syntax defect. Repaired it. Made barcode Genesis and care changes persist a detached candidate snapshot before changing the live collection; added shared `persistSnapshot` helper, reused in transfers. Commit **`b322f30b0f4dd192a44034b0a8fd4997bbb0891b`**.
+- Verification: GitHub file update succeeded, but no Android/JUnit/physical device test could be executed or confirmed this cycle; the new commit's Actions run ID, artifact and APK digest are **unknown**. No paid runner enabled, no Faith changes.
+- **Next:** obtain latest push-triggered Actions run and compiler/JUnit logs, repair any failures, confirm build and APK SHA-256/signature; add tests for Genesis/care write failures and SocialSimulation replay safety; pursue actual free Android device/emulator test. Keep no-release claim until verified.
+
 ## Scheduled recovery cycle — December 2, 2026, 08:03 Central
 
 - FIRST read ordered pipeline, recovery ledger and issue #1. Issue #1 opening body remains outdated. Verified earlier run 46876420010 job `assemble` succeeded, but current transfer-policy runs could not be independently identified using the available connector (commit-run lookup only covers pull requests). **Do not infer latest CI success.**
