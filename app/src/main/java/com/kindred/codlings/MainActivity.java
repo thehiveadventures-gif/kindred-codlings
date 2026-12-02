@@ -1,31 +1,127 @@
 package com.kindred.codlings;
 
-import android.app.Activity;
+import android.app.*;
 import android.os.Bundle;
-import android.graphics.Color;
-import android.view.Gravity;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.graphics.*;
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
 
 public final class MainActivity extends Activity {
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(48, 64, 48, 32);
-        root.setBackgroundColor(Color.rgb(20, 24, 35));
-        TextView title = new TextView(this);
-        title.setText("KINDRED: CODLINGS");
-        title.setTextSize(28);
-        title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.addView(title);
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Born from a code. Raised by you.\n\nFoundation preview — barcode genesis and living biomes are coming next.");
-        subtitle.setTextColor(Color.rgb(195, 215, 225));
-        subtitle.setTextSize(17);
-        subtitle.setPadding(0, 40, 0, 0);
-        root.addView(subtitle);
-        setContentView(root);
+    private final ArrayList<JSONObject> codlings=new ArrayList<>();
+    private LinearLayout root, list;
+    private EditText codeInput;
+    private Spinner genreInput, genderInput;
+    private TextView status;
+    private final String[] genres={"Fantasy","Sci-Fi","Post-Apocalyptic","Western","Superhero","Horror","Modern","Steampunk","Robotic","Angelic","Demonic"};
+    private final String[] genders={"Female","Male"};
+    private int background=Color.rgb(19,24,37);
+    @Override public void onCreate(Bundle b){super.onCreate(b);load();showHome();}
+    private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(8,12,8,12);return t;}
+    private void base(String title){
+        ScrollView scroll=new ScrollView(this);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,32,24,32);root.setBackgroundColor(background);
+        scroll.addView(root);setContentView(scroll);
+        root.addView(text(title,27));
+    }
+    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setOnClickListener(v->action.run());root.addView(b);return b;}
+    private Spinner spinner(String[] values){
+        Spinner s=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values);s.setAdapter(adapter);root.addView(s);return s;
+    }
+    private void showHome(){
+        base("KINDRED: CODLINGS");
+        root.addView(text("Born from a code. Raised by you.",16));
+        root.addView(text("Your nursery: "+codlings.size()+"/4",19));
+        if(codlings.size()<4) button("Create a Codling",this::showCreate);
+        else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
+        button("My Codlings",this::showCollection);
+        button("Living Biome",this::showBiome);
+        root.addView(text("Genesis prototype • local saves • procedural creatures. Camera scan, voice and autonomous social life are not yet enabled.",13));
+    }
+    private void showCreate(){
+        base("BARCODE GENESIS");
+        root.addView(text("Enter a UPC-A (12 digits) or EAN-13 (13 digits). Leading zeroes matter.",15));
+        codeInput=new EditText(this);codeInput.setHint("Barcode digits");codeInput.setSingleLine(true);codeInput.setInputType(2);root.addView(codeInput);
+        root.addView(text("World genre",15));genreInput=spinner(genres);
+        root.addView(text("Gender",15));genderInput=spinner(genders);
+        status=text("",14);root.addView(status);
+        button("Generate Codling",()->{
+            String code=Genome.normalize(codeInput.getText().toString());
+            if(!Genome.valid(code)){status.setText("Invalid UPC-A/EAN-13 barcode or checksum. Please check the digits.");return;}
+            if(codlings.size()>=4){status.setText("Nursery full.");return;}
+            try{
+                String genre=genreInput.getSelectedItem().toString(),gender=genderInput.getSelectedItem().toString();
+                String genome=Genome.hash(Collections.singletonList(code),genre,gender);
+                JSONObject c=new JSONObject();
+                c.put("id",UUID.randomUUID().toString());c.put("barcode",code);c.put("genre",genre);c.put("gender",gender);c.put("genome",genome);
+                c.put("name",names[Genome.trait(genome,0,names.length)]+"-"+genome.substring(0,4).toUpperCase(Locale.US));
+                c.put("home","Nursery");c.put("stage",0);c.put("care",0);
+                codlings.add(c);save();showCodling(c);
+            }catch(Exception e){status.setText("Could not save Codling: "+e.getMessage());}
+        });
+        button("Back",this::showHome);
+    }
+    private static final String[] names={"Nyx","Kiro","Mora","Vexa","Pip","Astra","Rook","Zuri","Thorn","Ember","Nox","Echo"};
+    private void showCollection(){
+        base("MY CODLINGS");
+        if(codlings.isEmpty())root.addView(text("No Codlings yet. Create one from a barcode.",16));
+        for(JSONObject c:codlings) button(c.optString("name")+" • "+c.optString("home"),()->showCodling(c));
+        button("Back",this::showHome);
+    }
+    private void showCodling(JSONObject c){
+        base(c.optString("name"));
+        root.addView(new CreatureView(this,c.optString("genome")));
+        root.addView(text(c.optString("genre")+" • "+c.optString("gender")+" • "+c.optString("home"),17));
+        root.addView(text("Genome "+c.optString("genome").substring(0,16)+"…\nIdentity "+c.optString("id").substring(0,8)+"\nEvolution "+c.optInt("stage")+" • Care "+c.optInt("care"),13));
+        root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
+        button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
+        if("Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
+            int residents=0;for(JSONObject x:codlings)if("Biome".equals(x.optString("home")))residents++;
+            if(residents>=4){new AlertDialog.Builder(this).setMessage("Biome full (4/4).").setPositiveButton("OK",null).show();return;}
+            try{c.put("home","Biome");if(c.optInt("stage")==0)c.put("stage",1);save();showCodling(c);}catch(Exception ignored){}
+        });
+        else button("Return to Nursery",()->{
+            int n=0;for(JSONObject x:codlings)if("Nursery".equals(x.optString("home")))n++;
+            if(n>=4){new AlertDialog.Builder(this).setMessage("Nursery full (4/4).").setPositiveButton("OK",null).show();return;}
+            try{c.put("home","Nursery");save();showCodling(c);}catch(Exception ignored){}
+        });
+        button("All Codlings",this::showCollection);
+    }
+    private void showBiome(){
+        base("LIVING BIOME");
+        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;root.addView(new CreatureView(this,c.optString("genome")));button(c.optString("name"),()->showCodling(c));}
+        if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
+        root.addView(text("Residents "+count+"/4 • Social simulation and wallpaper are upcoming.",14));
+        button("Back",this::showHome);
+    }
+    private void save(){
+        JSONArray a=new JSONArray();for(JSONObject c:codlings)a.put(c);
+        getPreferences(MODE_PRIVATE).edit().putString("codlings-v1",a.toString()).apply();
+    }
+    private void load(){
+        try{JSONArray a=new JSONArray(getPreferences(MODE_PRIVATE).getString("codlings-v1","[]"));
+            for(int i=0;i<a.length();i++)codlings.add(a.getJSONObject(i));
+        }catch(Exception ignored){}
+    }
+    private static final class CreatureView extends View {
+        private final String genome;private final Paint p=new Paint(3);
+        CreatureView(Context c,String g){super(c);genome=g;setMinimumHeight(280);}
+        private int t(int i,int n){return Genome.trait(genome,i,n);}
+        @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),280);}
+        @Override protected void onDraw(Canvas c){
+            float cx=getWidth()/2f,cy=145;int color=Color.HSVToColor(new float[]{t(1,360),0.50f+t(2,40)/100f,0.85f});
+            p.setColor(Color.rgb(29,40,55));c.drawRoundRect(0,0,getWidth(),275,22,22,p);
+            p.setColor(color);float rx=57+t(3,38),ry=65+t(4,45);
+            c.drawOval(cx-rx,cy-ry,cx+rx,cy+ry,p);
+            p.setColor(Color.rgb(245,225,180));int horns=t(5,4);
+            for(int i=0;i<horns;i++){Path horn=new Path();float x=cx-rx/2+i*rx/Math.max(1,horns-1);horn.moveTo(x,cy-ry+8);horn.lineTo(x-12,cy-ry-30-t(6,32));horn.lineTo(x+13,cy-ry+9);horn.close();c.drawPath(horn,p);}
+            p.setColor(Color.rgb(230,240,245));int eyes=1+t(7,3);
+            for(int i=0;i<eyes;i++){float x=cx+(i-(eyes-1)/2f)*36;c.drawCircle(x,cy-14,10,p);}
+            p.setColor(Color.rgb(20,29,46));for(int i=0;i<eyes;i++){float x=cx+(i-(eyes-1)/2f)*36;c.drawCircle(x,cy-14,4,p);}
+            p.setColor(color);for(int i=0;i<2+t(8,3);i++){float x=cx-rx+14+i*rx*2/(2+t(8,3));c.drawCircle(x,cy+ry+7,13,p);}
+            if(t(9,2)==1){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(12);c.drawArc(cx+rx-10,cy-10,cx+rx+75,cy+105,-95,220,false,p);p.setStyle(Paint.Style.FILL);}
+        }
     }
 }
