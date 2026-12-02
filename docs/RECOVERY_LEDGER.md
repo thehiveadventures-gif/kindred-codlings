@@ -1,3 +1,11 @@
+## Scheduled recovery cycle — December 2, 2026, 09:58 Central
+
+- Read canonical pipeline, recovery ledger, issue #1; checked Forge live registry: four workers `available=false`, no Kindred queue. Faith untouched, no expenditure.
+- **Verified current CI green:** [run 46919992067](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46919992067) for replay tests and [run 46920021983](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46920021983) for ledger head `50773cfebbe81480b706b98faf35de0b64276193`, both `completed/success`. Run 46920021983 job `assemble` passed Android SDK install, domain unit tests, debug APK build and artifact upload. Artifact ID `15628060359`, name `kindred-codlings-foundation-debug`, archive digest **sha256:53e2167c644cd589b14892b3639d9ab6cb5059bc303fc24add36efa0f9a2366c**, expires December 9. This is ZIP archive digest, **not inner APK digest**.
+- Implemented reusable deep-copy/write-before-publish transaction helper `CodlingTransaction.java` commit `a351d909f5677c0a297947918644a374afdb28ce`; integrated startup offline simulation commit `b3812f5166610a13b0196fe16a7f0f49a3f06481`; added three failure-injection JVM tests for successful commit, failed writer rollback, and mutation failure commit `ee997add88656d668e2521e93a4d57cc467a4461`.
+- **New code not yet verified:** immediate push-run lookup for `ee997add88656d668e2521e93a4d57cc467a4461` returned no runs. No emulator, Galaxy test, inner APK SHA-256 or signing fingerprint verified.
+- **Next:** verify push-triggered CI for `ee997add88656d668e2521e93a4d57cc467a4461` and this ledger head; repair failures. Extend transaction helper to care/Genesis/transfer and test. Obtain artifact contents and inner APK digest/signature using authorized runner or Work environment. Continue shared biome and physical device acceptance; no release claim yet.
+
 ## Interactive continuation — December 2, 2026, approximately 09:52 Central
 
 - Read canonical pipeline, ledger, and issue #1; inspected source and Forge live worker registry. Four Forge agents report available=false; no Kindred job queued. No spending or Faith changes.
