@@ -83,6 +83,7 @@ public final class MainActivity extends Activity {
         root.addView(text(c.optString("id").equals(primary)?"★ Primary Codling":"Not primary",15));
         button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
         root.addView(text("Mood "+c.optInt("mood",50)+"/100 • Daily offline mood changes (up to 7 days)",14));
+        if(c.has("lastSocialEvent"))root.addView(text("Latest activity: "+c.optString("lastSocialEvent"),14));
         root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
         button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
         if("Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
@@ -99,7 +100,7 @@ public final class MainActivity extends Activity {
     }
     private void showBiome(){
         base("LIVING BIOME");
-        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;root.addView(new CreatureView(this,c.optString("genome")));button(c.optString("name"),()->showCodling(c));}
+        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;root.addView(new CreatureView(this,c.optString("genome")));button(c.optString("name")+" • Mood "+c.optInt("mood",50),()->showCodling(c));}
         if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
         root.addView(text("Residents "+count+"/4 • Daily mood simulation active. Relationships and wallpaper upcoming.",14));
         button("Back",this::showHome);
