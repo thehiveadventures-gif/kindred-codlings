@@ -1,3 +1,12 @@
+## On-demand autonomous development run — December 1, 2026
+
+- User asked for continuous background development. Explained that chat cannot run indefinitely; enabled existing hourly recovery automation and invoked its run-now action. The invocation executed inline in chat, not as a verified always-on worker.
+- Implemented bounded deterministic offline mood simulation in `SocialSimulation.java` (commit `0662b17a36761256eabb3fb20708d7831695b817`): up to seven daily steps for biome residents, seeded per individual/day, capped mood 0–100, persistent day marker.
+- Wired simulation to app startup and mood display in `MainActivity.java` (commit `4dbf3b03ad9e202a7f0313b57e50b41d88b0f774`).
+- CI runs `46803593101` and `46803600930` were pending when inspected. Do not claim passing build until confirmed.
+- This is only mood progression, NOT autonomous relationships, offspring, AI conversation or full social simulation. Next: add domain tests for idempotency/bounded catch-up, then relationships and camera scan.
+- Background continuity requires scheduled automation and/or an actual persistent worker. No always-on worker was verified during this run.
+
 ## Standing autonomous execution authority — December 1, 2026
 
 The user authorizes independent sequencing, design and execution of non-monetary development decisions. Do not stop at a small checkpoint to request approval for obvious next steps. At every run: read this ledger, inspect current branch and latest CI, fix failures, choose highest-impact remaining functional milestone, implement it, run tests, record outcomes, then continue while execution capacity remains. Interrupt only for genuinely required external approval, expenditure, security-sensitive changes or device-only tests. Budget $0. Do not claim work continues between sessions except through actual scheduled automation. Do not deliver foundation-only APK as finished app.
