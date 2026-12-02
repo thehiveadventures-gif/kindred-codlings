@@ -8,9 +8,13 @@ import android.view.*;
 import android.widget.*;
 import org.json.*;
 import java.util.*;
+import java.io.InputStream;
+import com.google.zxing.*;
+import com.google.zxing.common.HybridBinarizer;
 
 public final class MainActivity extends Activity {
     private final ArrayList<JSONObject> codlings=new ArrayList<>();
+    private static final int PICK_BARCODE_IMAGE=4401, CAPTURE_BARCODE=4402;
     private LinearLayout root, list;
     private EditText codeInput;
     private Spinner genreInput, genderInput;
@@ -45,6 +49,8 @@ public final class MainActivity extends Activity {
         base("BARCODE GENESIS");
         root.addView(text("Enter UPC-A (12 digits) or EAN-13 (13 digits). For multi-scan DNA, separate barcodes with commas or new lines. Leading zeroes matter.",15));
         codeInput=new EditText(this);codeInput.setHint("Barcode digits");codeInput.setSingleLine(false);codeInput.setMinLines(2);codeInput.setInputType(2|0x20000);root.addView(codeInput);
+        button("Scan with Camera",()->{Intent i=new Intent("android.media.action.IMAGE_CAPTURE");if(i.resolveActivity(getPackageManager())!=null)startActivityForResult(i,CAPTURE_BARCODE);else status.setText("No camera application available.");});
+        button("Import Barcode Photo",()->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(Intent.createChooser(i,"Choose barcode photo"),PICK_BARCODE_IMAGE);});
         root.addView(text("World genre",15));genreInput=spinner(genres);
         root.addView(text("Gender",15));genderInput=spinner(genders);
         status=text("",14);root.addView(status);
@@ -66,6 +72,41 @@ public final class MainActivity extends Activity {
             }catch(Exception e){status.setText("Could not save Codling: "+e.getMessage());}
         });
         button("Back",this::showHome);
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(result!=RESULT_OK||data==null||status==null||codeInput==null)return;
+        try{
+            Bitmap image=null;
+            if(request==CAPTURE_BARCODE){
+                Object thumb=data.getExtras()==null?null:data.getExtras().get("data");
+                if(thumb instanceof Bitmap)image=(Bitmap)thumb;
+            }else if(request==PICK_BARCODE_IMAGE && data.getData()!=null){
+                try(InputStream in=getContentResolver().openInputStream(data.getData())){
+                    BitmapFactory.Options opts=new BitmapFactory.Options();
+                    opts.inSampleSize=2;
+                    image=BitmapFactory.decodeStream(in,null,opts);
+                }
+            }
+            if(image==null){status.setText("Could not read that image.");return;}
+            int max=1600;
+            if(Math.max(image.getWidth(),image.getHeight())>max){
+                float ratio=(float)max/Math.max(image.getWidth(),image.getHeight());
+                image=Bitmap.createScaledBitmap(image,Math.max(1,(int)(image.getWidth()*ratio)),Math.max(1,(int)(image.getHeight()*ratio)),true);
+            }
+            int w=image.getWidth(),h=image.getHeight();
+            int[] pixels=new int[w*h];image.getPixels(pixels,0,w,0,0,w,h);
+            RGBLuminanceSource source=new RGBLuminanceSource(w,h,pixels);
+            Map<DecodeHintType,Object> hints=new EnumMap<>(DecodeHintType.class);
+            hints.put(DecodeHintType.POSSIBLE_FORMATS,Arrays.asList(BarcodeFormat.UPC_A,BarcodeFormat.EAN_13));
+            hints.put(DecodeHintType.TRY_HARDER,Boolean.TRUE);
+            Result decoded=new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source)),hints);
+            String code=Genome.normalize(decoded.getText());
+            if(!Genome.valid(code)){status.setText("Barcode checksum failed. Try a clearer image.");return;}
+            String existing=codeInput.getText().toString().trim();
+            codeInput.setText(existing.isEmpty()?code:existing+"\\n"+code);
+            status.setText("Scanned "+code+". You can scan more before generating.");
+        }catch(Exception e){status.setText("Barcode not detected. Try a clearer, well-lit image or enter digits manually.");}
     }
     private static final String[] names={"Nyx","Kiro","Mora","Vexa","Pip","Astra","Rook","Zuri","Thorn","Ember","Nox","Echo"};
     private void showCollection(){
