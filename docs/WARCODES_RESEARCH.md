@@ -42,3 +42,11 @@ Interior headers use corresponding original building artwork. The valley is **2D
 5. Free runtime image/image-to-3D inference has **not** been verified. Built-in image generation supplies development art without invoking a paid external API, but does not establish a free per-player backend. Paid providers from a case study are not authorized by the zero-dollar budget.
 
 No claim of recovered proprietary source, private model knowledge, finished character quality or physical Android17 acceptance is made. Continue autonomous implementation from real evidence.
+
+## Zero-cost generation follow-up (not installed in this APK)
+
+[stable-diffusion.cpp's primary Android build guide](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/build.md) documents an Android NDK/OpenCL path for Adreno GPUs. It is a credible experiment for local illustrations, not proof of acceptable speed, memory use or compatibility on this S26. Model weights have their own licenses and downloads; do not silently bundle unreviewed weights or promise Warcodes-quality output from an untested local model.
+
+[Microsoft TRELLIS](https://github.com/microsoft/TRELLIS/blob/main/README.md) describes image-to-3D generation with a Linux/CUDA setup and at least 16 GB GPU memory; [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) raises the documented requirement to 24 GB and supports PBR material output. Their code/model licenses do not automatically cover all separately licensed dependencies. Neither was run here. This Work environment has Blender and a C++ compiler, but no detected NVIDIA tool, Torch/CUDA runtime, CMake or Ninja. Public standard Actions and an unavailable Forge worker are not verified GPU capacity. No GPU rental, paid provider or service subscription was used.
+
+Next unblocked experiment: pin and audit a suitable locally runnable image model/runtime, prove one complete illustration with measured memory/time and inspect its quality, then add a user-controlled optional art-generation path with cancel/fallback and identity-preserving asset storage. In parallel, Blender can validate/prepare original meshes and rigs without claiming an unavailable neural reconstruction stage is operating.

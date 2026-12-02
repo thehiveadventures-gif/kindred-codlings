@@ -1,4 +1,10 @@
-## Verification repair checkpoint — December 2, 17:47 Central
+## Keyboard regression repair — December 2, 17:51 Central
+
+- Source `bc733ca587806a2e176a0538730ae9c55bfbcea4`, run [46997453160](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46997453160): assemble, 68 JVM tests in each variant, lint zero errors/39 warnings, exact art packaging and stable signature **passed**. Candidate APK `af0252f6d9b29d0c43233b7cfb9494306f1f7c2183a17f105e338c472ee88c8f` was inspected but is NOT released.
+- Real emulator tests proved both 0.3.1→0.6 and 0.5.0→0.6 signed update paths preserve the complete synthetic world/settings, shared 3D residents/rotation, conversation persistence and full restart. The existing keyboard test then **failed**: the illustrated header consumed the screen height and pushed Send below the keyboard. Later phases did not run and are not accepted.
+- The actual failure screenshot exposed the measurement cause: a MATCH_PARENT decorative View inside a wrap-content FrameLayout expanded the header to the available screen height. Replaced that child with a background Drawable, measured only from the native title/caption. This repairs all destination headers. Also collapse decorative chat content while typing, retain a compact name, and restore the art when the keyboard closes. Existing Send visibility assertion is unchanged. Repeat the full suite before release.
+
+## Verification repair checkpoint — December 2, 17:45 Central
 
 - First illustrated-valley source `38da5a1f53dba3f7bc05809a5d2f5460bbbca82b`, PR5, run [46996852541](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46996852541) **failed release lint**: AppCompatCustomView on an anonymous Button subclass. Build/unit stages ran, but no emulator or release was accepted. No success claim.
 - Repaired the cause: ordinary native Button now renders its own text/accessibility, with a separate decorative Drawable. No lint rule was disabled. Added portrait eligibility/immutability regression and landscape building reachability. Added a second digest-pinned signed update fixture from the owner's current 0.5.0 alongside 0.3.1; cleanup is explicitly blocked outside a disposable emulator. Publication now requires all eleven reports and both illustrated pixel gates.
