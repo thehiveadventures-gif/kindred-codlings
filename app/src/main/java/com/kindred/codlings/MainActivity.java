@@ -85,6 +85,7 @@ public final class MainActivity extends Activity {
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
         button("My Codlings",this::showCollection);
         button("Living Biome",this::showBiome);
+        button("Sanctuary",this::showSanctuary);
         root.addView(text("Genesis prototype • local saves • procedural 3D creatures. Camera/gallery barcode import available; voice and autonomous relationships are not yet enabled.",13));
     }
     private void showCreate(){
@@ -179,12 +180,38 @@ public final class MainActivity extends Activity {
             if(residents>=4){new AlertDialog.Builder(this).setMessage("Biome full (4/4).").setPositiveButton("OK",null).show();return;}
             try{c.put("home","Biome");if(c.optInt("stage")==0)c.put("stage",1);save();showCodling(c);}catch(Exception ignored){}
         });
-        else if(storageHealthy && !"Nursery".equals(c.optString("home"))) button("Return to Nursery",()->{
+        if(storageHealthy && !"Nursery".equals(c.optString("home"))) button("Return to Nursery",()->{
             int n=0;for(JSONObject x:codlings)if("Nursery".equals(x.optString("home")))n++;
             if(n>=4){new AlertDialog.Builder(this).setMessage("Nursery full (4/4).").setPositiveButton("OK",null).show();return;}
             try{c.put("home","Nursery");save();showCodling(c);}catch(Exception ignored){}
         });
+        if(storageHealthy && !"Sanctuary".equals(c.optString("home")))button("Move to Sanctuary",()->moveHome(c,"Sanctuary"));
+        if(storageHealthy && "Sanctuary".equals(c.optString("home")))button("Move to Living Biome",()->moveHome(c,"Biome"));
         button("All Codlings",this::showCollection);
+    }
+    private void moveHome(JSONObject c,String home){
+        if(!storageHealthy)return;
+        if(!HabitatPolicy.canMove(codlings,c,home)){
+            new AlertDialog.Builder(this).setMessage(home+" is full.").setPositiveButton("OK",null).show();return;
+        }
+        try{
+            c.put("home",home);
+            if("Biome".equals(home)&&c.optInt("stage")==0)c.put("stage",1);
+            save();showCodling(c);
+        }catch(Exception e){
+            new AlertDialog.Builder(this).setMessage("Could not transfer Codling.").setPositiveButton("OK",null).show();
+        }
+    }
+    private void showSanctuary(){
+        base("SANCTUARY");
+        root.addView(text("Long-term home for Codlings. Residents retain their identity, care and genome. Move them back when a biome slot is open.",15));
+        int count=0;
+        for(JSONObject c:codlings)if("Sanctuary".equals(c.optString("home"))){
+            count++;button(c.optString("name")+" • Care "+c.optInt("care"),()->showCodling(c));
+        }
+        if(count==0)root.addView(text("No Sanctuary residents yet.",16));
+        root.addView(text("Residents "+count+" • Sanctuary has no capacity limit.",14));
+        button("Back",this::showHome);
     }
     private void showBiome(){
         base("LIVING BIOME");
