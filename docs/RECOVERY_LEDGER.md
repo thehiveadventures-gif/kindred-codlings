@@ -1,3 +1,13 @@
+## Genesis tests and multi-barcode milestone — December 1, 2026
+
+- VERIFIED CI success for interactive Genesis commit `9c640be7be76afff56b04acd0115aaf9f8089024` (run `46801558122`) and ledger follow-up `eabaa772843a855c8aba03e916ed8dc56bb35c75` (run `46801589884`). These compile checks do not establish device functionality.
+- Added JUnit genome tests in `3c0fd6b1f1ccf36093cc6911f12013144aec1a31`: checksum acceptance/rejection, scan order and duplicate invariance, genre/gender variation, bounded deterministic traits.
+- Enabled JUnit dependency `fddf9f80cd185c70e621511436657d5f23321b80`.
+- Updated CI to run `testDebugUnitTest` before assembling/uploading APK, commit `7dfe3d869396a589b5955959492cf247374f3c57`.
+- Added comma/newline-separated multi-barcode entry and validation, commit `97bbd4196d66ffc59c4ab66946b45aeff833c888`.
+- Latest CI run `46801894444` was pending/in progress at last check: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46801894444. Do NOT claim tests passed until run verified.
+- Next: check CI, fix tests/compiler errors, add camera barcode scanning, expand state invariants and simulation; test on Android device before user-ready deliverable.
+
 ## Interactive Genesis MVP implementation — December 1, 2026
 
 - User clarified delivery criterion: do NOT hand over shell APK as functioning app; deliver only after useful core gameplay is implemented, build passes and core behavior is verified. Further features must be tracked honestly.
