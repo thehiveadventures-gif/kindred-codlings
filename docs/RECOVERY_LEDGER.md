@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 01:55 Central
+
+- Read authoritative plan, ledger and issue #1; issue's opening body remains stale. Inspected Forge: repository list only `thehiveadventures-gif/catalyst-forge`, all four registered workers `available=false`; did not enqueue Kindred.
+- VERIFIED full-resolution camera CI: run [46829457076](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46829457076) head `4ee4d856718488f98189d175d0bc120908b36e5e` **success**, and ledger run [46829484354](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46829484354) head `d8d1d8063cdf65a0efdeea74fb030b28448995af` **success**. Build/JVM test only; no physical camera acceptance or APK SHA-256 recorded.
+- Implemented **real OpenGL ES 2.0 3D mesh renderer** in `Codling3DView.java`, commit `b48f6214a6c64ba301f1104d1fac66c8f3573538`: deterministic genome-derived width/height/color/spikes, perspective and depth testing, shaded triangles, horizontal touch orbit, bobbing and slow rotation. This is a first mesh, not a complete anatomical character system; geometry has no face/limbs/rig.
+- Integrated GL views into Codling details and Living Biome, including lifecycle pause/resume, commit `c01724122a7e734a77a63b02ab66d0e5054adad5`. The previous 2D CreatureView remains unused as fallback source, not rendered.
+- New Android CI [46836804489](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46836804489) for `c01724122a7e734a77a63b02ab66d0e5054adad5` **pending** at inspection; intermediate renderer-only run `46836789936` also pending. Do not claim this 3D slice passes CI or runs on Galaxy until verified.
+- **Next:** inspect CI and repair any compile/build failures. Then extract/test deterministic mesh geometry, improve anatomy with eyes/limbs and distinct silhouettes, validate GL lifecycle on Android emulator/device, preserve storage and barcode workflow. Avoid paid/private runner compute; Faith unchanged.
+
 ## Scheduled recovery cycle — December 2, 2026, 01:02 Central
 
 - Read authoritative production plan, recovery ledger and issue #1. Issue #1's opening body remains stale; latest branch and ledger are authoritative. Forge live capabilities only register `thehiveadventures-gif/catalyst-forge`; all four workers `available=false`. No Kindred job enqueued there.
