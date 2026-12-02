@@ -187,9 +187,9 @@ public final class MainActivity extends Activity {
     }
     private void showBiome(){
         base("LIVING BIOME");
-        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;root.addView(new CreatureView(this,c.optString("genome")));button(c.optString("name")+" • Mood "+c.optInt("mood",50),()->showCodling(c));}
+        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;show3D(c.optString("genome"));button(c.optString("name")+" • Mood "+c.optInt("mood",50),()->showCodling(c));}
         if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
-        root.addView(text("Residents "+count+"/4 • Daily mood simulation active. Relationships and wallpaper upcoming.",14));
+        root.addView(text("Residents "+count+"/4 • Each resident renders in interactive 3D. Daily mood simulation active; shared locomotion and relationships upcoming.",14));
         button("Back",this::showHome);
     }
     private void save(){
