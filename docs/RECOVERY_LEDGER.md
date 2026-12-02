@@ -1,3 +1,11 @@
+## First successful APK build — December 1, 2026
+
+- VERIFIED GitHub Actions run `46800996715` completed with conclusion `success`: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46800996715
+- VERIFIED uploaded artifact `kindred-codlings-foundation-debug`, artifact ID `15567175110`, GitHub-reported size 3907 bytes, digest `sha256:5924f104468cd657f0c71c14c170f2be71533e33963111dc55e837d7587001c3`, expiration December 9 2026 UTC.
+- Composio GitHub artifact download returned `kindred-codlings-foundation-debug.zip` successfully. This is a ZIP containing the debug APK, not a direct .apk download.
+- Build succeeded, artifact verified by GitHub. Device installation, launch and behavior NOT tested; first app is foundation splash/title screen only, not full Codlings functionality.
+- Next: extract APK from artifact, install on Samsung Galaxy S26, validate launch; continue barcode DNA/persistence implementation. Preserve signing identity for updates.
+
 # Kindred: Codlings recovery ledger
 
 Canonical issue: https://github.com/thehiveadventures-gif/kindred-codlings/issues/1
