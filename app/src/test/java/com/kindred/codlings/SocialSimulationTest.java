@@ -38,4 +38,22 @@ public class SocialSimulationTest {
         SocialSimulation.advance(Collections.singletonList(b),now);
         assertEquals(a.getInt("mood"),b.getInt("mood"));
     }
+    @Test public void clockRollbackDoesNotRewindCheckpointOrMood() throws Exception {
+        JSONObject c=resident("clock","Biome");
+        c.put("lastSocialDay",120);
+        c.put("lastSocialEvent","Previously explored");
+        assertEquals(0,SocialSimulation.advance(Collections.singletonList(c),100L*86400000L));
+        assertEquals(120,c.getLong("lastSocialDay"));
+        assertEquals(50,c.getInt("mood"));
+        assertEquals("Previously explored",c.getString("lastSocialEvent"));
+    }
+    @Test public void repeatedReplayAfterSevenDayCatchupIsIdempotent() throws Exception {
+        JSONObject c=resident("catchup","Biome");
+        c.put("lastSocialDay",10);
+        long now=100L*86400000L;
+        assertEquals(7,SocialSimulation.advance(Collections.singletonList(c),now));
+        String snapshot=c.toString();
+        assertEquals(0,SocialSimulation.advance(Collections.singletonList(c),now));
+        assertEquals(snapshot,c.toString());
+    }
 }
