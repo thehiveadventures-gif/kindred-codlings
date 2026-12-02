@@ -5,6 +5,17 @@ Canonical issue: https://github.com/thehiveadventures-gif/kindred-codlings/issue
 Started December 1, 2026 (America/Chicago). Budget: $0 additional expenditure.
 Branch: `feature/foundation-genesis-20261201`.
 
+## Chat-mode Android build checkpoint — December 1, 2026
+
+- IMPLEMENTED minimal native Android Java foundation with separate package `com.kindred.codlings`, Gradle configuration, manifest and first title screen.
+- COMMITTED GitHub Actions workflow `.github/workflows/android.yml` (commit `1b72291c6f9cef703660b26664a8ddda788fdb98`) for Java17, SDK35, Gradle8.11.1, debug APK build and seven-day artifact upload.
+- DISPATCHED workflow successfully through active Composio GitHub connection.
+- BUILD RUN `46798936260`: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46798936260 — status in_progress at last check; no passing build or downloadable APK yet verified.
+- An additional push-triggered run `46798921954` was also in progress. Inspect latest run conclusion and logs before claiming success.
+- Next: inspect run status, diagnose any failed step, fix and rerun; once green, retrieve artifact and verify APK package before providing installation instructions.
+- No barcode scanning, DNA implementation, geometry, voice or wallpaper is implemented in this foundation commit. No device test performed.
+- Development standard: requirements → implementation plan → discover connected plugins/Composio/CI capabilities → select $0 tools → commit → build/test → deliver → update ledger.
+
 ## Chat-mode checkpoint — December 1, 2026
 
 - VERIFIED repository and canonical Issue #1, plus feature branch and existing architecture/roadmap/journal.
