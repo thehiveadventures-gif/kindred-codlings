@@ -18,7 +18,7 @@ public final class MainActivity extends Activity {
     private final String[] genres={"Fantasy","Sci-Fi","Post-Apocalyptic","Western","Superhero","Horror","Modern","Steampunk","Robotic","Angelic","Demonic"};
     private final String[] genders={"Female","Male"};
     private int background=Color.rgb(19,24,37);
-    @Override public void onCreate(Bundle b){super.onCreate(b);load();showHome();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);load();if(SocialSimulation.advance(codlings,System.currentTimeMillis())>0)save();showHome();}
     private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(8,12,8,12);return t;}
     private void base(String title){
         ScrollView scroll=new ScrollView(this);
@@ -82,6 +82,7 @@ public final class MainActivity extends Activity {
         String primary=getPreferences(MODE_PRIVATE).getString("primary-id","");
         root.addView(text(c.optString("id").equals(primary)?"★ Primary Codling":"Not primary",15));
         button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
+        root.addView(text("Mood "+c.optInt("mood",50)+"/100 • Daily offline mood changes (up to 7 days)",14));
         root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
         button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
         if("Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
@@ -100,7 +101,7 @@ public final class MainActivity extends Activity {
         base("LIVING BIOME");
         int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;root.addView(new CreatureView(this,c.optString("genome")));button(c.optString("name"),()->showCodling(c));}
         if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
-        root.addView(text("Residents "+count+"/4 • Social simulation and wallpaper are upcoming.",14));
+        root.addView(text("Residents "+count+"/4 • Daily mood simulation active. Relationships and wallpaper upcoming.",14));
         button("Back",this::showHome);
     }
     private void save(){
