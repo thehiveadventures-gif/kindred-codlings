@@ -9,12 +9,17 @@ import android.widget.*;
 import org.json.*;
 import java.util.*;
 import java.io.InputStream;
+import java.io.File;
+import android.net.Uri;
+import androidx.core.content.FileProvider;
 import com.google.zxing.*;
 import com.google.zxing.common.HybridBinarizer;
 
 public final class MainActivity extends Activity {
     private final ArrayList<JSONObject> codlings=new ArrayList<>();
     private boolean storageHealthy=true;
+    private Uri pendingCaptureUri;
+    private File pendingCaptureFile;
     private String storageWarning="";
     private static final int PICK_BARCODE_IMAGE=4401, CAPTURE_BARCODE=4402;
     private LinearLayout root, list;
@@ -24,7 +29,30 @@ public final class MainActivity extends Activity {
     private final String[] genres={"Fantasy","Sci-Fi","Post-Apocalyptic","Western","Superhero","Horror","Modern","Steampunk","Robotic","Angelic","Demonic"};
     private final String[] genders={"Female","Male"};
     private int background=Color.rgb(19,24,37);
-    @Override public void onCreate(Bundle b){super.onCreate(b);load();if(SocialSimulation.advance(codlings,System.currentTimeMillis())>0)save();showHome();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);if(b!=null){String capture=b.getString("pending-barcode-photo");if(capture!=null){pendingCaptureFile=new File(getCacheDir(),"barcode-camera/"+capture);pendingCaptureUri=FileProvider.getUriForFile(this,getPackageName()+".barcodefiles",pendingCaptureFile);}}load();if(SocialSimulation.advance(codlings,System.currentTimeMillis())>0)save();showHome();}
+    @Override protected void onSaveInstanceState(Bundle out){
+        super.onSaveInstanceState(out);
+        if(pendingCaptureFile!=null)out.putString("pending-barcode-photo",pendingCaptureFile.getName());
+    }
+    private void captureBarcode(){
+        try {
+            File dir=new File(getCacheDir(),"barcode-camera");
+            if(!dir.exists()&&!dir.mkdirs())throw new IllegalStateException("Camera cache unavailable");
+            pendingCaptureFile=File.createTempFile("scan-", ".jpg",dir);
+            pendingCaptureUri=FileProvider.getUriForFile(this,getPackageName()+".barcodefiles",pendingCaptureFile);
+            Intent intent=new Intent("android.media.action.IMAGE_CAPTURE");
+            intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,pendingCaptureUri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            if(intent.resolveActivity(getPackageManager())==null){
+                clearCapture();status.setText("No camera application available.");return;
+            }
+            startActivityForResult(intent,CAPTURE_BARCODE);
+        }catch(Exception e){clearCapture();status.setText("Camera capture could not start. Try importing a photo.");}
+    }
+    private void clearCapture(){
+        if(pendingCaptureFile!=null)pendingCaptureFile.delete();
+        pendingCaptureFile=null;pendingCaptureUri=null;
+    }
     private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(8,12,8,12);return t;}
     private void base(String title){
         ScrollView scroll=new ScrollView(this);
@@ -52,7 +80,7 @@ public final class MainActivity extends Activity {
         base("BARCODE GENESIS");
         root.addView(text("Enter UPC-A (12 digits) or EAN-13 (13 digits). For multi-scan DNA, separate barcodes with commas or new lines. Leading zeroes matter.",15));
         codeInput=new EditText(this);codeInput.setHint("Barcode digits");codeInput.setSingleLine(false);codeInput.setMinLines(2);codeInput.setInputType(2|0x20000);root.addView(codeInput);
-        button("Scan with Camera",()->{Intent i=new Intent("android.media.action.IMAGE_CAPTURE");if(i.resolveActivity(getPackageManager())!=null)startActivityForResult(i,CAPTURE_BARCODE);else status.setText("No camera application available.");});
+        button("Scan with Camera",this::captureBarcode);
         button("Import Barcode Photo",()->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(Intent.createChooser(i,"Choose barcode photo"),PICK_BARCODE_IMAGE);});
         root.addView(text("World genre",15));genreInput=spinner(genres);
         root.addView(text("Gender",15));genderInput=spinner(genders);
@@ -78,33 +106,43 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(result!=RESULT_OK||data==null||status==null||codeInput==null)return;
+        if(request!=CAPTURE_BARCODE && request!=PICK_BARCODE_IMAGE)return;
+        if(result!=RESULT_OK){
+            if(request==CAPTURE_BARCODE)clearCapture();
+            return;
+        }
+        if(status==null||codeInput==null){if(request==CAPTURE_BARCODE)clearCapture();return;}
         try{
-            Bitmap image=null;
-            if(request==CAPTURE_BARCODE){
-                Object thumb=data.getExtras()==null?null:data.getExtras().get("data");
-                if(thumb instanceof Bitmap)image=(Bitmap)thumb;
-            }else if(request==PICK_BARCODE_IMAGE && data.getData()!=null){
-                try(InputStream in=getContentResolver().openInputStream(data.getData())){
-                    BitmapFactory.Options opts=new BitmapFactory.Options();
-                    opts.inSampleSize=2;
-                    image=BitmapFactory.decodeStream(in,null,opts);
-                }
+            Uri source=request==CAPTURE_BARCODE?pendingCaptureUri:(data==null?null:data.getData());
+            if(source==null){status.setText("No image was returned.");return;}
+            // Decode bounds first, keeping the longest edge at 2400px and avoiding full-size allocations.
+            BitmapFactory.Options bounds=new BitmapFactory.Options();
+            bounds.inJustDecodeBounds=true;
+            try(InputStream in=getContentResolver().openInputStream(source)){
+                if(in==null)throw new IllegalStateException("Image unavailable");
+                BitmapFactory.decodeStream(in,null,bounds);
             }
-            if(image==null){status.setText("Could not read that image.");return;}
-            int max=1600;
-            if(Math.max(image.getWidth(),image.getHeight())>max){
-                float ratio=(float)max/Math.max(image.getWidth(),image.getHeight());
-                image=Bitmap.createScaledBitmap(image,Math.max(1,(int)(image.getWidth()*ratio)),Math.max(1,(int)(image.getHeight()*ratio)),true);
+            if(bounds.outWidth<=0||bounds.outHeight<=0)throw new IllegalStateException("Invalid image");
+            BitmapFactory.Options opts=new BitmapFactory.Options();
+            int sample=1;
+            while(Math.max(bounds.outWidth,bounds.outHeight)/sample>2400)sample*=2;
+            opts.inSampleSize=sample;
+            Bitmap image;
+            try(InputStream in=getContentResolver().openInputStream(source)){
+                if(in==null)throw new IllegalStateException("Image unavailable");
+                image=BitmapFactory.decodeStream(in,null,opts);
             }
+            if(image==null)throw new IllegalStateException("Image decode failed");
             int w=image.getWidth(),h=image.getHeight();
             int[] pixels=new int[w*h];image.getPixels(pixels,0,w,0,0,w,h);
+            image.recycle();
             String code=BarcodeDecoder.decode(w,h,pixels);
             String existing=codeInput.getText().toString();
             String updated=BarcodeSession.append(existing,code);
             if(updated.equals(existing.trim()))status.setText("Already scanned "+code+". No duplicate added.");
             else {codeInput.setText(updated);status.setText("Scanned "+code+". You can scan more before generating.");}
         }catch(Exception e){status.setText("Barcode not detected. Try a clearer, well-lit image or enter digits manually.");}
+        finally {if(request==CAPTURE_BARCODE)clearCapture();}
     }
     private static final String[] names={"Nyx","Kiro","Mora","Vexa","Pip","Astra","Rook","Zuri","Thorn","Ember","Nox","Echo"};
     private void showCollection(){
