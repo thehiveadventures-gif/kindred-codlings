@@ -79,6 +79,9 @@ public final class MainActivity extends Activity {
         root.addView(new CreatureView(this,c.optString("genome")));
         root.addView(text(c.optString("genre")+" • "+c.optString("gender")+" • "+c.optString("home"),17));
         root.addView(text("Genome "+c.optString("genome").substring(0,16)+"…\nIdentity "+c.optString("id").substring(0,8)+"\nEvolution "+c.optInt("stage")+" • Care "+c.optInt("care"),13));
+        String primary=getPreferences(MODE_PRIVATE).getString("primary-id","");
+        root.addView(text(c.optString("id").equals(primary)?"★ Primary Codling":"Not primary",15));
+        button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
         root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
         button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
         if("Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
