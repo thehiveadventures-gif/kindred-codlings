@@ -27,4 +27,20 @@ public class HabitatPolicyTest {
         assertTrue(HabitatPolicy.canMove(residents,resident("Sanctuary"),"Biome"));
         assertFalse(HabitatPolicy.canMove(residents,resident("Biome"),"Unknown"));
     }
+    @Test public void nurseryToBiomeHonorsCapacity() throws Exception {
+        List<JSONObject> residents=new ArrayList<>();
+        JSONObject newborn=resident("Nursery"); residents.add(newborn);
+        for(int i=0;i<4;i++)residents.add(resident("Biome"));
+        assertFalse(HabitatPolicy.canMove(residents,newborn,"Biome"));
+        residents.remove(residents.size()-1);
+        assertTrue(HabitatPolicy.canMove(residents,newborn,"Biome"));
+    }
+    @Test public void sanctuaryToNurseryHonorsCapacity() throws Exception {
+        List<JSONObject> residents=new ArrayList<>();
+        JSONObject elder=resident("Sanctuary"); residents.add(elder);
+        for(int i=0;i<4;i++)residents.add(resident("Nursery"));
+        assertFalse(HabitatPolicy.canMove(residents,elder,"Nursery"));
+        residents.remove(residents.size()-1);
+        assertTrue(HabitatPolicy.canMove(residents,elder,"Nursery"));
+    }
 }
