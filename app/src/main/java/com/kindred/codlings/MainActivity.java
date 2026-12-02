@@ -111,7 +111,11 @@ public final class MainActivity extends Activity {
                 c.put("id",UUID.randomUUID().toString());c.put("barcode",String.join(",",new TreeSet<>(codes)));c.put("genre",genre);c.put("gender",gender);c.put("genome",genome);
                 c.put("name",names[Genome.trait(genome,0,names.length)]+"-"+genome.substring(0,4).toUpperCase(Locale.US));
                 c.put("home","Nursery");c.put("stage",0);c.put("care",0);
-                codlings.add(c);save();showCodling(c);
+                ArrayList<JSONObject> candidate=new ArrayList<>(codlings);
+                candidate.add(c);
+                persistSnapshot(candidate);
+                codlings.add(c);
+                showCodling(c);
             }catch(Exception e){status.setText("Could not save Codling: "+e.getMessage());}
         });
         button("Back",this::showHome);
@@ -174,7 +178,19 @@ public final class MainActivity extends Activity {
         root.addView(text("Mood "+c.optInt("mood",50)+"/100 • Daily offline mood changes (up to 7 days)",14));
         if(c.has("lastSocialEvent"))root.addView(text("Latest activity: "+c.optString("lastSocialEvent"),14));
         root.addView(text("Appearance: genome-driven OpenGL 3D mesh. Drag horizontally to orbit; idle motion is animated.",12));
-        if(storageHealthy)button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
+        if(storageHealthy)button("Offer care",()->{
+            try {
+                int index=codlings.indexOf(c);
+                if(index<0)throw new IllegalStateException("Codling no longer in collection");
+                JSONObject cared=new JSONObject(c.toString());
+                cared.put("care",cared.optInt("care")+1);
+                ArrayList<JSONObject> candidate=new ArrayList<>(codlings);
+                candidate.set(index,cared);
+                persistSnapshot(candidate);
+                codlings.set(index,cared);
+                showCodling(cared);
+            }catch(Exception e){new AlertDialog.Builder(this).setMessage("Care was not saved. Existing data was preserved.").setPositiveButton("OK",null).show();}
+        });
         if(storageHealthy && "Nursery".equals(c.optString("home")))button("Move to Living Biome",()->moveHome(c,"Biome"));
         if(storageHealthy && !"Nursery".equals(c.optString("home")))button("Return to Nursery",()->moveHome(c,"Nursery"));
         if(storageHealthy && !"Sanctuary".equals(c.optString("home")))button("Move to Sanctuary",()->moveHome(c,"Sanctuary"));
@@ -184,11 +200,10 @@ public final class MainActivity extends Activity {
     private void moveHome(JSONObject c,String home){
         if(!storageHealthy)return;
         try {
-            int selectedIndex=codlings.indexOf(c);\n            ArrayList<JSONObject> candidate=CodlingTransfer.prepare(codlings,c,home);
+            int selectedIndex=codlings.indexOf(c);
+            ArrayList<JSONObject> candidate=CodlingTransfer.prepare(codlings,c,home);
             // Commit first: failed writes must never change the live collection.
-            String encoded=CodlingStore.encode(candidate);
-            if(!getPreferences(MODE_PRIVATE).edit().putString("codlings-v2",encoded).commit())
-                throw new IllegalStateException("Android storage commit failed");
+            persistSnapshot(candidate);
             codlings.clear();
             codlings.addAll(candidate);
             showCodling(codlings.get(selectedIndex)); 
@@ -214,6 +229,12 @@ public final class MainActivity extends Activity {
         if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
         root.addView(text("Residents "+count+"/4 • Each resident renders in interactive 3D. Daily mood simulation active; individual wandering active; relationships upcoming.",14));
         button("Back",this::showHome);
+    }
+    private void persistSnapshot(List<JSONObject> snapshot) throws Exception {
+        if(!storageHealthy)throw new IllegalStateException("Storage recovery required");
+        String encoded=CodlingStore.encode(snapshot);
+        if(!getPreferences(MODE_PRIVATE).edit().putString("codlings-v2",encoded).commit())
+            throw new IllegalStateException("Android storage commit failed");
     }
     private void save(){
         if(!storageHealthy)return;
