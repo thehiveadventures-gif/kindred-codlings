@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
         base("KINDRED: CODLINGS");
         root.addView(text("Born from a code. Raised by you.",16));
         if(!storageHealthy)root.addView(text("SAVE RECOVERY REQUIRED: "+storageWarning+" Existing data is protected; creation and care changes are disabled.",15));
-        int nursery=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nursery++;
+        int nursery=HabitatPolicy.count(codlings,"Nursery");
         root.addView(text("Your nursery: "+nursery+"/4 • Total Codlings: "+codlings.size(),19));
         if(nursery<4 && storageHealthy) button("Create a Codling",this::showCreate);
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
             try { codes=new ArrayList<>(BarcodeSession.parse(codeInput.getText().toString())); }
             catch(IllegalArgumentException e) { status.setText(e.getMessage()); return; }
             if(codes.isEmpty()){status.setText("Enter at least one barcode.");return;}
-            int nurseryCount=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nurseryCount++;
+            int nurseryCount=HabitatPolicy.count(codlings,"Nursery");
             if(nurseryCount>=4){status.setText("Nursery full.");return;}
             try{
                 String genre=genreInput.getSelectedItem().toString(),gender=genderInput.getSelectedItem().toString();
@@ -175,16 +175,8 @@ public final class MainActivity extends Activity {
         if(c.has("lastSocialEvent"))root.addView(text("Latest activity: "+c.optString("lastSocialEvent"),14));
         root.addView(text("Appearance: genome-driven OpenGL 3D mesh. Drag horizontally to orbit; idle motion is animated.",12));
         if(storageHealthy)button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
-        if(storageHealthy && "Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
-            int residents=0;for(JSONObject x:codlings)if("Biome".equals(x.optString("home")))residents++;
-            if(residents>=4){new AlertDialog.Builder(this).setMessage("Biome full (4/4).").setPositiveButton("OK",null).show();return;}
-            try{c.put("home","Biome");if(c.optInt("stage")==0)c.put("stage",1);save();showCodling(c);}catch(Exception ignored){}
-        });
-        if(storageHealthy && !"Nursery".equals(c.optString("home"))) button("Return to Nursery",()->{
-            int n=0;for(JSONObject x:codlings)if("Nursery".equals(x.optString("home")))n++;
-            if(n>=4){new AlertDialog.Builder(this).setMessage("Nursery full (4/4).").setPositiveButton("OK",null).show();return;}
-            try{c.put("home","Nursery");save();showCodling(c);}catch(Exception ignored){}
-        });
+        if(storageHealthy && "Nursery".equals(c.optString("home")))button("Move to Living Biome",()->moveHome(c,"Biome"));
+        if(storageHealthy && !"Nursery".equals(c.optString("home")))button("Return to Nursery",()->moveHome(c,"Nursery"));
         if(storageHealthy && !"Sanctuary".equals(c.optString("home")))button("Move to Sanctuary",()->moveHome(c,"Sanctuary"));
         if(storageHealthy && "Sanctuary".equals(c.optString("home")))button("Move to Living Biome",()->moveHome(c,"Biome"));
         button("All Codlings",this::showCollection);
