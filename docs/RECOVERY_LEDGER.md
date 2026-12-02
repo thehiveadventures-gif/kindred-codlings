@@ -1,3 +1,12 @@
+## Interactive Genesis MVP implementation — December 1, 2026
+
+- User clarified delivery criterion: do NOT hand over shell APK as functioning app; deliver only after useful core gameplay is implemented, build passes and core behavior is verified. Further features must be tracked honestly.
+- Added `Genome.java` in commit `fea0cbfb8cb634b8fc1f2ae43d89717ecff46106`: normalized barcodes, UPC-A/EAN-13 checksum validation, versioned SHA-256 genome based on sorted input and genre/gender, deterministic trait extraction.
+- Replaced `MainActivity.java` in commit `9c640be7be76afff56b04acd0115aaf9f8089024`: native interactive creation, persistent SharedPreferences JSON, separate UUID identities, procedurally distinct Canvas creatures, care counter, four-place nursery and biome, exactly-once evolution on first transfer, navigation.
+- **Not yet implemented:** camera/photo/multi-scan input, real 3D geometry, voice, autonomous simulation, offspring, wallpaper, compatibility and advanced population storage. No device or behavioral test passed yet.
+- Build triggered by commits; inspect latest GitHub Actions runs, fix compiler errors, add automated domain tests, then expand feature coverage before declaring deliverable.
+- Do not call current MVP feature-complete or deliver as finished game.
+
 ## First successful APK build — December 1, 2026
 
 - VERIFIED GitHub Actions run `46800996715` completed with conclusion `success`: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46800996715
