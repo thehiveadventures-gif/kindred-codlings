@@ -5,6 +5,13 @@ Canonical issue: https://github.com/thehiveadventures-gif/kindred-codlings/issue
 Started December 1, 2026 (America/Chicago). Budget: $0 additional expenditure.
 Branch: `feature/foundation-genesis-20261201`.
 
+## CI diagnosis and repair — December 1, 2026
+
+- Confirmed failed run `46799486243`: `android-actions/setup-android@v3` invokes sdkmanager to install obsolete package `tools`, resulting in `Warning: Failed to find package 'tools'` and exit 1. Build compilation skipped.
+- Removed setup-android action; CI now resolves sdkmanager from `$ANDROID_HOME/cmdline-tools`, accepts SDK licenses and installs `platforms;android-35` and `build-tools;35.0.0`.
+- Fix commit `c303863240888d2c0c2ad14b4bc3216f5196e0c4`; push run https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46800996715 was in progress at last check.
+- Next: inspect outcome, identify any Gradle compile errors, fix and rerun. No APK verified yet.
+
 ## Manual check and CI repair — December 1, 2026
 
 - Inspected run 46799242300: FAILED at Install Android SDK 35, exit 127, `sdkmanager: command not found`. Gradle provisioning passed; compiler never ran.
