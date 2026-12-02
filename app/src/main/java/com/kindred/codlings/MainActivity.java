@@ -58,9 +58,9 @@ public final class MainActivity extends Activity {
         root.addView(text("Gender",15));genderInput=spinner(genders);
         status=text("",14);root.addView(status);
         button("Generate Codling",()->{
-            String[] raw=codeInput.getText().toString().split("[,;\\n]+");
-            ArrayList<String> codes=new ArrayList<>();
-            for(String entry:raw){String normalized=Genome.normalize(entry);if(!Genome.valid(normalized)){status.setText("Invalid UPC-A/EAN-13 barcode or checksum: "+normalized);return;}codes.add(normalized);}
+            ArrayList<String> codes;
+            try { codes=new ArrayList<>(BarcodeSession.parse(codeInput.getText().toString())); }
+            catch(IllegalArgumentException e) { status.setText(e.getMessage()); return; }
             if(codes.isEmpty()){status.setText("Enter at least one barcode.");return;}
             int nurseryCount=0;for(JSONObject c:codlings)if("Nursery".equals(c.optString("home")))nurseryCount++;
             if(nurseryCount>=4){status.setText("Nursery full.");return;}
@@ -100,9 +100,10 @@ public final class MainActivity extends Activity {
             int w=image.getWidth(),h=image.getHeight();
             int[] pixels=new int[w*h];image.getPixels(pixels,0,w,0,0,w,h);
             String code=BarcodeDecoder.decode(w,h,pixels);
-            String existing=codeInput.getText().toString().trim();
-            codeInput.setText(existing.isEmpty()?code:existing+"\\n"+code);
-            status.setText("Scanned "+code+". You can scan more before generating.");
+            String existing=codeInput.getText().toString();
+            String updated=BarcodeSession.append(existing,code);
+            if(updated.equals(existing.trim()))status.setText("Already scanned "+code+". No duplicate added.");
+            else {codeInput.setText(updated);status.setText("Scanned "+code+". You can scan more before generating.");}
         }catch(Exception e){status.setText("Barcode not detected. Try a clearer, well-lit image or enter digits manually.");}
     }
     private static final String[] names={"Nyx","Kiro","Mora","Vexa","Pip","Astra","Rook","Zuri","Thorn","Ember","Nox","Echo"};
