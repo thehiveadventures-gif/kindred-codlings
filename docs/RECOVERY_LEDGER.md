@@ -1,3 +1,14 @@
+## Scheduled recovery cycle — December 2, 2026, 05:02 Central
+
+- FIRST read ordered pipeline, ledger and issue #1. Issue #1 opening body is stale. Confirmed branch `feature/foundation-genesis-20261201`.
+- **VERIFIED** previous OpenGL eyes/appendages build: [Actions run 46857230456](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46857230456), job `assemble`, `completed/success`, all Android SDK, Gradle unit tests/build and artifact upload steps succeeded. This does NOT verify GPU/device rendering. Artifact SHA-256 not yet available from CI summary.
+- Forge checked: four agents `available=false`; supported repository list remains only `thehiveadventures-gif/catalyst-forge`; no Kindred job queued.
+- **Fixed real missing vertical slice:** Living Biome had still rendered the obsolete 2D `CreatureView` even though Codling detail rendered OpenGL. Replaced with tracked `Codling3DView` for each biome resident, commit `63f1d169617e264da760db61df63050f60fed2d0`.
+- Implemented deterministic, bounded, genome-dependent wandering and alternating step offsets in `CodlingMotion.java`, commit `2f3aad37c817a06c2c3c22394c9b822e47c9be41`; connected biome-mode animation to OpenGL renderer commit `69ed3407b8f768de4b75a19505715320a02ac0ed` and enabled it in biome UI commit `a91a482cf223ebe6006b8e18288473dfd0797546`. This is animated movement within each resident's own viewport, **not** a shared 3D spatial biome.
+- Added three JVM motion regression tests (bounded/reproducible movement, alternating feet, non-finite time guard), commit `3820e10faf69bfd6f0cf5216b6e6d8c92fc764a3`. Tests authored but **not yet verified** at this checkpoint.
+- Latest [CI run 46867254615](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46867254615) for `3820e10faf69bfd6f0cf5216b6e6d8c92fc764a3` was pending; prior run `46867236280` also pending. No APK SHA-256 or device GPU test result; do not notify as release-ready.
+- **Next:** verify latest CI and repair any compile/test failure first. Inspect and hash uploaded debug APK, confirm actual Android GL lifecycle and performance on free emulator/device if available, then build a shared spatial four-resident biome and real interaction feedback. No spending, Faith unchanged.
+
 ## Scheduled recovery cycle — December 2, 2026, 04:02 Central
 
 - FIRST read `docs/AUTONOMOUS_PIPELINE.md`, this ledger, and issue #1; issue opening body remains stale. Inspected latest 3D anatomy source and prior CI.
