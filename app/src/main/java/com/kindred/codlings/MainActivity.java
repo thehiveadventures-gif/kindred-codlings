@@ -183,15 +183,18 @@ public final class MainActivity extends Activity {
     }
     private void moveHome(JSONObject c,String home){
         if(!storageHealthy)return;
-        if(!HabitatPolicy.canMove(codlings,c,home)){
-            new AlertDialog.Builder(this).setMessage(home+" is full.").setPositiveButton("OK",null).show();return;
-        }
-        try{
-            c.put("home",home);
-            if("Biome".equals(home)&&c.optInt("stage")==0)c.put("stage",1);
-            save();showCodling(c);
+        try {
+            int selectedIndex=codlings.indexOf(c);\n            ArrayList<JSONObject> candidate=CodlingTransfer.prepare(codlings,c,home);
+            // Commit first: failed writes must never change the live collection.
+            String encoded=CodlingStore.encode(candidate);
+            if(!getPreferences(MODE_PRIVATE).edit().putString("codlings-v2",encoded).commit())
+                throw new IllegalStateException("Android storage commit failed");
+            codlings.clear();
+            codlings.addAll(candidate);
+            showCodling(codlings.get(selectedIndex)); 
         }catch(Exception e){
-            new AlertDialog.Builder(this).setMessage("Could not transfer Codling.").setPositiveButton("OK",null).show();
+            new AlertDialog.Builder(this).setMessage("Transfer not saved. Existing Codlings were preserved.")
+                .setPositiveButton("OK",null).show();
         }
     }
     private void showSanctuary(){
