@@ -40,6 +40,21 @@ public final class DeviceAcceptance extends Instrumentation {
                 Context target = getTargetContext();
                 WorldRepository repository = WorldRepository.get(target);
                 check(repository.healthy(), "AtomicFile world loaded");
+                if ("prepare-upgrade".equals(phase)) {
+                  prepareUpgrade(repository, target);
+                  finishResult(result, true);
+                  return;
+                }
+                if ("verify-upgrade".equals(phase)) {
+                  String expected = target.getSharedPreferences("upgrade-acceptance", Context.MODE_PRIVATE)
+                      .getString("world", "");
+                  check(!expected.isEmpty() && sameJson(new JSONObject(expected), new JSONObject(repository.export())),
+                      "Install-over retains every UUID, genome, memory, conversation, relationship, care value and journal entry");
+                  check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("quiet", false),
+                      "Install-over retains saved settings");
+                  finishResult(result, true);
+                  return;
+                }
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
                 if ("graphics".equals(phase)) {
@@ -263,6 +278,47 @@ public final class DeviceAcceptance extends Instrumentation {
           chat.getWindow().getInsetsController().hide(android.view.WindowInsets.Type.ime());
           chat.finish();
         });
+  }
+
+  private void prepareUpgrade(WorldRepository repository, Context target) throws Exception {
+    long now = System.currentTimeMillis();
+    repository.mutate(candidate -> {
+      JSONObject c = WorldState.genesis(candidate, Collections.singletonList("036000291452"), "Fantasy", "Female", now);
+      c.put("name", "Nox-B171"); // Synthetic fixture, never the owner's phone save.
+      JSONObject neighbor = WorldState.genesis(candidate, Collections.singletonList("4006381333931"), "Robotic", "Male", now);
+      WorldState.selectPrimary(candidate, c.getString("id"));
+      CodlingLife.care(c, "Attention", now);
+      OfflineConversation.saveTurn(c, "remember this upgrade check", "A saved test memory.", "local", now);
+      c.getJSONObject("relationships").put(neighbor.getString("id"), new JSONObject()
+          .put("friendship", 42).put("affection", 23).put("rivalry", 0).put("compatibility", 65));
+    });
+    check(target.getSharedPreferences("upgrade-acceptance", Context.MODE_PRIVATE).edit()
+        .putString("world", repository.export()).commit(), "Previous release persisted a populated synthetic Nox world");
+    check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+        .putBoolean("quiet", true).commit(), "Previous release persisted settings");
+    evidence.append("BASELINE ").append(target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName).append('\n');
+  }
+
+  private static boolean sameJson(Object a, Object b) throws JSONException {
+    if (a instanceof JSONObject && b instanceof JSONObject) {
+      JSONObject left = (JSONObject) a, right = (JSONObject) b;
+      if (left.length() != right.length()) return false;
+      Iterator<String> keys = left.keys();
+      while (keys.hasNext()) {
+        String key = keys.next();
+        if (!right.has(key) || !sameJson(left.get(key), right.get(key))) return false;
+      }
+      return true;
+    }
+    if (a instanceof JSONArray && b instanceof JSONArray) {
+      JSONArray left = (JSONArray) a, right = (JSONArray) b;
+      if (left.length() != right.length()) return false;
+      for (int i = 0; i < left.length(); i++) if (!sameJson(left.get(i), right.get(i))) return false;
+      return true;
+    }
+    if (a instanceof Number && b instanceof Number)
+      return Double.compare(((Number) a).doubleValue(), ((Number) b).doubleValue()) == 0;
+    return Objects.equals(a, b);
   }
 
   private void graphics(Context target) throws Exception {
@@ -533,7 +589,7 @@ public final class DeviceAcceptance extends Instrumentation {
         && System.currentTimeMillis() < until) Thread.sleep(200);
     check(
         view.scene.failure.isEmpty() && view.scene.ready && view.scene.hasFrame(),
-        "OpenGL ES scene produced a frame on Android");
+        "OpenGL ES scene produced a frame on Android (ready=" + view.scene.ready + ", failure=" + view.scene.failure + ")");
   }
 
   private void check(boolean value, String name) {

@@ -10,7 +10,7 @@ import org.junit.Test;
 public class CharacterGeometryTest {
   private CharacterGeometry.Source source() throws Exception {
     return new CharacterGeometry.Source(
-        new FileInputStream("src/main/assets/characters/anatomy-v1.bin.gz"));
+        new FileInputStream("src/main/assets/characters/anatomy-v1.knd"));
   }
 
   private JSONObject codling(String barcode, String genre, String gender, int stage)

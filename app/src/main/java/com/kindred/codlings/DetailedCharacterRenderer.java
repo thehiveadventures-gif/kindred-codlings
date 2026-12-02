@@ -64,7 +64,7 @@ final class DetailedCharacterRenderer {
     synchronized (DetailedCharacterRenderer.class) {
       if (source == null)
         source =
-            new CharacterGeometry.Source(context.getAssets().open("characters/anatomy-v1.bin.gz"));
+            new CharacterGeometry.Source(context.getAssets().open("characters/anatomy-v1.knd"));
     }
     program = link(VERTEX, FRAGMENT);
     String[] names = {

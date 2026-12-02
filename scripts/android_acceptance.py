@@ -2,6 +2,8 @@
 import pathlib
 import subprocess
 import sys
+import hashlib
+import urllib.request
 
 root = pathlib.Path(sys.argv[1])
 apks = list(root.rglob("*.apk"))
@@ -16,32 +18,42 @@ def adb(*args):
 
 def accept():
     adb("logcat", "-c")
-    adb("install", "-r", app)
+    previous = pathlib.Path("kindred-upgrade-baseline.apk")
+    url = "https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.3.1-alpha/Kindred-0.3.1-Living-World-Alpha.apk"
+    with urllib.request.urlopen(url, timeout=60) as response:
+        previous.write_bytes(response.read())
+    if hashlib.sha256(previous.read_bytes()).hexdigest() != "2ab4b4dd97002e36fc871e5fc0c05488b238b1ce4bf8e665e306d0eea0e82d6f":
+        raise SystemExit("Upgrade baseline digest mismatch")
+    adb("install", "-r", previous)
     adb("install", "-r", tests)
+    phase_result("prepare-upgrade")
+    adb("shell", "am", "force-stop", "com.kindred.codlings")
+    adb("install", "-r", app)
+    phase_result("verify-upgrade")
     adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
     run_phases()
 
+def phase_result(phase):
+    output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
+                 "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
+    pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
+    print(output)
+    if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
+        raise SystemExit(f"Android acceptance failed: {phase}")
+    return output
+
 def run_phases():
     for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
-      if phase == "verify-restart":
-          adb("shell", "am", "force-stop", "com.kindred.codlings")
-      output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
-                   "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
-      pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
-      print(output)
-      if phase == "keyboard":
-          try:
-              adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
-          except RuntimeError:
-              pass  # The instrumentation result reports a missing screenshot as a failure.
-      if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
-          raise SystemExit(f"Android acceptance failed: {phase}")
-
-      if phase == "exercise":
-          adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
-      if phase == "graphics":
-          for genre in ("demonic", "fantasy", "robotic", "angelic"):
-              adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
+        if phase == "verify-restart":
+            adb("shell", "am", "force-stop", "com.kindred.codlings")
+        phase_result(phase)
+        if phase == "keyboard":
+            adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
+        if phase == "exercise":
+            adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
+        if phase == "graphics":
+            for genre in ("demonic", "fantasy", "robotic", "angelic"):
+                adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
 
 try:
     accept()
