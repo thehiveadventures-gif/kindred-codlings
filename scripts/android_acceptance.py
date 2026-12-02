@@ -14,26 +14,43 @@ def adb(*args):
         raise RuntimeError(result.stdout + result.stderr)
     return result.stdout + result.stderr
 
-adb("install", "-r", app)
-adb("install", "-r", tests)
-adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
-for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
-    if phase == "verify-restart":
-        adb("shell", "am", "force-stop", "com.kindred.codlings")
-    output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
-                 "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
-    pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
-    print(output)
-    if phase == "keyboard":
-        try:
-            adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
-        except RuntimeError:
-            pass  # The instrumentation result reports a missing screenshot as a failure.
-    if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
-        raise SystemExit(f"Android acceptance failed: {phase}")
+def accept():
+    adb("logcat", "-c")
+    adb("install", "-r", app)
+    adb("install", "-r", tests)
+    adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
+    run_phases()
 
-    if phase == "exercise":
-        adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
-    if phase == "graphics":
-        for genre in ("demonic", "fantasy", "robotic", "angelic"):
-            adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
+def run_phases():
+    for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
+      if phase == "verify-restart":
+          adb("shell", "am", "force-stop", "com.kindred.codlings")
+      output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
+                   "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
+      pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
+      print(output)
+      if phase == "keyboard":
+          try:
+              adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
+          except RuntimeError:
+              pass  # The instrumentation result reports a missing screenshot as a failure.
+      if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
+          raise SystemExit(f"Android acceptance failed: {phase}")
+
+      if phase == "exercise":
+          adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
+      if phase == "graphics":
+          for genre in ("demonic", "fantasy", "robotic", "angelic"):
+              adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
+
+try:
+    accept()
+finally:
+    # A failed first frame still needs the shader/GL exception and the visible result.
+    # Keep these even when instrumentation exits before its normal screenshot path.
+    try:
+        pathlib.Path("android-acceptance-logcat.txt").write_text(adb("logcat", "-d", "-v", "threadtime"))
+        screenshot = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=30, check=True)
+        pathlib.Path("android-acceptance-final.png").write_bytes(screenshot.stdout)
+    except (RuntimeError, subprocess.SubprocessError) as error:
+        pathlib.Path("android-acceptance-diagnostics.txt").write_text(str(error))
