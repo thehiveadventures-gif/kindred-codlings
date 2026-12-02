@@ -1,0 +1,3 @@
+INSTRUMENTATION_RESULT: stream=PASS legacy UI barcode Genesis, care, biome transfer and persisted identity: aab38cc2-ff36-42a7-ba0f-37a9390279ab
+
+INSTRUMENTATION_CODE: -1

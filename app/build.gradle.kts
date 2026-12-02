@@ -1,14 +1,15 @@
 plugins { id("com.android.application") }
 android {
     namespace = "com.kindred.codlings"
+    buildFeatures { buildConfig = true }
     compileSdk = 35
     defaultConfig {
         applicationId = "com.kindred.codlings"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-early-access"
-        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
+        versionCode = 3
+        versionName = "0.3.0-living-world-alpha"
+        testInstrumentationRunner = providers.gradleProperty("kindredTestRunner").getOrElse("com.kindred.codlings.DeviceAcceptance")
     }
     signingConfigs {
         create("kindred") {
@@ -41,6 +42,7 @@ android {
 dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.core:core:1.15.0")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

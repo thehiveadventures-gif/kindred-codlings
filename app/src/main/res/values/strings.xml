@@ -1,0 +1,4 @@
+<resources>
+    <string name="screen_observation_description">Optional Kindred screen text. Reads visible accessible text only while your Primary overlay is active and screen awareness is enabled in Kindred. Password fields are excluded. No screenshots, screen control, purchases or gestures. Text remains in short-lived memory and is only included in a conversation when you send a message. Disable at any time in Kindred Settings or here.</string>
+    <string name="wallpaper_description">Your Codling or shared Living Biome, animated in 3D. Pauses while hidden and uses no microphone or camera.</string>
+</resources>

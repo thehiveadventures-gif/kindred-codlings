@@ -1,0 +1,28 @@
+"""A real, free emulator pass. No billing, no physical-device claim, no synthetic GPU result."""
+import pathlib
+import subprocess
+import sys
+
+root = pathlib.Path(sys.argv[1])
+apks = list(root.rglob("*.apk"))
+app = next(p for p in apks if "androidTest" not in p.name)
+tests = next(p for p in apks if "androidTest" in p.name)
+
+def adb(*args):
+    result = subprocess.run(["adb", *map(str,args)], capture_output=True, text=True, timeout=180)
+    if result.returncode:
+        raise RuntimeError(result.stdout + result.stderr)
+    return result.stdout + result.stderr
+
+adb("install", "-r", app)
+adb("install", "-r", tests)
+adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
+for phase in ("exercise", "verify-restart", "external-features"):
+    if phase == "verify-restart":
+        adb("shell", "am", "force-stop", "com.kindred.codlings")
+    output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
+                 "com.kindred.codlings.test/com.kindred.codlings.DeviceAcceptance")
+    pathlib.Path(f"android-acceptance-{phase}.txt").write_text(output)
+    print(output)
+    if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
+        raise SystemExit(f"Android acceptance failed: {phase}")

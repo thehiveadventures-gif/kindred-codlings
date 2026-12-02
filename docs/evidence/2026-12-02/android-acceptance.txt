@@ -1,0 +1,15 @@
+INSTRUMENTATION_RESULT: stream=PASS AtomicFile world loaded
+PASS Install-over retained UUID
+PASS Install-over retained genome
+PASS Install-over retained care and evolution
+PASS Four persistent shared-biome residents
+PASS One shared GL surface present
+PASS OpenGL ES scene produced a frame on Android
+PASS All four residents rendered in one GL surface
+PASS Rotation retained individual collection
+PASS World view restored after rotation
+PASS OpenGL ES scene produced a frame on Android
+PASS Visible conversation writes persistent memories
+PASS Microphone remains off by default
+
+INSTRUMENTATION_CODE: -1

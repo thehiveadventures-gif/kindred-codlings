@@ -1,0 +1,6 @@
+{
+  "owner": "interactive-work-20261202",
+  "branch": "feature/foundation-genesis-20261201",
+  "lease_until_utc": "2026-12-02T18:00:00Z",
+  "purpose": "Prevent scheduled source edits racing the active integrated release and Android verification. Read-only CI checks are safe. Resume normal edits after lease expiry or explicit completion."
+}

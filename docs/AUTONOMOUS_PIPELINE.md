@@ -19,6 +19,8 @@ A downloadable Android APK that launches and offers a coherent playable experien
 
 ## Execution rules
 
+- Before mutating the branch, read `docs/ACTIVE_EXECUTION.json` if present. While an unexpired interactive execution lease exists, perform read-only CI/worker checks and leave the branch available to that execution. The hourly schedule stays enabled. An expired lease never blocks recovery. This prevents one run overwriting another run's pending edits.
+
 - On every invocation: inspect the latest branch and ledger; inspect the most recent CI run, logs and artifacts; fix red builds before new features.
 - Select the first **unblocked** item below. Implement a complete vertical slice, including tests and UI, in an isolated commit/branch where possible.
 - After each commit: run or await CI; diagnose and repair failures with bounded attempts; record SHA, run ID, pass/fail and precise next action. If a job cannot finish, persist its state and choose another independent task.
