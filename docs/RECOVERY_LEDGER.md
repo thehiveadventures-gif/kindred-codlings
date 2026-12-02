@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 08:03 Central
+
+- FIRST read ordered pipeline, recovery ledger and issue #1. Issue #1 opening body remains outdated. Verified earlier run 46876420010 job `assemble` succeeded, but current transfer-policy runs could not be independently identified using the available connector (commit-run lookup only covers pull requests). **Do not infer latest CI success.**
+- Checked live Forge: four registered workers, all `available=false`; capabilities v0.3.0 accept only `thehiveadventures-gif/catalyst-forge`, not Kindred, so no job queued.
+- Implemented detached, capacity-checked transfer snapshot helper `CodlingTransfer.prepare` commit `2c4cfb1b6cd5e3ff1545d6d26e27e1712b0223e3`. MainActivity now commits the candidate v2 snapshot before replacing its in-memory collection, preventing a failed transfer write from falsely advancing the Codling's home or first evolution: commit `c2327bfdc2a93a5681b5db1ad5f5afc58495f18a5`.
+- Added three regression tests for first-evolution replay, full-biome rejection, and invalid/unrelated selection: commit `ec362343fb142e1137a03cc534ea48a4d6660dca`.
+- **Verification:** code committed; new JVM/Android CI result not yet observed, physical Galaxy test not run. Previous known artifact archive digest `sha256:b0b7e4b86bfa7dad95416f150eeeb5d0315007cead2e11d38b5e4f288f5211ed` belongs to run 46876420010 and is **not** the new APK or inner APK digest.
+- **Next:** inspect latest Actions run for `ec362343fb142e1137a03cc534ea48a4d6660dca`, repair any compile/JUnit failures; obtain actual APK SHA-256/signature; make Genesis/care mutations similarly transactional; then develop shared spatial biome. Zero additional spending; Faith unchanged.
+
 ## Scheduled recovery cycle — December 2, 2026, 07:04 Central
 
 - Read ordered pipeline, recovery ledger and issue #1 before modifications. Issue opening body remains stale relative to source. Checked live Forge registry: four agents `available=false`; Forge supports only `thehiveadventures-gif/catalyst-forge`; did not queue Kindred jobs.
