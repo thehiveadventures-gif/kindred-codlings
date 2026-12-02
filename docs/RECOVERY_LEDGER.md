@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 07:04 Central
+
+- Read ordered pipeline, recovery ledger and issue #1 before modifications. Issue opening body remains stale relative to source. Checked live Forge registry: four agents `available=false`; Forge supports only `thehiveadventures-gif/catalyst-forge`; did not queue Kindred jobs.
+- **VERIFIED** Sanctuary regression build [46876399228](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46876399228) head `553e9e366530f77e368054d7a07d2ab9b895a0a3` and subsequent ledger build [46876420010](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46876420010) head `56ece8fe6aaddaf8425f83234fd6fb8c616b67a5` both concluded success. This verifies CI/JVM build only; no Galaxy/device testing.
+- Artifact from run 46876420010: `kindred-codlings-foundation-debug`, artifact ID `15601895131`, **GitHub artifact archive digest** `sha256:b0b7e4b86bfa7dad95416f150eeeb5d0315007cead2e11d38b5e4f288f5211ed`, size 2,486,914 bytes, expires December 9. **This is not the inner APK SHA-256**; no APK package/signature or physical test yet.
+- **Implemented:** Removed inconsistent duplicated Nursery/biome transfer branches from MainActivity and routed both through the existing centralized HabitatPolicy and moveHome (which performs first evolution). Also centralized nursery count. Commit `19c56b61b5170f36c1c9b1c72201932793767c21`. Added regression tests for Nursery→Biome and Sanctuary→Nursery at full capacity and with one free slot, commit `1a9edcdd92484f5031c5f24f9b029730cb03eb30`.
+- **New code unverified:** latest Actions runs for these two commits still pending at checkpoint. No source failure confirmed. No Faith changes, paid runners or spending.
+- **Next:** verify latest transfer-policy CI, repair any compiler/JVM failures; inspect downloadable artifact and compute inner APK SHA-256/signature; add crash-safe first evolution and primary identity tests, then shared spatial biome. Do not call it release-ready until device verification.
+
 ## Scheduled recovery cycle — December 2, 2026, 05:56 Central
 
 - Read canonical plan and ledger and GitHub issue #1 before edits. Checked latest workflow results and Forge live registry. Four Forge agents remain `available=false`; supported repository list still only `thehiveadventures-gif/catalyst-forge`; no Kindred job queued.
