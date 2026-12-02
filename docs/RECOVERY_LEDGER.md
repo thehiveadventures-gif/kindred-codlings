@@ -1,3 +1,13 @@
+## Scheduled recovery cycle — December 1, 2026, 21:55 Central
+
+- Read authoritative `docs/AUTONOMOUS_PIPELINE.md`, this ledger and issue #1; issue body is stale and this ledger remains current. Inspected Forge: no available workers, registered repository remains Forge only. No Forge job submitted for Kindred.
+- VERIFIED preceding Android CI run `46805419039` (head `c8315b374d885d92b1e354e3482ef22defe7649d`) **completed successfully**, including Android SDK installation, Gradle domain unit tests, APK assembly and artifact upload: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46805419039 . This does not prove device operation.
+- Implemented camera snapshot and explicit photo-picker barcode acquisition using offline ZXing core 3.5.3, appending valid UPC-A/EAN-13 codes to multi-scan text. Dependency `1290bdff4d13498d368d32eb6df4ac608d352bc6`; UI `8a85aab1fd07ebd19ec9fde362b6fb60a31842d3`.
+- Extracted testable `BarcodeDecoder.java` `bb9bd50923d055982d03fad138fbc93b40761f0b`, integrated in UI `f93f12b5f1631dbf24bac6371532a68ecc17f3df`; added rendered EAN-13 image decode and malformed-buffer JUnit tests `9252135a1945bc218fb34f1917d51c28fb19ecb3`; updated home copy `98fb70cd02acf1e4ec5ccbd6c051016b04dcffd7`.
+- Latest CI run `46806224678` for head `98fb70cd02acf1e4ec5ccbd6c051016b04dcffd7` was **in progress** at inspection: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46806224678 . Do not call new scanner tested or deliver an APK yet.
+- Camera uses standard ACTION_IMAGE_CAPTURE returned thumbnail, not a continuous live scanner. No storage permission requested; gallery import uses system chooser. Some camera apps provide no thumbnail; manual input remains fallback.
+- **Next:** verify newest CI, repair failures before new features, then improve scanner robustness, versioned persistence and real 3D. Obtain physical Galaxy camera/gallery validation before declaring scanner production-ready. Preserve zero-cost constraint and Faith.
+
 ## Parallel Kindred + Forge development — December 1, 2026
 
 - Kindred daily activity is now recorded deterministically with the mood tick in `SocialSimulation.java`, commit `1e8afcbf2341b72d176a2170505512618b122faa`.
