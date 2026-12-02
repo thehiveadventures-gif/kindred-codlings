@@ -68,5 +68,7 @@ finally:
         screenshot = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=30, check=True)
         pathlib.Path("android-acceptance-final.png").write_bytes(screenshot.stdout)
         subprocess.run(["adb", "pull", "/sdcard/Android/data/com.kindred.codlings/files/acceptance-failure.png", "android-acceptance-failure.png"], capture_output=True, timeout=30)
+        for screen in ("home", "nursery"):
+            subprocess.run(["adb", "pull", f"/sdcard/Android/data/com.kindred.codlings/files/game-{screen}.png", f"android-acceptance-game-{screen}.png"], capture_output=True, timeout=30)
     except (RuntimeError, subprocess.SubprocessError) as error:
         pathlib.Path("android-acceptance-diagnostics.txt").write_text(str(error))

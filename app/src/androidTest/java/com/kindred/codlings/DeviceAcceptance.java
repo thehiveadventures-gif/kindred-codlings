@@ -396,6 +396,42 @@ public final class DeviceAcceptance extends Instrumentation {
     waitForIdleSync();
   }
 
+  private void orbitAndPinch(SceneView view) throws Exception {
+    int[] origin = new int[2];
+    runOnMainSync(() -> view.getLocationOnScreen(origin));
+    float x = origin[0] + view.getWidth() * .5f, y = origin[1] + view.getHeight() * .5f;
+    long down = android.os.SystemClock.uptimeMillis();
+    int[] actions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP};
+    float[] offsets = {0, 70, 0, 0};
+    for (int i = 0; i < actions.length; i++) {
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), actions[i], x + offsets[i], y, 0);
+      event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted orbit event " + i);
+      event.recycle();
+      Thread.sleep(30);
+    }
+    MotionEvent.PointerProperties[] props = {new MotionEvent.PointerProperties(), new MotionEvent.PointerProperties()};
+    for (int i = 0; i < 2; i++) { props[i].id = i; props[i].toolType = MotionEvent.TOOL_TYPE_FINGER; }
+    int[] pinchActions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+        MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE,
+        MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), MotionEvent.ACTION_UP};
+    down = android.os.SystemClock.uptimeMillis();
+    for (int i = 0; i < pinchActions.length; i++) {
+      int pointers = i == 0 || i == pinchActions.length - 1 ? 1 : 2;
+      MotionEvent.PointerCoords[] coords = {new MotionEvent.PointerCoords(), new MotionEvent.PointerCoords()};
+      for (int finger = 0; finger < 2; finger++) {
+        coords[finger].x = x + (finger == 0 ? -1 : 1) * (i == 2 ? 140 : i == 3 && finger == 1 ? 160 : 80);
+        coords[finger].y = y; coords[finger].pressure = 1; coords[finger].size = 1;
+      }
+      MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), pinchActions[i], pointers,
+          props, coords, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted pinch event " + i);
+      event.recycle();
+      Thread.sleep(30);
+    }
+    waitForIdleSync();
+  }
+
   private void gameUi(WorldRepository repository, Context target) throws Exception {
     Activity activity = startActivitySync(new Intent(target, MainActivity.class)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -407,10 +443,13 @@ public final class DeviceAcceptance extends Instrumentation {
     JSONObject original = WorldState.primary(repository.snapshot());
     String id = original.getString("id"), genome = original.getString("genome");
     int care = original.optInt("care");
-    saveScreenshot(target, "game-home.png");
+    saveSceneScreenshot(target, home, "game-home.png");
     tapResident(home, 0);
     check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
         "Tapping the home Codling persists attention exactly once");
+    orbitAndPinch(scene(activity));
+    check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
+        "Orbit and pinch gestures never trigger accidental care");
     click(activity, "Care");
     click(activity, "Feed");
     check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 2,
@@ -437,7 +476,7 @@ public final class DeviceAcceptance extends Instrumentation {
       check(nest != null && nest.isFocusable() && nest.getContentDescription() != null,
           "Nursery place " + (i + 1) + " has a keyboard and accessibility control");
     }
-    saveScreenshot(target, "game-nursery.png");
+    saveSceneScreenshot(target, nursery, "game-nursery.png");
     tapResident(nursery, 0);
     waitFrame(scene(activity));
     check(!scene(activity).scene.nurseryMode, "Tapping a Nursery resident opens their profile safely");
@@ -461,6 +500,41 @@ public final class DeviceAcceptance extends Instrumentation {
     check(scene(activity).scene.reducedMotion, "New habitats honor reduced motion");
     WorldState.validate(repository.snapshot());
     runOnMainSync(activity::finish);
+  }
+
+  private void saveSceneScreenshot(Context target, SceneView view, String name) throws Exception {
+    android.graphics.Rect viewport = new android.graphics.Rect();
+    runOnMainSync(() -> view.getGlobalVisibleRect(viewport));
+    check(viewport.width() > 0 && viewport.height() > 0, "Habitat viewport is visible");
+    long until = System.currentTimeMillis() + 10_000;
+    do {
+      Bitmap bitmap = getUiAutomation().takeScreenshot();
+      if (bitmap != null) {
+        int samples = 0, visible = 0;
+        Set<Integer> palette = new HashSet<>();
+        for (int y = Math.max(0, viewport.top + 12); y < Math.min(bitmap.getHeight(), viewport.bottom - 12); y += 8)
+          for (int x = Math.max(0, viewport.left + 12); x < Math.min(bitmap.getWidth(), viewport.right - 12); x += 8) {
+            int pixel = bitmap.getPixel(x, y);
+            int r = android.graphics.Color.red(pixel), g = android.graphics.Color.green(pixel), b = android.graphics.Color.blue(pixel);
+            samples++;
+            if (Math.abs(r - 11) + Math.abs(g - 18) + Math.abs(b - 27) > 45) {
+              visible++;
+              palette.add((r / 16 << 8) | (g / 16 << 4) | (b / 16));
+            }
+          }
+        if (visible > samples / 20 && palette.size() > 6) {
+          try (FileOutputStream output = new FileOutputStream(new File(target.getExternalFilesDir(null), name))) {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
+          }
+          bitmap.recycle();
+          check(true, "Composited habitat pixels are visible in " + name);
+          return;
+        }
+        bitmap.recycle();
+      }
+      Thread.sleep(100);
+    } while (System.currentTimeMillis() < until);
+    throw new AssertionError("Blank composited habitat screenshot: " + name);
   }
 
   private void media(WorldRepository repository, Context target) throws Exception {
