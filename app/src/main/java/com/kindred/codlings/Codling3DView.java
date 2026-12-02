@@ -37,6 +37,9 @@ public final class Codling3DView extends GLSurfaceView {
         private final ShortBuffer indices;
         private final int count;
         private final float[] color=new float[4];
+        private final CodlingAnatomy anatomy;
+        private final float[] partModel=new float[16],partTemp=new float[16],partMvp=new float[16];
+        private final float[] eyeColor={0.95f,0.98f,1f,1f};
         private float angle=0;
         private int program,positionHandle,normalHandle,mvpHandle,colorHandle;
         private long started=System.nanoTime();
@@ -44,7 +47,7 @@ public final class Codling3DView extends GLSurfaceView {
             int rings=22, slices=32;
             float[] v=new float[(rings+1)*(slices+1)*3],n=new float[v.length];
             short[] idx=new short[rings*slices*6];
-            CodlingAnatomy anatomy=CodlingAnatomy.fromGenome(genome);
+            anatomy=CodlingAnatomy.fromGenome(genome);
             float width=anatomy.width;
             float height=anatomy.height;
             int horns=anatomy.horns;
@@ -135,8 +138,34 @@ public final class Codling3DView extends GLSurfaceView {
             GLES20.glUniformMatrix4fv(mvpHandle,1,false,mvp,0);
             GLES20.glUniform4fv(colorHandle,1,color,0);
             GLES20.glDrawElements(GLES20.GL_TRIANGLES,count,GLES20.GL_UNSIGNED_SHORT,indices);
+            // Separate 3D eye and appendage meshes share the existing indexed body topology.
+            // Each gets its own transform and draw call, remaining attached during orbit and idle.
+            int eyeCount=anatomy.eyes;
+            for(int i=0;i<eyeCount;i++){
+                float x=(i-(eyeCount-1)/2f)*0.29f;
+                drawPart(x,anatomy.height*0.47f,anatomy.width*0.79f,
+                         0.12f,0.12f,0.10f,eyeColor);
+            }
+            for(int i=0;i<anatomy.limbs;i++){
+                float side=i%2==0?-1f:1f;
+                boolean lower=i>=2;
+                float y=lower?-anatomy.height*0.66f:-anatomy.height*0.12f;
+                float x=side*anatomy.width*(lower?0.55f:0.94f);
+                drawPart(x,y,0f,0.19f,lower?0.35f:0.27f,0.19f,color);
+            }
             GLES20.glDisableVertexAttribArray(positionHandle);
             GLES20.glDisableVertexAttribArray(normalHandle);
+        }
+        private void drawPart(float x,float y,float z,float sx,float sy,float sz,float[] tint){
+            Matrix.setIdentityM(partModel,0);
+            Matrix.translateM(partModel,0,x,y,z);
+            Matrix.scaleM(partModel,0,sx,sy,sz);
+            Matrix.multiplyMM(partTemp,0,model,0,partModel,0);
+            Matrix.multiplyMM(partMvp,0,view,0,partTemp,0);
+            Matrix.multiplyMM(partTemp,0,projection,0,partMvp,0);
+            GLES20.glUniformMatrix4fv(mvpHandle,1,false,partTemp,0);
+            GLES20.glUniform4fv(colorHandle,1,tint,0);
+            GLES20.glDrawElements(GLES20.GL_TRIANGLES,count,GLES20.GL_UNSIGNED_SHORT,indices);
         }
     }
 }
