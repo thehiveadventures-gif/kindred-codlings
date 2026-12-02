@@ -29,3 +29,7 @@ Verification of the repair is pending. Keep original failures; inspect real Andr
 Run **46978728057**, commit `b0d2088fcec8a481e8e9bcbecfc608f046fb3769`, passed every phase, including the actual signed upgrade, real shared GL, and four repeated detailed-genre captures. Both packaged-asset gates passed on the downloaded APKs.
 
 Visual review found unlit-looking accessories. A new geometry regression failed on the existing hair cap: accessory material 4 had inward-facing triangle winding opposed to its authored outward lighting normals. Generated triangles now agree with their normals, and the identical five-test CharacterGeometry suite passes locally. Added a loose skinned tunic and distinct cloth palette to avoid painted anatomical contours. Revised Android screenshots remain required.
+
+## Native interface and gesture evidence
+
+Integrated source `6d0106234f16297d2dd8252e9b68cf4e3f969adc`, run **46982582978**, passed initial nine Android phases. Its first home screenshot was blank despite the draw-side flag. Stronger composited-pixel acceptance at `d0d06abe9972bf8fc756bbdcf282eafe3b085063`, run **46983977560**, captured and verified the visible home habitat. The same run failed the newly injected orbit/pinch regression: care advanced when a moving/multiple-pointer gesture ended near its starting coordinate. The repair tracks movement and pointer history, preserving only genuine single taps for selection. Identical Android regression awaits rerun. No null-parent crash was observed or claimed.

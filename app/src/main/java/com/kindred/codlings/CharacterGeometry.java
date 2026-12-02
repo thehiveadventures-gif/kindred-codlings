@@ -138,6 +138,10 @@ public final class CharacterGeometry {
         y += p[id + 1] / 3;
         z += p[id + 2] / 3;
       }
+      // The opaque tunic replaces its covered torso surface; anatomical details
+      // must not protrude through clothing when a genome changes the body shape.
+      if (y > joints[4] - .16f && y < joints[10] - .035f && Math.abs(x) < broad * .21f)
+        continue;
       int material = 0;
       if (y < waist) material = y < ankle + .16f ? 2 : 1;
       else if (y < joints[3 * 3 + 1] - .06f && Math.abs(x) < broad * .205f)

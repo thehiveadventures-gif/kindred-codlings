@@ -12,6 +12,10 @@ on:
         description: Publish a prerelease after emulator acceptance
         type: boolean
         default: false
+      promote_verified_run:
+        description: Publish the exact APK and captures from a reviewed successful run
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -19,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   assemble:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && !inputs.promote_verified_run
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -78,7 +82,7 @@ jobs:
           retention-days: 7
 
   emulator:
-    if: github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.run_device_tests
+    if: github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.run_device_tests && !inputs.promote_verified_run
     needs: assemble
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -118,7 +122,7 @@ jobs:
           retention-days: 14
 
   prerelease:
-    if: github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.publish_release && inputs.run_device_tests
+    if: github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.publish_release && inputs.run_device_tests && !inputs.promote_verified_run
     needs: [assemble, emulator]
     permissions:
       contents: write
@@ -130,8 +134,43 @@ jobs:
         with:
           name: kindred-codlings-verified
           path: verified-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: kindred-android-acceptance
+          path: acceptance-evidence
       - name: Publish signed APK and exact verification record
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/publish_prerelease.py verified-artifacts
+          python3 scripts/publish_prerelease.py verified-artifacts acceptance-evidence
+
+  promote:
+    if: github.event.repository.private == false && github.event_name == 'workflow_dispatch' && inputs.promote_verified_run != ''
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate reviewed run and exact source identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KINDRED_VERIFIED_RUN: ${{ inputs.promote_verified_run }}
+        run: python3 scripts/validate_verified_run.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: kindred-codlings-verified
+          path: verified-artifacts
+          run-id: ${{ inputs.promote_verified_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: kindred-android-acceptance
+          path: acceptance-evidence
+          run-id: ${{ inputs.promote_verified_run }}
+          github-token: ${{ github.token }}
+      - name: Publish the exact reviewed APK and captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish_prerelease.py verified-artifacts acceptance-evidence

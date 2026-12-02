@@ -22,6 +22,8 @@ public class SceneView extends GLSurfaceView {
   private boolean paused, attached;
   private long frameDelay = 33;
   private float startX, startY, lastX, lastY;
+  private boolean gestureMoved, multiTouch;
+  private final int touchSlop;
   private final ScaleGestureDetector scale;
   private final Runnable frame =
       new Runnable() {
@@ -47,6 +49,7 @@ public class SceneView extends GLSurfaceView {
     super(context);
     this.residents = new ArrayList<>(residents);
     this.selection = selection;
+    touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
     setEGLContextClientVersion(2);
     if (transparent) {
       setZOrderOnTop(true);
@@ -110,24 +113,33 @@ public class SceneView extends GLSurfaceView {
 
   @Override
   public boolean onTouchEvent(MotionEvent e) {
+    if (e.getPointerCount() > 1) multiTouch = true;
     scale.onTouchEvent(e);
     switch (e.getActionMasked()) {
       case MotionEvent.ACTION_DOWN:
+        gestureMoved = multiTouch = false;
         startX = lastX = e.getX();
         startY = lastY = e.getY();
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+        return true;
+      case MotionEvent.ACTION_POINTER_DOWN:
+        multiTouch = true;
         return true;
       case MotionEvent.ACTION_MOVE:
-        if (!scale.isInProgress()) {
+        if (Math.hypot(e.getX() - startX, e.getY() - startY) > touchSlop) gestureMoved = true;
+        if (!scale.isInProgress() && !multiTouch) {
           scene.yaw += (e.getX() - lastX) * .4f;
           scene.pitch = Math.max(-5, Math.min(65, scene.pitch + (e.getY() - lastY) * .18f));
         }
         lastX = e.getX();
         lastY = e.getY();
         requestRender();
-        getParent().requestDisallowInterceptTouchEvent(true);
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
         return true;
       case MotionEvent.ACTION_UP:
-        if (Math.hypot(e.getX() - startX, e.getY() - startY) < 18) {
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+        if (!gestureMoved && !multiTouch
+            && Math.hypot(e.getX() - startX, e.getY() - startY) <= touchSlop) {
           float[][] points = scene.screenPoints;
           int selected = -1;
           double best = 110 * getResources().getDisplayMetrics().density;
@@ -138,11 +150,13 @@ public class SceneView extends GLSurfaceView {
               selected = i;
             }
           }
+          performClick();
           if (selected >= 0 && selection != null)
             selection.select(residents.get(selected).optString("id"));
-          performClick();
         }
-        getParent().requestDisallowInterceptTouchEvent(false);
+        return true;
+      case MotionEvent.ACTION_CANCEL:
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
         return true;
       default:
         return true;
