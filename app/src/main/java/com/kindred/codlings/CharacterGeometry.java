@@ -186,6 +186,8 @@ public final class CharacterGeometry {
         b.index(existing);
       }
     }
+    // A separate, loose garment bridges the anatomical surface instead of painting it.
+    b.tunic(p, joints, broad, a.robot);
     float[] head = joint(4);
     float eyeY = joints[20 * 3 + 1], eyeZ = joints[20 * 3 + 2];
     // Sculpted scalp, opaque layered locks and eyebrows fit the altered skull.
@@ -491,7 +493,54 @@ public final class CharacterGeometry {
     }
 
     void quad(int a, int b, int c, int d) {
-      for (int i : new int[] {a, b, c, a, c, d}) index(i);
+      triangle(a, b, c);
+      triangle(a, c, d);
+    }
+
+    void triangle(int a, int b, int c) {
+      int ia = a * STRIDE, ib = b * STRIDE, ic = c * STRIDE;
+      float ux = v[ib] - v[ia], uy = v[ib + 1] - v[ia + 1], uz = v[ib + 2] - v[ia + 2];
+      float vx = v[ic] - v[ia], vy = v[ic + 1] - v[ia + 1], vz = v[ic + 2] - v[ia + 2];
+      float nx = v[ia + 3] + v[ib + 3] + v[ic + 3];
+      float ny = v[ia + 4] + v[ib + 4] + v[ic + 4];
+      float nz = v[ia + 5] + v[ib + 5] + v[ic + 5];
+      boolean inward = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz < 0;
+      index(a);
+      index(inward ? c : b);
+      index(inward ? b : c);
+    }
+
+    void tunic(float[] anatomy, float[] joints, float broad, boolean armor) {
+      int rings = 16, slices = 48, start = size / STRIDE;
+      float hem = joints[4] - .16f, collar = joints[10] - .035f, centerZ = joints[8];
+      float band = (collar - hem) / rings;
+      for (int j = 0; j <= rings; j++) {
+        float t = j / (float) rings, y = hem + t * (collar - hem);
+        float rx = .13f * broad, rz = .105f;
+        for (int i = 0; i < anatomy.length; i += 3)
+          if (Math.abs(anatomy[i + 1] - y) <= band && Math.abs(anatomy[i]) < .24f * broad) {
+            rx = Math.max(rx, Math.abs(anatomy[i]));
+            rz = Math.max(rz, Math.abs(anatomy[i + 2] - centerZ));
+          }
+        rx = rx * 1.17f + .009f;
+        rz = rz * 1.22f + .009f;
+        if (j == rings) { rx = .078f * broad; rz = .076f; }
+        if (j < 3) rx *= 1.08f;
+        for (int i = 0; i <= slices; i++) {
+          double theta = i * Math.PI * 2 / slices;
+          float x = (float) Math.cos(theta), z = (float) Math.sin(theta);
+          float fold = (float) Math.sin(theta * 12) * .003f * (1 - t);
+          float[] n = {x / rx, 0, z / rz}; normalize(n, 0);
+          float upper = Math.max(0, Math.min(1, (y - joints[4]) / Math.max(.1f, joints[7] - joints[4])));
+          vertex(new float[] {x * (rx + fold), y, centerZ + z * (rz + fold)}, n,
+              i / (float) slices, t, new float[] {1, 2, 0, 0}, new float[] {1 - upper, upper, 0, 0},
+              new float[3], new float[3], armor ? 3 : 1);
+        }
+      }
+      for (int j = 0; j < rings; j++) for (int i = 0; i < slices; i++) {
+        int a = start + j * (slices + 1) + i;
+        quad(a, a + slices + 1, a + slices + 2, a + 1);
+      }
     }
 
     void sphere(float[] center, float[] r, int mat, int bone, int slices, int rings) {

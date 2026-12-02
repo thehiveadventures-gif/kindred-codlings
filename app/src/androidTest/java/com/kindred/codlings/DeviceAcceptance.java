@@ -206,6 +206,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 runOnMainSync(chat::finish);
                 finishResult(result, true);
               } catch (Throwable e) {
+                try {
+                  saveScreenshot(getTargetContext(), "acceptance-failure.png");
+                } catch (Throwable captureError) {
+                  evidence.append("Failure screenshot unavailable: ").append(captureError).append('\n');
+                }
                 result.putString(
                     "stream",
                     evidence + "FAIL " + e + "\n" + android.util.Log.getStackTraceString(e));

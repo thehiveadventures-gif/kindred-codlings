@@ -44,7 +44,7 @@ def phase_result(phase):
 
 def run_phases():
     for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics"):
-        if phase == "verify-restart":
+        if phase in ("verify-restart", "graphics"):
             adb("shell", "am", "force-stop", "com.kindred.codlings")
         phase_result(phase)
         if phase == "keyboard":
@@ -64,5 +64,6 @@ finally:
         pathlib.Path("android-acceptance-logcat.txt").write_text(adb("logcat", "-d", "-v", "threadtime"))
         screenshot = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=30, check=True)
         pathlib.Path("android-acceptance-final.png").write_bytes(screenshot.stdout)
+        subprocess.run(["adb", "pull", "/sdcard/Android/data/com.kindred.codlings/files/acceptance-failure.png", "android-acceptance-failure.png"], capture_output=True, timeout=30)
     except (RuntimeError, subprocess.SubprocessError) as error:
         pathlib.Path("android-acceptance-diagnostics.txt").write_text(str(error))

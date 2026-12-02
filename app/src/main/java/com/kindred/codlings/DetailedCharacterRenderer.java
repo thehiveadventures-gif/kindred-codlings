@@ -43,7 +43,7 @@ final class DetailedCharacterRenderer {
           + "if(m>7.5&&m<8.5){base=uAccent.rgb*.73;rough=.46;metal=.3;}"
           + "if(m>8.5&&m<9.5){base=mix(vec3(.53,.43,.28),uSkin.rgb*.35,.35);rough=.45;}"
           + "if(m>9.5&&m<10.5){base=uAccent.rgb;emit=.7;rough=.25;}"
-          + "if(m>10.5){base=mix(uSkin.rgb*.55,vec3(.30,.09,.085),.55);rough=.44;}float"
+          + "if(m>10.5){base=mix(uSkin.rgb*.55,vec3(.30,.09,.085),.25);rough=.44;}float"
           + " tiling=m<.5?5.:m<3.5?18.:m<4.5?4.:3.;vec3"
           + " detail=texture2D(uDetail,vUv*tiling).rgb;float grain=detail.r-.5;"
           + "if(m<4.5)base*=1.+grain*(m<.5?.12:.23);"
@@ -204,16 +204,11 @@ final class DetailedCharacterRenderer {
       skinColor = new float[] {tan, tan * .72f, tan * .56f, 1};
     }
     GLES20.glUniform4fv(skin, 1, skinColor, 0);
-    GLES20.glUniform4fv(
-        cloth,
-        1,
-        new float[] {
-          appearance.dark[0] * .8f + .10f,
-          appearance.dark[1] * .8f + .11f,
-          appearance.dark[2] * .8f + .13f,
-          1
-        },
-        0);
+    float[] garment = CodlingAppearance.hsv((CodlingLife.dna(c, 1, 360) + 145) % 360, .48f, .32f);
+    if (genre.equals("Angelic")) garment = new float[] {.70f, .72f, .63f, 1};
+    if (genre.equals("Demonic")) garment = new float[] {.14f, .09f, .12f, 1};
+    if (appearance.robot) garment = new float[] {.19f, .27f, .34f, 1};
+    GLES20.glUniform4fv(cloth, 1, garment, 0);
     GLES20.glUniform4fv(accent, 1, appearance.accent, 0);
     GLES20.glUniform4fv(eye, 1, CodlingAppearance.hsv(CodlingLife.dna(c, 26, 360), .7f, .55f), 0);
     GLES20.glActiveTexture(GLES20.GL_TEXTURE0);

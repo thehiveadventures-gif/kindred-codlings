@@ -23,3 +23,9 @@ Use the opaque `anatomy-v1.knd` filename so the exact compressed bytes survive p
 Also exercise a real install-over chain from the digest-pinned signed 0.3.1 release. Persist a synthetic Nox-B171 with UUID, genome, care, memories, conversation, relationship and journal; update with `adb install -r`; assert structural equality of the complete world and retained settings. The fixture is not the owner's actual phone save.
 
 Verification of the repair is pending. Keep original failures; inspect real Android screenshots before publication. No physical Galaxy S26/Android17 graphics acceptance is claimed.
+
+## First repaired Android pass and visual review
+
+Run **46978728057**, commit `b0d2088fcec8a481e8e9bcbecfc608f046fb3769`, passed every phase, including the actual signed upgrade, real shared GL, and four repeated detailed-genre captures. Both packaged-asset gates passed on the downloaded APKs.
+
+Visual review found unlit-looking accessories. A new geometry regression failed on the existing hair cap: accessory material 4 had inward-facing triangle winding opposed to its authored outward lighting normals. Generated triangles now agree with their normals, and the identical five-test CharacterGeometry suite passes locally. Added a loose skinned tunic and distinct cloth palette to avoid painted anatomical contours. Revised Android screenshots remain required.
