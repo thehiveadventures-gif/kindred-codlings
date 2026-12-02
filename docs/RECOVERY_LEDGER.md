@@ -1,3 +1,12 @@
+## Scheduled recovery cycle — December 2, 2026, 04:02 Central
+
+- FIRST read `docs/AUTONOMOUS_PIPELINE.md`, this ledger, and issue #1; issue opening body remains stale. Inspected latest 3D anatomy source and prior CI.
+- **VERIFIED** prior anatomy CI [46847175112](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46847175112): job `assemble` concluded `success`, including `Run domain unit tests and build debug APK` and `Upload debug APK`. This verifies CI build/JVM tests, **not actual GPU rendering or Galaxy S26 testing**.
+- Inspected live Catalyst Forge capabilities: only `thehiveadventures-gif/catalyst-forge` supported, all four workers `available=false`. No Kindred job submitted.
+- Implemented distinct visible genome-derived **3D eye and limb mesh instances**, transformed and drawn independently in the existing OpenGL ES renderer; shares current indexed body mesh and follows touch orbit/idle transforms. Commit `78ea8d078d24bb09811a1c374e136f411aaabf46` in `Codling3DView.java`. This is basic geometry, not skeletal rigging or gait animation. Eye and limb counts derive from `CodlingAnatomy` and are already covered for valid bounds by JVM anatomy tests; **new renderer behavior lacks GPU/instrumentation tests**.
+- New Android Actions [46857230456](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46857230456) was **in_progress** at inspection, not yet green. No artifact digest obtained; no physical test.
+- **Next:** inspect run 46857230456 and repair any failures before expanding features. Add Android GL smoke tests where free emulator capacity is verified, improve separate eye/limb primitive geometry/normals, then implement actual biome locomotion and interaction feedback. No spending, no Faith changes.
+
 ## Scheduled recovery cycle — December 2, 2026, 03:02 Central
 
 - FIRST read authoritative pipeline, ledger, issue #1 and current 3D renderer source. Issue #1 opening body remains stale. Forge live capabilities only accept `thehiveadventures-gif/catalyst-forge`, and four registered workers all report `available=false`; no Kindred job was queued.
