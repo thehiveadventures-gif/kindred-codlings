@@ -96,13 +96,7 @@ public final class MainActivity extends Activity {
             }
             int w=image.getWidth(),h=image.getHeight();
             int[] pixels=new int[w*h];image.getPixels(pixels,0,w,0,0,w,h);
-            RGBLuminanceSource source=new RGBLuminanceSource(w,h,pixels);
-            Map<DecodeHintType,Object> hints=new EnumMap<>(DecodeHintType.class);
-            hints.put(DecodeHintType.POSSIBLE_FORMATS,Arrays.asList(BarcodeFormat.UPC_A,BarcodeFormat.EAN_13));
-            hints.put(DecodeHintType.TRY_HARDER,Boolean.TRUE);
-            Result decoded=new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source)),hints);
-            String code=Genome.normalize(decoded.getText());
-            if(!Genome.valid(code)){status.setText("Barcode checksum failed. Try a clearer image.");return;}
+            String code=BarcodeDecoder.decode(w,h,pixels);
             String existing=codeInput.getText().toString().trim();
             codeInput.setText(existing.isEmpty()?code:existing+"\\n"+code);
             status.setText("Scanned "+code+". You can scan more before generating.");
