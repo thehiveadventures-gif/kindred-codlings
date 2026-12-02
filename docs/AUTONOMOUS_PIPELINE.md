@@ -1,3 +1,16 @@
+# Current owner priority — Warcodes reference, December 2, 2026
+
+Owner tested 0.5.0: improved, **art quality not accepted**. Detailed character illustrations alongside real 3D companions are approved. Read docs/WARCODES_RESEARCH.md and newest ledger. Current branch `feature/illustrated-village-20261202`; PR4 merged. Respect production docs/ACTIVE_EXECUTION.json.
+
+1. Finish/verify 0.6.0 original illustrated valley, six building routes and original Nox study, signed update preservation, actual Android captures and stable-key versioned release.
+2. Full graphical interiors: four-place Nursery, optional/skippable/reduced-motion Genesis discovery, field-guide Collection/Journal, companion conversation. Building headers alone are not completion.
+3. Repeatable original genome → art brief → illustration → mesh/material/rig/animation pipeline; substantially better true 3D quality and genre breadth. No copied Warcodes assets, portrait-bank-as-unique claims, paid inference or private-model guesses. Identity/history stay independent of visual revisions.
+4. Continue all approved living-world, care, relationships, evolution, births and voice work; inspect implemented systems before rebuilding. S26-only checks do not block independent work. Keep hourly recovery enabled and $0 constraint.
+
+Older ordered checkpoints below are historical; this correction takes precedence. Once 0.6.0/code7 is published, increase versions again for subsequent releases.
+
+---
+
 # Current ordered production work — after 0.5.0 release, December 2, 2026
 
 **Current deliverable:** [0.5.0 APK and evidence](https://github.com/thehiveadventures-gif/kindred-codlings/releases/tag/v0.5.0-alpha). Released source `4f5526925ec9a2f1e2859187b37ccd4b90e516c3`, verification run 46985893696, exact-artifact publication run 46987237569; **65 JVM cases per variant and nine real API35 phases passed**. Read the latest ledger and actual run results. Current recovery source is PR #4 / `repair/graphics-recovery-20261202`; the nominal production branch may still be older while its existing lease remains valid. Historical unchecked items below are not proof that implemented features are absent.

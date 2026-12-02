@@ -1,0 +1,12 @@
+{
+  "asset": "portraits/nox-b171-study-v1.png",
+  "width": 1024,
+  "height": 1536,
+  "sha256": "6b4285073e4eb0a30ac3e7c99406a2026768adfdb831fdd0a5a0fe8b5279c325",
+  "production_method": "Original OpenAI built-in image generation, using the owner supplied Kindred 0.5.0 screenshot solely as a character identity reference.",
+  "subject": "Nox-B171, green skin, gold horns, long dark hair, purple clothing, dark shoulder armor and tail.",
+  "reference": "Owner supplied Kindred screenshot 3704.jpg; phone UI and reference screenshot are not shipped.",
+  "binding": "Reviewed illustration study of the named Nox reference; full owner genome and UUID were not supplied. No world state is changed. The study is not automatic per-barcode image generation.",
+  "rights": "Original Kindred development artwork authorized for distribution. No third-party game assets included.",
+  "cost": "No paid external API or additional expenditure."
+}

@@ -11,7 +11,7 @@ import android.widget.*;
 
 public final class Ui {
   public static final int BG = Color.rgb(11, 18, 27),
-      PANEL = Color.rgb(23, 35, 47),
+      PANEL = Color.rgb(25, 38, 42),
       INK = Color.rgb(236, 241, 238),
       MUTED = Color.rgb(164, 185, 188),
       ACCENT = Color.rgb(127, 221, 193),
@@ -55,7 +55,7 @@ public final class Ui {
   public static LinearLayout card(Context c) {
     LinearLayout l = column(c);
     l.setPadding(dp(c, 16), dp(c, 12), dp(c, 16), dp(c, 12));
-    l.setBackground(shape(PANEL, 18, c));
+    l.setBackground(VillageArt.frame(c, PANEL));
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
     p.bottomMargin = dp(c, 14);
     l.setLayoutParams(p);
@@ -70,7 +70,8 @@ public final class Ui {
     b.setTextColor(INK);
     b.setMinHeight(dp(c, 50));
     b.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8));
-    b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(39, 61, 69)));
+    b.setBackground(new android.graphics.drawable.RippleDrawable(
+        android.content.res.ColorStateList.valueOf(0x447fddc1), VillageArt.frame(c, Color.rgb(39, 61, 58)), null));
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
     p.topMargin = dp(c, 5);
     p.bottomMargin = dp(c, 5);

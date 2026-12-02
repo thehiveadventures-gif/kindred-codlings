@@ -1,0 +1,14 @@
+{
+  "asset": "world/kindred-valley-v1.png",
+  "revision": 1,
+  "width": 1024,
+  "height": 1536,
+  "sha256": "f20f0b23ac5546d5123f523102684d16441389f5800f2c33720473dba6528a17",
+  "production_method": "Original image generated with the built-in OpenAI image tool in ChatGPT; reviewed and integrated as offline 2D environment artwork.",
+  "created_utc": "2026-12-02",
+  "source_images": [],
+  "third_party_game_assets_included": false,
+  "usage": "Original Kindred project artwork, authorized for inclusion and distribution with the Kindred APK. No ownership or license is asserted over Warcodes assets.",
+  "cost": "No paid external API or additional expenditure.",
+  "presentation": "Illustrated 2D village with native building hotspots; does not replace or claim to be the companion 3D model."
+}

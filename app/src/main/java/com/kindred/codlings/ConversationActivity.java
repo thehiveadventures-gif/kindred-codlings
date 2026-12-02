@@ -50,7 +50,7 @@ public final class ConversationActivity extends Activity implements RecognitionL
           if (scene != null)
             scene.setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
         });
-    root.addView(Ui.title(this, c.optString("name")));
+    root.addView(VillageArt.banner(this, "Talk", c.optString("name"), "At the Companion Hearth"));
     scene = new SceneView(this, Collections.singletonList(c), false, false, null);
     root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 150)));
     root.addView(

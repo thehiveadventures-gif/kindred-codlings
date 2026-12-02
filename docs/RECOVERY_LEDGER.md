@@ -1,3 +1,12 @@
+## ACTIVE: Warcodes direction / original illustrated valley and Nox study — December 2, 17:40 Central
+
+- Owner installed 0.5.0: improvement confirmed, **art quality not accepted**. Warcodes is the reference for detailed fantasy characters and building-based world navigation. Owner approved detailed illustrations alongside moving real 3D companions. See docs/WARCODES_RESEARCH.md for primary sources and private-backend unknowns.
+- PR4 merged as `cee7ceb970326d2cef9e78d3bf3c60703c64c527` after the 23:30Z lease expired and production refs were checked unchanged. Coordination commit `00cc935` reserves `feature/illustrated-village-20261202` until 2026-12-03T01:30Z. Respect the active lease; independent verification is welcome.
+- Implementing 0.6.0/code7: original offline 1024×1536 fantasy valley; six working native building entrances; illustrated destination identities; compact Primary dock; saved Reduced Motion support. Original detailed Nox portrait study in Field Guide and matching Nox profile/cards, alongside retained genuine 3D. This is one reviewed study, NOT automatic illustrations for every new barcode or recovered Warcodes source. Character mesh quality and full interiors remain open.
+- Added real-touch routes, portrait/map pixel gates and packaged raster hashes alongside the existing care/gesture, keyboard, update, media, overlay/wallpaper and graphics regressions. Current source is **not yet CI/emulator verified**. Inspect actual captures before release.
+- Hourly recovery stays enabled with this new direction. Budget $0, same package/signer/schema, no phone save accessed/reset, Faith untouched.
+- NEXT: commit, run Android verification, repair failures, inspect APK/captures, publish exact reviewed artifacts with version/hash/evidence. Then continue full interiors and repeatable original character production.
+
 ## PUBLISHED: 0.5.0 Living Habitat Alpha — December 2, 2026
 
 - **Meaningful deliverable ready:** [direct install-over APK](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.5.0-alpha/Kindred-0.5.0-Living-Habitat-Alpha.apk); [release, six actual captures and verification record](https://github.com/thehiveadventures-gif/kindred-codlings/releases/tag/v0.5.0-alpha); [exact machine-readable evidence](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.5.0-alpha/Kindred-0.5.0-Verification.json). Published at **16:40 Central**. Independently downloaded the anonymous public APK and verified its bytes against the reviewed candidate.

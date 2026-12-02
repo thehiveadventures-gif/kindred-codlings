@@ -27,7 +27,7 @@ for phase in phases:
     if "INSTRUMENTATION_CODE: -1" not in report or "FAIL" in report:
         raise SystemExit(f"Android acceptance evidence did not pass: {phase}")
 game_report = (acceptance / "android-acceptance-game-ui.txt").read_text()
-for gate in ("Composited habitat pixels are visible in game-home.png", "Composited habitat pixels are visible in game-nursery.png", "Orbit and pinch gestures never trigger accidental care"):
+for gate in ("Composited illustrated village and building controls are visible in game-village.png", "Original Nox illustration reaches the Android display in game-portrait.png", "Composited habitat pixels are visible in game-home.png", "Composited habitat pixels are visible in game-nursery.png", "Orbit and pinch gestures never trigger accidental care"):
     if gate not in game_report:
         raise SystemExit(f"Required game acceptance evidence missing: {gate}")
 record["android_acceptance_phases"] = list(phases)
@@ -38,10 +38,10 @@ if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version):
 tag=f"v{version}-alpha"
 with tempfile.TemporaryDirectory() as directory:
     out = pathlib.Path(directory)
-    deliver = out / f"Kindred-{version}-Living-Habitat-Alpha.apk"
+    deliver = out / f"Kindred-{version}-Illustrated-Valley-Alpha.apk"
     shutil.copyfile(apk, deliver)
     captures = []
-    for slug in ("game-home", "game-nursery", "graphics-demonic", "graphics-fantasy", "graphics-robotic", "graphics-angelic"):
+    for slug in ("game-village", "game-portrait", "game-home", "game-nursery", "graphics-demonic", "graphics-fantasy", "graphics-robotic", "graphics-angelic"):
         source = acceptance / f"android-acceptance-{slug}.png"
         data = source.read_bytes()
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -59,4 +59,4 @@ with tempfile.TemporaryDirectory() as directory:
                      f"APK SHA-256: `{record['apk_sha256']}`\n")
     subprocess.run(["gh", "release", "create", tag, str(deliver), str(evidence), *map(str,captures),
                     "--repo", repo, "--target", record["commit"], "--prerelease",
-                    "--title", f"Kindred {version} — Living Habitat Alpha", "--notes-file", str(notes)], check=True)
+                    "--title", f"Kindred {version} — Illustrated Valley Alpha", "--notes-file", str(notes)], check=True)
