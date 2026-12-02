@@ -1,3 +1,9 @@
+## Verification repair checkpoint — December 2, 17:47 Central
+
+- First illustrated-valley source `38da5a1f53dba3f7bc05809a5d2f5460bbbca82b`, PR5, run [46996852541](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46996852541) **failed release lint**: AppCompatCustomView on an anonymous Button subclass. Build/unit stages ran, but no emulator or release was accepted. No success claim.
+- Repaired the cause: ordinary native Button now renders its own text/accessibility, with a separate decorative Drawable. No lint rule was disabled. Added portrait eligibility/immutability regression and landscape building reachability. Added a second digest-pinned signed update fixture from the owner's current 0.5.0 alongside 0.3.1; cleanup is explicitly blocked outside a disposable emulator. Publication now requires all eleven reports and both illustrated pixel gates.
+- NEXT: commit this repair, repeat the full required pipeline, inspect actual APK/captures and promote exact verified artifacts. No release yet.
+
 ## ACTIVE: Warcodes direction / original illustrated valley and Nox study — December 2, 17:40 Central
 
 - Owner installed 0.5.0: improvement confirmed, **art quality not accepted**. Warcodes is the reference for detailed fantasy characters and building-based world navigation. Owner approved detailed illustrations alongside moving real 3D companions. See docs/WARCODES_RESEARCH.md for primary sources and private-backend unknowns.

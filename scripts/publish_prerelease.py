@@ -21,7 +21,7 @@ if record["commit"] != os.environ["GITHUB_SHA"]:
 record["emulator_acceptance"] = "Passed in the prerequisite Android emulator job on this workflow run"
 record["physical_device_acceptance"] = "Pending Samsung Galaxy S26 / Android 17 testing"
 record["publication_run_id"] = os.environ.get("GITHUB_RUN_ID")
-phases = ("prepare-upgrade", "verify-upgrade", "exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui")
+phases = ("prepare-upgrade", "verify-upgrade", "current-prepare-upgrade", "current-verify-upgrade", "exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui")
 for phase in phases:
     report = (acceptance / f"android-acceptance-{phase}.txt").read_text()
     if "INSTRUMENTATION_CODE: -1" not in report or "FAIL" in report:
@@ -31,6 +31,7 @@ for gate in ("Composited illustrated village and building controls are visible i
     if gate not in game_report:
         raise SystemExit(f"Required game acceptance evidence missing: {gate}")
 record["android_acceptance_phases"] = list(phases)
+record["signed_upgrade_baselines"] = ["0.3.1", "0.5.0"]
 repo = os.environ["GITHUB_REPOSITORY"]
 version=record["version_name"].split("-")[0]
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version):

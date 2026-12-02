@@ -45,40 +45,42 @@ public final class VillageView extends FrameLayout {
     art.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     addView(art, new FrameLayout.LayoutParams(-1, -1));
     for (VillageMap.Place p : VillageMap.PLACES) {
-      Button door = new Button(c) {
+      // Keep platform text rendering/accessibility; paint only the decorative nameplate.
+      Button door = new Button(c);
+      Drawable plateBackground = new Drawable() {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        @Override protected void onDraw(Canvas canvas) {
-          float inset = Ui.dp(c, 3), bottom = getHeight() - Ui.dp(c, 3);
-          float plateHeight = Math.max(Ui.dp(c, 28), getTextSize() * 1.8f);
-          RectF plate = new RectF(inset, bottom - plateHeight, getWidth() - inset, bottom);
+        @Override public void draw(Canvas canvas) {
+          float inset = Ui.dp(c, 3), bottom = getBounds().bottom - Ui.dp(c, 3);
+          float plateHeight = Math.max(Ui.dp(c, 30), door.getTextSize() * 1.8f);
+          RectF plate = new RectF(getBounds().left + inset, bottom - plateHeight, getBounds().right - inset, bottom);
           paint.setShader(new LinearGradient(0, plate.top, 0, plate.bottom,
               new int[] {0xef263035, 0xf00e181d}, null, Shader.TileMode.CLAMP));
           paint.setStyle(Paint.Style.FILL);
           canvas.drawRoundRect(plate, Ui.dp(c, 5), Ui.dp(c, 5), paint);
           paint.setShader(null);
-          paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Ui.dp(c, isFocused() ? 2 : 1));
-          paint.setColor(isPressed() || isFocused() ? 0xffffe4a1 : 0xffc9a862);
+          paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Ui.dp(c, door.isFocused() ? 2 : 1));
+          paint.setColor(door.isPressed() || door.isFocused() ? 0xffffe4a1 : 0xffc9a862);
           canvas.drawRoundRect(plate, Ui.dp(c, 5), Ui.dp(c, 5), paint);
-          paint.setStyle(Paint.Style.FILL); paint.setColor(0xffffedc1);
-          paint.setTypeface(Typeface.create("serif", Typeface.BOLD));
-          float size = getTextSize(); paint.setTextSize(size);
-          String label = getText().toString();
-          while (paint.measureText(label) > plate.width() - Ui.dp(c, 8) && size > Ui.dp(c, 9))
-            paint.setTextSize(--size);
-          paint.setTextAlign(Paint.Align.CENTER);
-          canvas.drawText(label, plate.centerX(), plate.centerY() - (paint.ascent() + paint.descent()) / 2, paint);
         }
+        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
       };
       door.setText(p.label);
       door.setTextSize(12);
+      door.setTypeface(Typeface.create("serif", Typeface.BOLD));
+      door.setTextColor(0xffffedc1);
+      door.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+      door.setMaxLines(1);
+      door.setEllipsize(android.text.TextUtils.TruncateAt.END);
       door.setAllCaps(false);
       door.setContentDescription(p.description);
       door.setTag("village-" + p.key);
       door.setMinimumHeight(Ui.dp(c, 48));
       door.setMinimumWidth(Ui.dp(c, 48));
-      door.setPadding(0, 0, 0, 0);
+      door.setPadding(Ui.dp(c, 4), 0, Ui.dp(c, 4), Ui.dp(c, 8));
       door.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x50ffe2a0),
-          new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT), new ColorDrawable(Color.WHITE)));
+          plateBackground, new ColorDrawable(Color.WHITE)));
       door.setOnClickListener(v -> visit.accept(p.key));
       addView(door, new FrameLayout.LayoutParams(1, 1));
     }

@@ -554,6 +554,24 @@ public final class DeviceAcceptance extends Instrumentation {
     check(scene(activity).scene.reducedMotion, "New habitats honor reduced motion");
     WorldState.validate(repository.snapshot());
     runOnMainSync(activity::finish);
+    villageRotation(target);
+  }
+
+  private void villageRotation(Context target) throws Exception {
+    Activity original = startActivitySync(new Intent(target, MainActivity.class)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    ActivityMonitor monitor = addMonitor(MainActivity.class.getName(), null, false);
+    runOnMainSync(() -> original.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+    Activity rotated = monitor.waitForActivityWithTimeout(15_000);
+    removeMonitor(monitor);
+    check(rotated != null, "Village activity recreates for landscape");
+    waitForIdleSync();
+    check(rotated.getWindow().getDecorView().findViewWithTag("village-map") != null,
+        "Illustrated home restores after rotation");
+    tapControl(rotated, "village-Genesis");
+    check(firstInput(rotated.getWindow().getDecorView()) != null,
+        "Landscape scrolling keeps the crystal-pavilion entrance reachable");
+    runOnMainSync(rotated::finish);
   }
 
   private void tapControl(Activity activity, String tag) throws Exception {

@@ -18,6 +18,7 @@ public final class CharacterArt {
     // explicitly a portrait study of that named reference, never a universal genome portrait.
     return c != null && "Nox-B171".equals(c.optString("name"))
         && "Fantasy".equals(c.optString("genre"))
+        && c.optString("genome").matches("[a-fA-F0-9]{64}")
         && c.optString("genome").toLowerCase(java.util.Locale.ROOT).startsWith("b171");
   }
 
