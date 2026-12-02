@@ -1,3 +1,13 @@
+## Scheduled recovery cycle — December 1, 2026, 23:01 Central
+
+- FIRST read authoritative `docs/AUTONOMOUS_PIPELINE.md`, recovery ledger and issue #1. Issue body is stale; current branch/ledger govern. Checked Forge: only `thehiveadventures-gif/catalyst-forge` registered, all workers `available=false`; no Kindred Forge job queued.
+- VERIFIED scanner CI run `46806224678` head `98fb70cd02acf1e4ec5ccbd6c051016b04dcffd7` **success**, and subsequent run `46806256292` head `afae015d2dfe143d78caad3a5060be581a431f8f` **success**. These are JVM/build verification, not camera/device tests.
+- Implemented versioned v2 Codling JSON snapshots in `CodlingStore.java` commit `301fba9e7c25b5942afe1b36a7233a71a8d6e2ab`; preserves UUID, genome, biome, care, mood, day and activity fields. Rejects unsupported versions, incomplete entries and duplicate IDs.
+- Added five persistence JUnit tests in commit `d1d2bdfc39c3637bab983cd5f778b4c61e053587`: v2 round trip, v1 migration, duplicate rejection, unsupported version and malformed legacy rejection.
+- Integrated versioned storage into `MainActivity.java` commit `dab5e02d4b851849999a7d0749bed3bb7a366325`. Legacy `codlings-v1` remains untouched as rollback; v2 writes use synchronous commit and failed decoding disables modifications rather than silently overwriting data. Note that a failed write can still leave the in-memory state changed until restart; UI shows failure warning.
+- Latest Android CI run `46814199849` for head `dab5e02d4b851849999a7d0749bed3bb7a366325` was **in progress** with Gradle setup underway at inspection: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46814199849 . No passing claim for new persistence yet; no artifact digest available for this run.
+- NEXT: inspect CI `46814199849`, repair failures first. Then improve camera scan reliability and implement actual 3D geometry. No real device/emulator verified, and no additional expenditure authorized.
+
 ## Scheduled recovery cycle — December 1, 2026, 21:55 Central
 
 - Read authoritative `docs/AUTONOMOUS_PIPELINE.md`, this ledger and issue #1; issue body is stale and this ledger remains current. Inspected Forge: no available workers, registered repository remains Forge only. No Forge job submitted for Kindred.
