@@ -26,8 +26,9 @@ public final class MainActivity extends Activity {
     private final ArrayList<Codling3DView> active3D=new ArrayList<>();
     @Override protected void onPause(){for(Codling3DView v:active3D)v.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();for(Codling3DView v:active3D)v.onResume();}
-    private void show3D(String genome){
-        Codling3DView view=new Codling3DView(this,genome);
+    private void show3D(String genome){show3D(genome,false);}
+    private void show3D(String genome,boolean biomeMode){
+        Codling3DView view=new Codling3DView(this,genome,biomeMode);
         view.setLayoutParams(new LinearLayout.LayoutParams(-1,300));
         active3D.add(view);root.addView(view);
     }
@@ -187,9 +188,9 @@ public final class MainActivity extends Activity {
     }
     private void showBiome(){
         base("LIVING BIOME");
-        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;show3D(c.optString("genome"));button(c.optString("name")+" • Mood "+c.optInt("mood",50),()->showCodling(c));}
+        int count=0;for(JSONObject c:codlings)if("Biome".equals(c.optString("home"))){count++;show3D(c.optString("genome"),true);button(c.optString("name")+" • Mood "+c.optInt("mood",50),()->showCodling(c));}
         if(count==0)root.addView(text("Your biome is empty. Transfer a Codling from the nursery.",17));
-        root.addView(text("Residents "+count+"/4 • Each resident renders in interactive 3D. Daily mood simulation active; shared locomotion and relationships upcoming.",14));
+        root.addView(text("Residents "+count+"/4 • Each resident renders in interactive 3D. Daily mood simulation active; individual wandering active; relationships upcoming.",14));
         button("Back",this::showHome);
     }
     private void save(){
