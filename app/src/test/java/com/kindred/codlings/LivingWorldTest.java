@@ -8,6 +8,51 @@ import org.junit.Test;
 
 public class LivingWorldTest {
   @Test
+  public void partnershipsProduceOffspringThroughAutonomousDailyLife() throws Exception {
+    ArrayList<JSONObject> all = world();
+    JSONObject mother = all.get(0), father = all.get(1);
+    mother.put("id", "test-mother");
+    father.put("id", "test-father");
+    for (JSONObject c : all) {
+      c.put("home", "Biome").put("stage", 1).put("care", 80);
+      JSONObject traits = c.getJSONObject("personality");
+      for (String name : CodlingLife.TRAITS) traits.put(name, 65);
+    }
+    for (int day = 1001; day <= 1080; day++) LifeSimulation.advance(all, day * CodlingLife.DAY);
+    assertTrue("Daily life must independently form a family", all.size() > 2);
+    for (int i = 2; i < all.size(); i++) {
+      assertEquals("test-mother", all.get(i).getJSONArray("parents").getString(0));
+      assertEquals("test-father", all.get(i).getJSONArray("parents").getString(1));
+    }
+    assertTrue(HabitatPolicy.count(all, "Nursery") <= 4);
+  }
+
+  @Test
+  public void failedBirthWriteRetainsPendingEventAndRetryDoesNotDuplicateChild() throws Exception {
+    ArrayList<JSONObject> all = world();
+    FamilyLife.conceive(all.get(0), all.get(1), 1000);
+    String before = CodlingStore.encode(all);
+    try {
+      CodlingTransaction.commit(
+          all,
+          candidate -> FamilyLife.deliver(candidate, 1002),
+          candidate -> {
+            throw new java.io.IOException("birth write failure");
+          });
+      fail();
+    } catch (java.io.IOException expected) {
+    }
+    assertEquals(before, CodlingStore.encode(all));
+    assertTrue(all.get(0).has("pendingBirth"));
+    assertEquals(2, all.size());
+    CodlingTransaction.commit(
+        all, candidate -> FamilyLife.deliver(candidate, 1002), candidate -> {});
+    assertEquals(3, all.size());
+    assertFalse(all.get(0).has("pendingBirth"));
+    assertEquals(0, FamilyLife.deliver(all, 1002));
+  }
+
+  @Test
   public void malformedNestedBackupCannotReplaceLiveIndividuals() throws Exception {
     ArrayList<JSONObject> all = world();
     String before = CodlingStore.encode(all);

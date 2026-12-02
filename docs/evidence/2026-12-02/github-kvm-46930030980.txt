@@ -1,0 +1,26 @@
+2026-12-02T17:00:05.9098459Z INSTRUMENTATION_RESULT: stream=PASS AtomicFile world loaded
+2026-12-02T17:00:05.9158123Z PASS Four persistent shared-biome residents
+2026-12-02T17:00:05.9205158Z PASS One shared GL surface present
+2026-12-02T17:00:05.9261079Z PASS OpenGL ES scene produced a frame on Android
+2026-12-02T17:00:05.9277570Z PASS All four residents rendered in one GL surface
+2026-12-02T17:00:05.9297701Z PASS Rotation retained individual collection
+2026-12-02T17:00:05.9309060Z PASS World view restored after rotation
+2026-12-02T17:00:05.9309834Z PASS OpenGL ES scene produced a frame on Android
+2026-12-02T17:00:05.9310438Z PASS Visible conversation writes persistent memories
+2026-12-02T17:00:05.9310988Z PASS Microphone remains off by default
+2026-12-02T17:00:05.9311634Z INSTRUMENTATION_CODE: -1
+2026-12-02T17:00:05.9312390Z INSTRUMENTATION_RESULT: stream=PASS AtomicFile world loaded
+2026-12-02T17:00:05.9313104Z PASS Primary survived full process restart
+2026-12-02T17:00:05.9313656Z PASS Conversation memories survived full process restart
+2026-12-02T17:00:05.9314315Z INSTRUMENTATION_CODE: -1
+2026-12-02T17:00:05.9314942Z INSTRUMENTATION_RESULT: stream=PASS AtomicFile world loaded
+2026-12-02T17:00:05.9315572Z PASS Backup roundtrip merges without duplicating identities
+2026-12-02T17:00:05.9316198Z PASS On-device AI availability check returned an honest status
+2026-12-02T17:00:05.9317257Z AICore status: Unavailable on this device. Local personality dialogue and private LAN models remain available.
+2026-12-02T17:00:05.9318110Z PASS Emulator overlay permission was explicitly granted
+2026-12-02T17:00:05.9318683Z PASS User-started foreground overlay is running
+2026-12-02T17:00:05.9319574Z PASS Overlay exposes an accessible Close control above another activity
+2026-12-02T17:00:05.9320221Z PASS Overlay Close stops the foreground service
+2026-12-02T17:00:05.9320836Z PASS Android live-wallpaper preview rendered the shared EGL scene
+2026-12-02T17:00:05.9321512Z PASS Wallpaper renderer pauses after preview becomes hidden
+2026-12-02T17:00:05.9322196Z INSTRUMENTATION_CODE: -1

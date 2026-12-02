@@ -243,6 +243,15 @@ public final class CodlingLife {
                 : "I'm curious about " + topic + ". I'll remember trying it.";
     c.put("reaction", score > 10 ? "happy" : score < -10 ? "unsure" : "curious");
     c.put("reactionUntil", now + 12_000);
+    c.put(
+        "lastOffering",
+        new JSONObject()
+            .put("at", now)
+            .put("recipient", c.optString("id"))
+            .put("description", topic)
+            .put("descriptionSource", "user-confirmed")
+            .put("recognitionConfidence", JSONObject.NULL)
+            .put("reaction", response));
     remember(c, "offering", response, now);
     record(
         c,

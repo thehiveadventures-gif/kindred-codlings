@@ -5,7 +5,7 @@ import sys
 
 root = pathlib.Path(sys.argv[1])
 apks = list(root.rglob("*.apk"))
-app = next(p for p in apks if "androidTest" not in p.name)
+app = next(p for p in apks if p.name == "app-release.apk")
 tests = next(p for p in apks if "androidTest" in p.name)
 
 def adb(*args):
@@ -17,7 +17,7 @@ def adb(*args):
 adb("install", "-r", app)
 adb("install", "-r", tests)
 adb("shell", "appops", "set", "com.kindred.codlings", "SYSTEM_ALERT_WINDOW", "allow")
-for phase in ("exercise", "verify-restart", "external-features"):
+for phase in ("exercise", "verify-restart", "media", "external-features"):
     if phase == "verify-restart":
         adb("shell", "am", "force-stop", "com.kindred.codlings")
     output = adb("shell", "am", "instrument", "-w", "-r", "-e", "phase", phase,
@@ -26,3 +26,6 @@ for phase in ("exercise", "verify-restart", "external-features"):
     print(output)
     if "INSTRUMENTATION_CODE: -1" not in output or "FAIL" in output:
         raise SystemExit(f"Android acceptance failed: {phase}")
+
+    if phase == "exercise":
+        adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")

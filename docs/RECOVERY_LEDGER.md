@@ -1,3 +1,12 @@
+## Verified living-world Android acceptance — December 2, 2026, 11:00 Central
+
+- Integrated implementation committed as `d896e5c34bc9185278c505edd429ff21b3122ff7`.
+- **Verified GitHub run 46930030980:** assemble and KVM Android-emulator jobs both completed successfully; prerelease job intentionally skipped because publication was not requested on that verification run. Android logs directly confirmed shared four-resident GL rendering, rotation restoration, conversation persistence, full process restart, backup merge, honest AICore-unavailable status, foreground overlay start, accessible Close, Close stopping the service, EGL wallpaper preview and hidden-wallpaper pause.
+- The earlier local software emulator external-feature attempt failed at overlay interaction while System UI/Quickstep displayed ANRs. Preserve that failure; do not relabel it a clean local performance pass. The subsequent public-runner KVM test passed the same interaction checks. This is still Android 15/API35 emulator evidence, not physical Samsung/Android17 acceptance.
+- Local tests have since increased to **59 distinct JVM cases, passing in both debug and release variants (118 executions)**, including autonomous daily-life reproduction and failed-birth-write retry safety. Added real Android gallery-content-URI and backup export/import tests for the final candidate; their cloud result is not yet verified at this checkpoint.
+- Preparing a **non-debuggable release APK** for delivery. The release variant uses the established Kindred certificate. Newer standalone lint 9.3.0 was tested successfully with the existing AGP and eliminates ML Kit Kotlin 2.3 metadata analysis errors; no lint checks were disabled. Critical lint errors remain build-blocking.
+- Next: commit the final media/release checks, run the public-only workflow with emulator acceptance and prerelease publication, inspect actual APK digest/package/certificate and release assets, deliver APK plus evidence, release the interactive lease, then request only physical Galaxy acceptance. Keep hourly recovery enabled, $0 spend and Faith unchanged.
+
 ## Interactive integrated production — December 2, 2026
 
 - STARTED: continuing the full production handoff autonomously. Authoritative plan/ledger/issue read first; old runs 46919992067 and 46920021983 verified successful. Latest recovery run 46921238357 initially failed dependency resolution, then passed on requested retry; no compiler repair was invented for a dependency outage.

@@ -42,6 +42,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 check(repository.healthy(), "AtomicFile world loaded");
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
+                if ("media".equals(phase)) {
+                  media(repository, target);
+                  finishResult(result, true);
+                  return;
+                }
                 if ("external-features".equals(phase)) {
                   externalFeatures(repository, target);
                   finishResult(result, true);
@@ -184,6 +189,103 @@ public final class DeviceAcceptance extends Instrumentation {
         .start();
   }
 
+  private void media(WorldRepository repository, Context target) throws Exception {
+    Activity activity =
+        startActivitySync(
+            new Intent(target, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    waitForIdleSync();
+    click(activity, "Genesis");
+    java.io.File directory = new java.io.File(target.getCacheDir(), "barcode-camera");
+    directory.mkdirs();
+    java.io.File photo = new java.io.File(directory, "test-selected-gallery.png");
+    String barcode = "4006381333931";
+    com.google.zxing.common.BitMatrix bars =
+        new com.google.zxing.MultiFormatWriter()
+            .encode(barcode, com.google.zxing.BarcodeFormat.EAN_13, 560, 180);
+    int[] pixels = new int[560 * 180];
+    for (int y = 0; y < 180; y++)
+      for (int x = 0; x < 560; x++) pixels[y * 560 + x] = bars.get(x, y) ? 0xff000000 : 0xffffffff;
+    android.graphics.Bitmap bitmap =
+        android.graphics.Bitmap.createBitmap(
+            pixels, 560, 180, android.graphics.Bitmap.Config.ARGB_8888);
+    try (java.io.FileOutputStream out = new java.io.FileOutputStream(photo)) {
+      bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+    }
+    bitmap.recycle();
+    android.net.Uri photoUri =
+        androidx.core.content.FileProvider.getUriForFile(
+            target, target.getPackageName() + ".barcodefiles", photo);
+    runOnMainSync(
+        () ->
+            ((MainActivity) activity)
+                .onActivityResult(4401, Activity.RESULT_OK, new Intent().setData(photoUri)));
+    long until = System.currentTimeMillis() + 15_000;
+    final String[] scanned = {""};
+    do {
+      runOnMainSync(
+          () -> scanned[0] = firstInput(activity.getWindow().getDecorView()).getText().toString());
+      if (scanned[0].contains(barcode)) break;
+      Thread.sleep(200);
+    } while (System.currentTimeMillis() < until);
+    check(
+        scanned[0].contains(barcode),
+        "Selected-gallery content URI decoded offline and updated Genesis input");
+    java.io.File backup = new java.io.File(directory, "test-export.json");
+    android.net.Uri backupUri =
+        androidx.core.content.FileProvider.getUriForFile(
+            target, target.getPackageName() + ".barcodefiles", backup);
+    runOnMainSync(
+        () ->
+            ((MainActivity) activity)
+                .onActivityResult(4404, Activity.RESULT_OK, new Intent().setData(backupUri)));
+    until = System.currentTimeMillis() + 10_000;
+    java.util.ArrayList<JSONObject> exported = null;
+    do {
+      try {
+        exported =
+            CodlingStore.decode(
+                new String(
+                    java.nio.file.Files.readAllBytes(backup.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8));
+        break;
+      } catch (Exception ignored) {
+        Thread.sleep(200);
+      }
+    } while (System.currentTimeMillis() < until);
+    check(
+        exported != null && exported.size() == repository.snapshot().size(),
+        "Android export writes a complete versioned backup through a content URI");
+    String primary = WorldState.primary(repository.snapshot()).getString("id");
+    JSONObject imported = new JSONObject(exported.get(0).toString());
+    String addedId = "import-test-" + System.currentTimeMillis();
+    imported.put("id", addedId).put("primary", false).put("home", "Sanctuary");
+    exported.add(imported);
+    try (java.io.FileOutputStream out = new java.io.FileOutputStream(backup)) {
+      out.write(CodlingStore.encode(exported).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+    runOnMainSync(
+        () ->
+            ((MainActivity) activity)
+                .onActivityResult(4405, Activity.RESULT_OK, new Intent().setData(backupUri)));
+    until = System.currentTimeMillis() + 10_000;
+    while (FamilyLife.find(repository.snapshot(), addedId) == null
+        && System.currentTimeMillis() < until) Thread.sleep(200);
+    check(
+        FamilyLife.find(repository.snapshot(), addedId) != null,
+        "Android backup import merges a new identity without replacing existing individuals");
+    check(
+        primary.equals(WorldState.primary(repository.snapshot()).getString("id")),
+        "Backup import preserves Primary selection");
+    repository.mutate(
+        candidate -> {
+          java.util.Iterator<JSONObject> iterator = candidate.iterator();
+          while (iterator.hasNext())
+            if (addedId.equals(iterator.next().optString("id"))) iterator.remove();
+        });
+    photo.delete();
+    backup.delete();
+  }
+
   private void externalFeatures(WorldRepository repository, Context target) throws Exception {
     Activity activity =
         startActivitySync(
@@ -230,6 +332,47 @@ public final class DeviceAcceptance extends Instrumentation {
       if (close == null) Thread.sleep(200);
     }
     check(close != null, "Overlay exposes an accessible Close control above another activity");
+    int oldX = target.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("overlayX", 16);
+    android.view.accessibility.AccessibilityNodeInfo panel = close;
+    java.util.List<android.view.accessibility.AccessibilityNodeInfo> handles =
+        java.util.Collections.emptyList();
+    while (panel != null && handles.isEmpty()) {
+      handles = panel.findAccessibilityNodeInfosByText("drag");
+      if (handles.isEmpty()) panel = panel.getParent();
+    }
+    check(panel != null, "Overlay panel remains accessible");
+    check(!handles.isEmpty(), "Overlay provides a drag handle");
+    android.graphics.Rect handle = new android.graphics.Rect();
+    handles.get(0).getBoundsInScreen(handle);
+    long down = android.os.SystemClock.uptimeMillis();
+    int[] gesture = {
+      android.view.MotionEvent.ACTION_DOWN,
+      android.view.MotionEvent.ACTION_MOVE,
+      android.view.MotionEvent.ACTION_UP
+    };
+    for (int i = 0; i < gesture.length; i++) {
+      android.view.MotionEvent event =
+          android.view.MotionEvent.obtain(
+              down,
+              android.os.SystemClock.uptimeMillis(),
+              gesture[i],
+              handle.centerX() + (i == 0 ? 0 : 40),
+              handle.centerY() + (i == 0 ? 0 : 50),
+              0);
+      event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+      check(
+          getUiAutomation().injectInputEvent(event, true),
+          "Android accepted overlay touch event " + i);
+      event.recycle();
+      Thread.sleep(40);
+    }
+    Thread.sleep(400);
+    check(
+        target.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("overlayX", oldX)
+            != oldX,
+        "Real Android drag repositions and persists the overlay");
+    close.refresh();
+    check(close.isVisibleToUser(), "Overlay remains visible after dragging");
     close.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
     Thread.sleep(800);
     check(!CompanionOverlayService.running, "Overlay Close stops the foreground service");
@@ -290,14 +433,16 @@ public final class DeviceAcceptance extends Instrumentation {
   private void saveScreenshot(Context target, String filename) {
     try {
       Bitmap image = getUiAutomation().takeScreenshot();
+      if (image == null) throw new AssertionError("Android screenshot unavailable");
       if (image != null) {
         try (FileOutputStream out =
-            new FileOutputStream(new File(target.getFilesDir(), filename))) {
+            new FileOutputStream(new File(target.getExternalFilesDir(null), filename))) {
           image.compress(Bitmap.CompressFormat.PNG, 100, out);
         }
         image.recycle();
       }
-    } catch (Exception ignored) {
+    } catch (Exception error) {
+      throw new AssertionError("Screenshot evidence could not be saved", error);
     }
   }
 

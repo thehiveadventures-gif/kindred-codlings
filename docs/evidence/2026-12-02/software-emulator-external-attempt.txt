@@ -1,0 +1,20 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+INSTRUMENTATION_RESULT: stream=PASS AtomicFile world loaded
+PASS Backup roundtrip merges without duplicating identities
+PASS On-device AI availability check returned an honest status
+AICore status: Unavailable on this device. Local personality dialogue and private LAN models remain available.
+PASS Emulator overlay permission was explicitly granted
+PASS User-started foreground overlay is running
+FAIL java.lang.AssertionError: Overlay exposes an accessible Close control above another activity
+java.lang.AssertionError: Overlay exposes an accessible Close control above another activity
+	at com.kindred.codlings.DeviceAcceptance.check(DeviceAcceptance.java:271)
+	at com.kindred.codlings.DeviceAcceptance.externalFeatures(DeviceAcceptance.java:232)
+	at com.kindred.codlings.DeviceAcceptance.lambda$onStart$4(DeviceAcceptance.java:46)
+	at com.kindred.codlings.DeviceAcceptance.$r8$lambda$RI02JAxTEmlc7Z5huhc-_ZLxCdQ(Unknown Source:0)
+	at com.kindred.codlings.DeviceAcceptance$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at java.lang.Thread.run(Thread.java:1012)
+
+INSTRUMENTATION_CODE: 0

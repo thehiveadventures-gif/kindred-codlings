@@ -18,4 +18,4 @@ with tempfile.TemporaryDirectory(prefix="kindred-signing-") as directory:
     env.pop("KINDRED_SIGNING_BUNDLE", None)
     env["KINDRED_KEYSTORE"] = str(key)
     env["KINDRED_KEY_PASSWORD"] = signing["password"]
-    subprocess.run(["gradle", "--no-daemon", ":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleDebugAndroidTest"], env=env, check=True)
+    subprocess.run(["gradle", "--no-daemon", ":app:testDebugUnitTest", ":app:testReleaseUnitTest", ":app:assembleDebug", ":app:assembleRelease", ":app:assembleDebugAndroidTest", ":app:lintRelease"], env=env, check=True)

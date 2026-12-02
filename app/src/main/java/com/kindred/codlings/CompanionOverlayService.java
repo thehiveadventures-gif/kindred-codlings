@@ -21,20 +21,25 @@ public final class CompanionOverlayService extends Service {
   private WindowManager.LayoutParams position;
   private LinearLayout panel;
   private SceneView scene;
-  private String primaryId = "";
+  private String primaryId = "", lastState = "";
   private boolean visible = true;
   private final Handler clock = new Handler(Looper.getMainLooper());
   private final Runnable refresh =
       new Runnable() {
         public void run() {
           if (!running) return;
+          if (!Settings.canDrawOverlays(CompanionOverlayService.this)) {
+            stopSelf();
+            return;
+          }
           JSONObject primary =
               WorldState.primary(WorldRepository.get(CompanionOverlayService.this).snapshot());
           if (primary == null) {
             stopSelf();
             return;
           }
-          if (!primaryId.equals(primary.optString("id"))) show(primary);
+          if (!primaryId.equals(primary.optString("id")) || !lastState.equals(primary.toString()))
+            show(primary);
           if (!getSharedPreferences("settings", MODE_PRIVATE).getBoolean("screenAwareness", false))
             ScreenObservation.current = "";
           clock.postDelayed(this, 20_000);
@@ -125,6 +130,7 @@ public final class CompanionOverlayService extends Service {
       windows.removeView(panel);
     }
     primaryId = primary.optString("id");
+    lastState = primary.toString();
     panel = Ui.column(this);
     panel.setBackground(Ui.shape(0x99101921, 20, this));
     TextView handle = Ui.text(this, primary.optString("name") + "  ·  drag", 11, Ui.ACCENT);
@@ -217,6 +223,19 @@ public final class CompanionOverlayService extends Service {
         Math.max(
             Ui.dp(this, 24),
             Math.min(metrics.heightPixels - position.height - Ui.dp(this, 48), position.y));
+  }
+
+  @Override
+  public void onConfigurationChanged(android.content.res.Configuration configuration) {
+    super.onConfigurationChanged(configuration);
+    if (panel != null && position != null) {
+      clamp();
+      try {
+        windows.updateViewLayout(panel, position);
+      } catch (Exception ignored) {
+        stopSelf();
+      }
+    }
   }
 
   @Override

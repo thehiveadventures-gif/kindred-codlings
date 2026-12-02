@@ -29,6 +29,16 @@ A downloadable Android APK that launches and offers a coherent playable experien
 - Keep credentials private; do not buy API credits or incur hosting charges.
 - Repeat until acceptance criteria are met; don't stop merely because a commit succeeded. Scheduled runs resume where the ledger says to.
 
+## Current production checkpoint — December 2, 2026
+
+The integrated living-world application is implemented at `d896e5c34bc9185278c505edd429ff21b3122ff7`. GitHub run **46930030980** passed its JVM/build and KVM Android emulator checks, including actual shared GL rendering, lifecycle/restart, overlay Close and wallpaper preview/pause. Subsequent release/media checks are in active verification; use the latest ledger and Actions result rather than assuming a later commit is green. A stable-key 0.2 playable APK has already been delivered.
+
+The historical P1–P4 items below now exist in code. Their unchecked boxes are not evidence that the features are missing. Reference-image reconstruction is optional research and must not be confused with the implemented procedural 3D system.
+
+Next work is to finish the verified non-debuggable release APK, exact digest/package/signature record and prerelease delivery; then complete **physical Galaxy S26 / Android17 acceptance and phone-specific repairs**. Before any subsequent app release, increase both version code and version name, retain the existing signer, and verify save migration. The publish script derives its alpha tag and filenames from the recorded version; it never overwrites a release.
+
+Android speech/AICore model availability, real Samsung camera/picker behavior and battery/frame-rate acceptance require the handset. All ordinary independent implementation is authorized. Keep the hourly recovery schedule enabled and preserve the source; do not call the app complete while physical acceptance is open. The absence of a persistent Forge host does not block GitHub Actions development and does not justify claiming an always-on worker.
+
 ## Ordered implementation backlog
 
 ### P0 — operational unattended pipeline

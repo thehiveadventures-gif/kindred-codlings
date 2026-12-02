@@ -47,9 +47,9 @@ jobs:
           python3 scripts/ci_build.py
       - name: Verify APK identity and digest
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk > apk-signing.txt
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk > apk-package.txt
-          sha256sum app/build/outputs/apk/debug/app-debug.apk > apk-sha256.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk > apk-signing.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk > apk-package.txt
+          sha256sum app/build/outputs/apk/release/app-release.apk > apk-sha256.txt
           python3 scripts/release_record.py
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -57,11 +57,13 @@ jobs:
           name: kindred-codlings-verified
           path: |
             app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             apk-signing.txt
             apk-package.txt
             apk-sha256.txt
             release-record.json
+            app/build/reports/lint-results-release.xml
           if-no-files-found: error
           retention-days: 7
       - name: Upload test reports
@@ -107,7 +109,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kindred-android-acceptance
-          path: android-acceptance-*.txt
+          path: |
+            android-acceptance-*.txt
+            android-acceptance-*.png
           if-no-files-found: ignore
           retention-days: 14
 

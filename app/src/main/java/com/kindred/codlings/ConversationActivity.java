@@ -51,7 +51,9 @@ public final class ConversationActivity extends Activity implements RecognitionL
         Ui.text(
             this,
             prefs().getString("localEndpoint", "").isEmpty()
-                ? "Local personality dialogue · preset responses and saved memories"
+                ? (prefs().getBoolean("onDeviceAi", false)
+                    ? "On-device AI enabled · availability is checked before each reply"
+                    : "Local personality dialogue · preset responses and saved memories")
                 : "Local model configured · uses your private LAN endpoint when available",
             12,
             Ui.ACCENT));

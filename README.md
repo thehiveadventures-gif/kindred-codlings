@@ -20,7 +20,7 @@ gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugA
 
 For install-over builds, supply the existing private `KINDRED_KEYSTORE` path and `KINDRED_KEY_PASSWORD`. CI reads `KINDRED_SIGNING_BUNDLE` from repository Actions secrets and refuses to create an ephemeral CI signer. Never commit or regenerate the established signing key. Contributor debug APKs without that key are not compatible update artifacts.
 
-The public-only Actions pipeline builds and verifies the package, signature, APK digest and JVM reports. Manual dispatch can also run Android emulator acceptance and then publish a prerelease. Private-repository hosted jobs are gated off. No paid runners, API credits or subscription services are enabled.
+The delivered APK uses the non-debuggable release variant; the same signed release APK is used for cloud Android acceptance. The public-only Actions pipeline builds and verifies the package, signature, APK digest and JVM reports. Manual dispatch can also run Android emulator acceptance and then publish a prerelease. Private-repository hosted jobs are gated off. No paid runners, API credits or subscription services are enabled.
 
 ## How the application is organized
 
