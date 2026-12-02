@@ -5,6 +5,13 @@ Canonical issue: https://github.com/thehiveadventures-gif/kindred-codlings/issue
 Started December 1, 2026 (America/Chicago). Budget: $0 additional expenditure.
 Branch: `feature/foundation-genesis-20261201`.
 
+## Chat-mode checkpoint — December 1, 2026
+
+- VERIFIED repository and canonical Issue #1, plus feature branch and existing architecture/roadmap/journal.
+- COMMITTED acceptance contract at `docs/DOMAIN_ACCEPTANCE.md`, commit `876d63b3a5bf48cebda8d8ec72bee9dfa127eaf5`.
+- This is a specification checkpoint only: no new Android code, passing tests or APK claimed in this Chat session.
+- Next: inspect exact source tree and implement Android skeleton/domain classes against the acceptance contract, then run build/tests with an available execution worker.
+
 ## Current checkpoint
 
 Foundation STARTED. Repository and canonical issue exist. No Codlings APK built yet.
