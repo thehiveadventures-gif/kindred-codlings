@@ -23,6 +23,14 @@ public final class MainActivity extends Activity {
     private String storageWarning="";
     private static final int PICK_BARCODE_IMAGE=4401, CAPTURE_BARCODE=4402;
     private LinearLayout root, list;
+    private final ArrayList<Codling3DView> active3D=new ArrayList<>();
+    @Override protected void onPause(){for(Codling3DView v:active3D)v.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();for(Codling3DView v:active3D)v.onResume();}
+    private void show3D(String genome){
+        Codling3DView view=new Codling3DView(this,genome);
+        view.setLayoutParams(new LinearLayout.LayoutParams(-1,300));
+        active3D.add(view);root.addView(view);
+    }
     private EditText codeInput;
     private Spinner genreInput, genderInput;
     private TextView status;
@@ -55,6 +63,8 @@ public final class MainActivity extends Activity {
     }
     private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(8,12,8,12);return t;}
     private void base(String title){
+        for(Codling3DView v:active3D)v.onPause();
+        active3D.clear();
         ScrollView scroll=new ScrollView(this);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,32,24,32);root.setBackgroundColor(background);
         scroll.addView(root);setContentView(scroll);
@@ -74,7 +84,7 @@ public final class MainActivity extends Activity {
         else root.addView(text("Nursery full. Move a Codling to your biome before creating another.",14));
         button("My Codlings",this::showCollection);
         button("Living Biome",this::showBiome);
-        root.addView(text("Genesis prototype • local saves • procedural creatures. Camera/gallery barcode import available; voice and autonomous relationships are not yet enabled.",13));
+        root.addView(text("Genesis prototype • local saves • procedural 3D creatures. Camera/gallery barcode import available; voice and autonomous relationships are not yet enabled.",13));
     }
     private void showCreate(){
         base("BARCODE GENESIS");
@@ -153,7 +163,7 @@ public final class MainActivity extends Activity {
     }
     private void showCodling(JSONObject c){
         base(c.optString("name"));
-        root.addView(new CreatureView(this,c.optString("genome")));
+        show3D(c.optString("genome"));
         root.addView(text(c.optString("genre")+" • "+c.optString("gender")+" • "+c.optString("home"),17));
         root.addView(text("Genome "+c.optString("genome").substring(0,16)+"…\nIdentity "+c.optString("id").substring(0,8)+"\nEvolution "+c.optInt("stage")+" • Care "+c.optInt("care"),13));
         String primary=getPreferences(MODE_PRIVATE).getString("primary-id","");
@@ -161,7 +171,7 @@ public final class MainActivity extends Activity {
         if(storageHealthy)button("Set as Primary",()->{getPreferences(MODE_PRIVATE).edit().putString("primary-id",c.optString("id")).apply();showCodling(c);});
         root.addView(text("Mood "+c.optInt("mood",50)+"/100 • Daily offline mood changes (up to 7 days)",14));
         if(c.has("lastSocialEvent"))root.addView(text("Latest activity: "+c.optString("lastSocialEvent"),14));
-        root.addView(text("Appearance: deterministic procedural illustration (not reconstructed 3D).",12));
+        root.addView(text("Appearance: genome-driven OpenGL 3D mesh. Drag horizontally to orbit; idle motion is animated.",12));
         if(storageHealthy)button("Offer care",()->{try{c.put("care",c.optInt("care")+1);save();showCodling(c);}catch(Exception ignored){}});
         if(storageHealthy && "Nursery".equals(c.optString("home")))button("Move to Living Biome",()->{
             int residents=0;for(JSONObject x:codlings)if("Biome".equals(x.optString("home")))residents++;
