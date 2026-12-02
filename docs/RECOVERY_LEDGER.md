@@ -1,3 +1,12 @@
+## Parallel Kindred + Forge development — December 1, 2026
+
+- Kindred daily activity is now recorded deterministically with the mood tick in `SocialSimulation.java`, commit `1e8afcbf2341b72d176a2170505512618b122faa`.
+- Codling details and biome list now show latest activity and mood, commit `e989c3db48d94eae4b4e1381ff4b1ceb31f04dc6`.
+- Android CI runs `46805377048` and `46805384391` were still pending at inspection. Do not claim these changes passed until runs conclude.
+- Catalyst Forge added `catalyst_forge/work_modes.py` (commit `c29a06901070cd4f6f4b0100d04ab470263f1453`) and tests `tests/test_work_modes.py` (commit `0a3ecb9a9c3cb005d68177d82cd061b8ffa082d7`). These define conservative overnight and interactive policies; they are not yet wired to hosted queue or Android worker. Tests not yet executed.
+- Both hourly schedules remain independent; neither should be disabled when developing the other.
+- Next: confirm CI, wire mode policy to real job creation/queue with explicit host gating, implement phone worker prototype, and continue Kindred barcode acquisition.
+
 ## Persistent-worker activation work — December 1, 2026
 
 - Inspected Forge source and live hosted worker registry. All four listed Forge workers report `available=false`; there is no verified always-on host.
