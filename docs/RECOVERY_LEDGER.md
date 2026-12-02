@@ -5,6 +5,14 @@ Canonical issue: https://github.com/thehiveadventures-gif/kindred-codlings/issue
 Started December 1, 2026 (America/Chicago). Budget: $0 additional expenditure.
 Branch: `feature/foundation-genesis-20261201`.
 
+## Manual check and CI repair — December 1, 2026
+
+- Inspected run 46799242300: FAILED at Install Android SDK 35, exit 127, `sdkmanager: command not found`. Gradle provisioning passed; compiler never ran.
+- Fixed workflow by restoring `android-actions/setup-android@v3` before `sdkmanager`. Commit `15175270c46df5d0ef40127bb1103556e736038e`.
+- Push-triggered run: https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46799486243 — pending/in progress at last check; not yet verified successful.
+- Next action: inspect latest run jobs/logs, correct any subsequent compiler/configuration failure, verify uploaded APK artifact.
+- Existing hourly Kindred development automation remains the scheduled continuation mechanism.
+
 ## Chat-mode Android build checkpoint — December 1, 2026
 
 - IMPLEMENTED minimal native Android Java foundation with separate package `com.kindred.codlings`, Gradle configuration, manifest and first title screen.
