@@ -35,7 +35,7 @@ public final class MainActivity extends Activity {
     private EditText codeInput;
     private Spinner genreInput, genderInput;
     private TextView status;
-    private final String[] genres={"Fantasy","Sci-Fi","Post-Apocalyptic","Western","Superhero","Horror","Modern","Steampunk","Robotic","Angelic","Demonic"};
+    private final String[] genres={"Fantasy","Sci-Fi","Post-Apocalyptic","Western","Superhero","Horror","Modern","Steampunk","Tactical","Robotic","Angelic","Demonic"};
     private final String[] genders={"Female","Male"};
     private int background=Color.rgb(19,24,37);
     @Override public void onCreate(Bundle b){super.onCreate(b);if(b!=null){String capture=b.getString("pending-barcode-photo");if(capture!=null){pendingCaptureFile=new File(getCacheDir(),"barcode-camera/"+capture);pendingCaptureUri=FileProvider.getUriForFile(this,getPackageName()+".barcodefiles",pendingCaptureFile);}}load();if(storageHealthy){try{final int[] advanced={0};CodlingTransaction.commit(codlings,candidate->{advanced[0]=SocialSimulation.advance(candidate,System.currentTimeMillis());},candidate->{if(advanced[0]>0)persistSnapshot(candidate);});}catch(Exception e){storageHealthy=false;storageWarning="Offline simulation could not be saved. Existing Codlings were preserved.";}}showHome();}
@@ -69,6 +69,8 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,32,24,32);root.setBackgroundColor(background);
         scroll.addView(root);setContentView(scroll);
+        scroll.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;});
+        scroll.requestApplyInsets();
         root.addView(text(title,27));
     }
     private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setOnClickListener(v->action.run());root.addView(b);return b;}

@@ -1,10 +1,13 @@
-name: Android foundation APK
+name: Android verification and APK
 on:
   push:
     branches: [main, feature/foundation-genesis-20261201]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   assemble:
     runs-on: ubuntu-latest
@@ -28,11 +31,33 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Run domain unit tests and build debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        env:
+          KINDRED_SIGNING_BUNDLE: ${{ secrets.KINDRED_SIGNING_BUNDLE }}
+        run: |
+          python3 scripts/ci_build.py
+      - name: Verify APK identity and digest
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk > apk-signing.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk > apk-package.txt
+          sha256sum app/build/outputs/apk/debug/app-debug.apk > apk-sha256.txt
+          python3 scripts/release_record.py
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: kindred-codlings-foundation-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: kindred-codlings-verified
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-signing.txt
+            apk-package.txt
+            apk-sha256.txt
+            release-record.json
           if-no-files-found: error
+          retention-days: 7
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kindred-test-reports
+          path: app/build/test-results/
+          if-no-files-found: ignore
           retention-days: 7

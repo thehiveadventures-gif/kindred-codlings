@@ -6,8 +6,30 @@ android {
         applicationId = "com.kindred.codlings"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-foundation"
+        versionCode = 2
+        versionName = "0.2.0-early-access"
+        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
+    }
+    signingConfigs {
+        create("kindred") {
+            val keyPath = System.getenv("KINDRED_KEYSTORE")
+            if (!keyPath.isNullOrBlank()) {
+                storeFile = file(keyPath)
+                storePassword = System.getenv("KINDRED_KEY_PASSWORD")
+                keyAlias = "kindred"
+                keyPassword = System.getenv("KINDRED_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            if (!System.getenv("KINDRED_KEYSTORE").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("kindred")
+            }
+        }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("kindred")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

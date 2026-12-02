@@ -1,11 +1,9 @@
-build/
-dist/
+.gradle/
+**/build/
 local.properties
+*.jks
 *.keystore
 *.p12
-*.jks
-password.txt
-signing/
-toolchain/
-__pycache__/
-.gradle/
+*.apk
+*.log
+.idea/
