@@ -1,3 +1,13 @@
+## Scheduled recovery cycle — December 2, 2026, 00:02 Central
+
+- Read authoritative plan, ledger and issue #1; issue remains stale relative to current branch. Inspected Forge capabilities and live worker registry: only Forge repository registered and all workers `available=false`. Do not enqueue Kindred jobs there.
+- **VERIFIED** persistence CI: run [46814199849](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46814199849) head `dab5e02d4b851849999a7d0749bed3bb7a366325` concluded **success**; subsequent ledger commit run [46814235410](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46814235410) head `cee9840f255535f5cdb377537f5a6ce7c3e2b555` also **success**. This establishes CI verification for versioned save migration, not on-device persistence.
+- Implemented `BarcodeSession.java` at `1daf1d7402d2bf3e1b3946226deda0232541910a`: validated UPC-A/EAN-13 multi-scan, stable deduplication, explicit checksum rejection.
+- Added five `BarcodeSessionTest` JUnit cases at `9f3b98983933af096b7b8d896149e5df3af800f1`: repeat scan, order/leading zeroes, checksum rejection, empty input and deterministic order-independent DNA.
+- Wired camera/gallery imports and manual Genesis input through the same session at `61d9cd51f1682dce02ad1bdfa756ceda468941b7`. Duplicate scans now report that no duplicate was added.
+- New CI run [46821633102](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46821633102) head `61d9cd51f1682dce02ad1bdfa756ceda468941b7` was pending when checked. **Do not claim this new slice passed** until CI concludes. No new artifact digest or device result verified.
+- NEXT: inspect latest CI and fix failures. Then implement robust full-resolution camera capture (current ACTION_IMAGE_CAPTURE thumbnail may be too low resolution) and proceed to genuine procedural 3D mesh with animation. Preserve strict $0 budget, Faith unchanged, versioned save compatibility.
+
 ## Scheduled recovery cycle — December 1, 2026, 23:01 Central
 
 - FIRST read authoritative `docs/AUTONOMOUS_PIPELINE.md`, recovery ledger and issue #1. Issue body is stale; current branch/ledger govern. Checked Forge: only `thehiveadventures-gif/catalyst-forge` registered, all workers `available=false`; no Kindred Forge job queued.
