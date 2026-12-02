@@ -1,0 +1,11 @@
+build/
+dist/
+local.properties
+*.keystore
+*.p12
+*.jks
+password.txt
+signing/
+toolchain/
+__pycache__/
+.gradle/
