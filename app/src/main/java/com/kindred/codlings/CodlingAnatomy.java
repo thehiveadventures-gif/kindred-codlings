@@ -24,8 +24,18 @@ public final class CodlingAnatomy {
     }
     /** Cross-sectional body variation makes head, waist and lower anatomy visibly distinct. */
     public float radialScale(float normalizedY) {
-        if(normalizedY>0.35f) return headScale;
-        if(normalizedY< -0.35f) return footScale;
+        if(normalizedY>=0.65f) return headScale;
+        if(normalizedY<=-0.65f) return footScale;
+        if(normalizedY>=0.15f) {
+            float t=(normalizedY-0.15f)/0.5f;
+            t=t*t*(3f-2f*t);
+            return waistScale+(headScale-waistScale)*t;
+        }
+        if(normalizedY<=-0.15f) {
+            float t=(-normalizedY-0.15f)/0.5f;
+            t=t*t*(3f-2f*t);
+            return waistScale+(footScale-waistScale)*t;
+        }
         return waistScale;
     }
 }
