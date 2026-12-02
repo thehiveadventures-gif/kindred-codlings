@@ -1,3 +1,13 @@
+## Scheduled recovery cycle — December 2, 2026, 03:02 Central
+
+- FIRST read authoritative pipeline, ledger, issue #1 and current 3D renderer source. Issue #1 opening body remains stale. Forge live capabilities only accept `thehiveadventures-gif/catalyst-forge`, and four registered workers all report `available=false`; no Kindred job was queued.
+- **VERIFIED previous 3D CI success:** Android GitHub Actions [46836804489](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46836804489), head `c01724122a7e734a77a63b02ab66d0e5054adad5`, concluded `success`; [46836837413](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46836837413), head `8be17d32758a981853574ff3bd85851f84d1c9be`, also `success`. These verify Android compilation/JVM tests, **not GPU runtime or physical device**.
+- Implemented `CodlingAnatomy.java`, genome-derived width, height, head/waist/lower-body radii and reserved eye/limb/silhouette traits: commit `b1ed3bf869c4640ba090cc9b025dc7121397ddea`.
+- Wired genome-specific 3D silhouette cross-sections into OpenGL mesh: commit `232a7a99eb8f83ec6e5d87aaee910a4a24639648`.
+- Added JVM anatomy determinism/range/shape tests: commit `be60dd0acfd0b5752afeb2d9c04bbedd818337a5`. Smoothed head/waist/lower transitions to avoid abrupt geometry seams: commit `d9a01817d1ae817e98e83555ca66c1e1dad8cc66`.
+- CI runs [46847159134](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46847159134) and [46847175112](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46847175112) **pending** when checked. Final smoothing commit may trigger another run. No passing claim for new anatomy changes; APK artifact SHA-256 and device verification unavailable.
+- **Next:** verify latest CI and repair failures first; improve anatomical geometry with separately meshed eyes/limbs and shaded normals, then add 4-resident biome movement and Android GL lifecycle/device tests. Keep $0 budget, Faith untouched, and continue hourly development without pretending Forge has an available host.
+
 ## Scheduled recovery cycle — December 2, 2026, 01:55 Central
 
 - Read authoritative plan, ledger and issue #1; issue's opening body remains stale. Inspected Forge: repository list only `thehiveadventures-gif/catalyst-forge`, all four registered workers `available=false`; did not enqueue Kindred.
