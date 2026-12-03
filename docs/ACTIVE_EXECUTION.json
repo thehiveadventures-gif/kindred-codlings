@@ -1,6 +1,6 @@
 {
-  "owner": "work-illustrated-village-20261202",
+  "owner": "work-release-resume-20261203",
   "branch": "feature/illustrated-village-20261202",
-  "lease_until_utc": "2026-12-03T01:30:00Z",
-  "purpose": "Active Warcodes-reference investigation and original illustrated village implementation following owner feedback. Production recovery PR4 merged. Other sessions verify independently; do not mutate this branch or start competing release while this lease is valid."
+  "lease_until_utc": "2026-12-03T04:26:00Z",
+  "purpose": "Resume exact-artifact 0.6.0 publication from passed run 46999921769 / source 25391b9, inspect actual captures, publish download, merge PR5 and record release. No competing mutations or release while valid."
 }
