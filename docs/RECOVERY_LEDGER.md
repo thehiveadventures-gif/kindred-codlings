@@ -1,3 +1,9 @@
+## Portable illustrated portrait backup candidate — 2026-12-03 09:01 UTC
+
+- Source branch `feature/portable-portrait-backup-20261203` from production `721d2c257e2c03551a11201974ec218319fd3260`; draft [PR #7](https://github.com/thehiveadventures-gif/kindred-codlings/pull/7). Commits `89242a7f587b8f9229cc070588c89597e969d6f4` (bounded ZIP codec) and `5074849eabad3f14f4ab20769da01dc72cf8f8ce` (Settings export/import).
+- The new optional ZIP exports world.json plus each existing genome-keyed portrait AtomicFile record. It validates portrait PNG digest/dimensions and genome before export/import, enforces ZIP entry count and byte limits, rejects unrecognized entries, and excludes local Nightmare credentials. Import validates the archive before merging world identities, preserves existing artwork, and atomically adds missing portraits. Existing JSON backup remains available.
+- [Android verification run 47071839585](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47071839585) dispatched with `run_device_tests=true`, `publish_release=false`; **queued at checkpoint, NOT YET PASSED**. No release, version increment, or APK acceptance claimed. Must inspect run, repair compiler/runtime failures, add malformed/archive/round-trip tests and actual Android ZIP interaction/upgrade acceptance before merging. Physical S26 inference remains pending. No Faith changes or expenditure.
+
 ## VERIFIED AND PUBLISHED — 0.7.0 Illustrated Companions — 2026-12-03T04:28:14Z
 
 **Latest downloadable APK:** [Kindred 0.7.0 Illustrated Companions Alpha](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.7.0-alpha/Kindred-0.7.0-Illustrated-Companions-Alpha.apk). Public release `v0.7.0-alpha`, ID `467253693`. Anonymous download was independently retrieved and matched the exact reviewed artifact.
