@@ -370,6 +370,32 @@ public final class DeviceAcceptance extends Instrumentation {
       check(!artist.isAlive() && error.get()==null, "Authenticated local portrait protocol matches the saved genome (HTTP fixture only)");
       PortraitStore.save(target,c,result.png,"acceptance-http-fixture",result.info);
     }
+    // Portable artwork backup acceptance uses the real Android AtomicFile store and a real PNG.
+    ByteArrayOutputStream portableBytes = new ByteArrayOutputStream();
+    PortraitBackup.exportTo(target, repository, portableBytes);
+    byte[] portable = portableBytes.toByteArray();
+    String originalWorld = repository.export();
+    String originalArt = PortraitStore.metadata(target,c).getString("sha256");
+    check(portable.length > fixture.length, "Portable ZIP includes world and saved portrait pixels");
+    int newArt = PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(portable));
+    check(newArt == 0, "Import never overwrites existing paintings");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Portable round-trip retains all gameplay, memories and relationships");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Portable round-trip retains exact original portrait checksum");
+    // An invalid archive must not change the existing world or art.
+    for (byte[] malformed : new byte[][] {new byte[]{1,2,3}, portableZip("world.json", "not-json".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+        portableZip("../credentials", "private".getBytes(java.nio.charset.StandardCharsets.UTF_8))}) {
+      try {
+        PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(malformed));
+        throw new AssertionError("Malformed portable archive accepted");
+      } catch (Exception expected) {
+        check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+            "Malformed ZIP leaves the saved world unchanged");
+        check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+            "Malformed ZIP leaves painted artwork unchanged");
+      }
+    }
     String hash = PortraitStore.metadata(target,c).getString("sha256");
     check(hash.equals(CodlingLife.digestBytes(fixture)), "Portrait pixels and provenance persisted atomically under the full genome");
     try { PortraitStore.save(target,c,new byte[]{1,2,3},"invalid","fixture"); throw new AssertionError("Invalid image accepted"); }
@@ -389,6 +415,16 @@ public final class DeviceAcceptance extends Instrumentation {
     savePortraitScreenshot(target,scene(studio));
     runOnMainSync(studio::finish);
     evidence.append("LIMITATION Actual Nightmare Mobile model inference and Samsung portrait quality require physical-device setup and testing.\n");
+  }
+
+  private static byte[] portableZip(String name, byte[] contents) throws Exception {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
+      zip.putNextEntry(new java.util.zip.ZipEntry(name));
+      zip.write(contents);
+      zip.closeEntry();
+    }
+    return bytes.toByteArray();
   }
 
   private static String httpLine(InputStream input) throws IOException {
