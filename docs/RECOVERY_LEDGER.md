@@ -1,3 +1,10 @@
+## Verified missing-art portable ZIP restoration — 2026-12-03 19:59 UTC
+
+- Independently checked all-event workflow evidence for candidate source **bf1aaa3c457f1f6343a0f1028a4e1102c4f09fc6**. [workflow_dispatch run 47179659206](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47179659206) completed successfully: assemble job 144515066639 and API35 emulator job 144517242613 both succeeded; promote and prerelease skipped intentionally. Push/PR event searches returned no additional runs for this SHA.
+- Newly verified disposable Android fixture deletes a synthetic portrait record, imports the ZIP, asserts one missing painting is recreated with the exact original checksum and unchanged complete gameplay JSON. Prior round-trip, existing-art protection and malformed-archive regression checks remain in the same passing Android phase. This is **not** physical Samsung or actual neural image inference evidence.
+- Candidate artifact IDs: Android acceptance **15763176067**, test reports **15761403220**, verified build **15761333232**. Their published SHA-256 digests are ZIP archive digests, **not** individual APK digests. Candidate 15 commits ahead/zero behind production when checked; production lease released; draft PR7 remains open.
+- **Release still blocked** by process-death import journal/recovery, explicit signed install-over portrait retention, inspection of actual APK identity/signature and real screenshots, version code >=9 and version >0.7.0. Keep published 0.7.0 unchanged; no uninstall/reset, paid service, Faith modification or active 3D. Hourly cadence remains enabled.
+
 ## Portable ZIP missing-art restoration regression — 2026-12-03 18:58 UTC
 
 - Inspected latest production docs/lease/issues, draft PR7, candidate backup/portrait source, and workflow_dispatch/push/PR evidence. Production lease is released. Candidate is 12 commits ahead, zero behind, at inspection; production source remains unchanged. The latest previously verified workflow_dispatch run 47157603188 passed against a413cc9; this does **not** verify today's new test.
