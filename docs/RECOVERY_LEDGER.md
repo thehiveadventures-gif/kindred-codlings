@@ -1,3 +1,9 @@
+## Portable backup CI repair — 2026-12-03 09:55 UTC
+
+- Inspected failed [workflow_dispatch run 47071839585](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47071839585), source `5074849eabad3f14f4ab20769da01dc72cf8f8ce`: assemble failed Java compilation with four missing `EXPORT_ART`/`IMPORT_ART` request-code references in `MainActivity.java`; emulator and release stages skipped, no APK artifact. This is not a passing verification.
+- Repaired the two missing activity result request constants (4408/4409) in commit `d0ba1ad4841ee30e29e8ff5c266a701370fe5519` on draft PR #7. Dispatched the existing free public Android workflow with `run_device_tests=true`, `publish_release=false` on the candidate branch; verification pending, not a release.
+- Next: inspect newest workflow_dispatch run, fix any new compile/runtime failures, add archive round-trip and malformed-input tests plus real Android ZIP import/export and install-over preservation, review actual screenshots and artifact before any merge/release. Keep signer, world data, parked 3D, and local credentials unchanged.
+
 ## Portable illustrated portrait backup candidate — 2026-12-03 09:01 UTC
 
 - Source branch `feature/portable-portrait-backup-20261203` from production `721d2c257e2c03551a11201974ec218319fd3260`; draft [PR #7](https://github.com/thehiveadventures-gif/kindred-codlings/pull/7). Commits `89242a7f587b8f9229cc070588c89597e969d6f4` (bounded ZIP codec) and `5074849eabad3f14f4ab20769da01dc72cf8f8ce` (Settings export/import).
