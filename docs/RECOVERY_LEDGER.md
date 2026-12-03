@@ -1,3 +1,8 @@
+## Portable backup Android regression coverage added — 2026-12-03 16:xx UTC
+
+- Candidate commit `66a396d7ac4efc44532dcf18990875c7a7f862ac` adds real Android API35 instrumentation to the existing `illustrated-portraits` phase. It exports a ZIP after saving the actual Nox PNG HTTP fixture, imports it back, checks no existing painting is overwritten, verifies the entire world JSON and exact portrait checksum, and rejects invalid ZIP, malformed world JSON and unexpected/path-traversal entry while confirming both world and artwork remain intact.
+- **NOT YET VERIFIED:** these new assertions have not passed CI; the last green workflow_dispatch 47111187687 predates the test commit. Run the full free public Android workflow against the new exact candidate SHA, inspect the instrumentation logs, APK and screenshots. Process-death recovery and signed install-over for portable artwork remain outstanding. Keep PR #7 draft, no publication, code 8 unchanged. No paid resources, credential sharing, 3D activation or Faith changes.
+
 ## Portable backup current CI evidence — 2026-12-03 15:00 UTC
 
 - Independently queried `workflow_dispatch`, `push` and `pull_request` for candidate source `3216d9da18d3bb250db719119f05cda9efb6caa6`. Only workflow_dispatch returned [run 47111187687](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47111187687), completed **success**: assemble job `144270133796` and actual API35 emulator job `144272078370` succeeded; promote and prerelease skipped intentionally. This verifies general compilation and Android suite for the transactional staging change, NOT dedicated portable ZIP feature acceptance or APK publication.
