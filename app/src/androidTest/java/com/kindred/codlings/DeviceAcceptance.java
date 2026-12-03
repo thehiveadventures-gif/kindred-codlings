@@ -619,6 +619,11 @@ public final class DeviceAcceptance extends Instrumentation {
       }
       int[] location = new int[2];
       runOnMainSync(() -> {
+        // ImageView's matrix maps Drawable units, which may differ from bitmap pixels
+        // when BitmapDrawable applies the device's display density.
+        float dx = view.getDrawable().getIntrinsicWidth() / (float)expected.getWidth();
+        float dy = view.getDrawable().getIntrinsicHeight() / (float)expected.getHeight();
+        for (int i = 0; i < points.length; i += 2) { points[i] *= dx; points[i + 1] *= dy; }
         view.getImageMatrix().mapPoints(points);
         view.getLocationOnScreen(location);
       });
