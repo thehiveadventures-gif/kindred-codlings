@@ -410,6 +410,35 @@ public final class DeviceAcceptance extends Instrumentation {
             "Malformed ZIP leaves painted artwork unchanged");
       }
     }
+    // A structurally valid archive with a forged portrait digest must fail before
+    // any gameplay or existing artwork is changed.
+    ByteArrayOutputStream corruptedArchive = new ByteArrayOutputStream();
+    try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(new ByteArrayInputStream(portable));
+         java.util.zip.ZipOutputStream zout = new java.util.zip.ZipOutputStream(corruptedArchive)) {
+      java.util.zip.ZipEntry item;
+      while ((item = zin.getNextEntry()) != null) {
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192]; int count;
+        while ((count = zin.read(buffer)) != -1) data.write(buffer, 0, count);
+        byte[] bytes = data.toByteArray();
+        if (item.getName().startsWith("portraits/")) {
+          JSONObject forged = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
+          forged.put("sha256", "0000000000000000000000000000000000000000000000000000000000000000");
+          bytes = forged.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+        zout.putNextEntry(new java.util.zip.ZipEntry(item.getName()));
+        zout.write(bytes); zout.closeEntry(); zin.closeEntry();
+      }
+    }
+    try {
+      PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(corruptedArchive.toByteArray()));
+      throw new AssertionError("Forged portrait digest accepted");
+    } catch (IOException | IllegalArgumentException expected) {
+      check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+          "Forged portrait checksum leaves gameplay unchanged");
+      check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+          "Forged portrait checksum leaves original painting unchanged");
+    }
     String hash = PortraitStore.metadata(target,c).getString("sha256");
     check(hash.equals(CodlingLife.digestBytes(fixture)), "Portrait pixels and provenance persisted atomically under the full genome");
     try { PortraitStore.save(target,c,new byte[]{1,2,3},"invalid","fixture"); throw new AssertionError("Invalid image accepted"); }
