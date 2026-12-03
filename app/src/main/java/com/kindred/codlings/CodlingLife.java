@@ -46,6 +46,15 @@ public final class CodlingLife {
     }
   }
 
+  public static String digestBytes(byte[] input) {
+    try {
+      byte[] bytes = MessageDigest.getInstance("SHA-256").digest(input);
+      StringBuilder out = new StringBuilder();
+      for (byte b : bytes) out.append(String.format(Locale.US, "%02x", b & 255));
+      return out.toString();
+    } catch (Exception e) { throw new IllegalStateException(e); }
+  }
+
   public static void initialize(JSONObject c, long now) throws JSONException {
     for (String key :
         new String[] {"personality", "needs", "preferences", "relationships", "position"})
@@ -139,6 +148,7 @@ public final class CodlingLife {
 
   public static String care(JSONObject c, String action, long now) throws JSONException {
     initialize(c, now);
+    CompanionBond.share(c, action, now);
     JSONObject needs = c.getJSONObject("needs");
     String text;
     if ("Feed".equals(action)) {
@@ -227,6 +237,7 @@ public final class CodlingLife {
     JSONObject prefs = c.getJSONObject("preferences");
     JSONObject p = prefs.optJSONObject(topic);
     if (p == null) p = new JSONObject();
+    CompanionBond.share(c, "Offering", now);
     int times = p.optInt("times") + 1;
     int updated =
         Math.max(-50, Math.min(50, score + (trait(c, "curiosity") > 65 && score < 15 ? 2 : 0)));

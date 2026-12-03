@@ -37,9 +37,15 @@ Status: EXECUTION PLAN, not proof of a running 24/7 worker.
 Budget: **$0 additional expenditure**. Canonical branch: `feature/foundation-genesis-20261201`.
 User's standing instruction: execute all ordinary development decisions autonomously, in sequence; interrupt only for indispensable approval, financial risk, authentication, or physical device action. Preserve Faith.
 
+## Current owner direction — December 2 evening / December 3 UTC, 2026
+
+**Supersedes earlier active-3D priorities below.** Make illustrated companions the sole active presentation. Keep the existing 3D source/assets for later; do not restore an active renderer without new owner direction. Prioritize beautiful original barcode portraits, subtle reduced-motion-aware effects, personality, player bonds, Codling relationships, inherited offspring and game navigation. Preserve Nox and all saves. Implementation branch `feature/illustrated-companions-20261203`; candidate 0.7.0 code 8. See `ILLUSTRATED_COMPANIONS.md` and the latest ledger for exact CI/release status. Historical unchecked lists are not current feature-state evidence.
+
+Portrait generation uses a same-phone, explicitly configured Nightmare Mobile A1111 API; no paid service or model download is silently enabled. Emulator HTTP fixtures prove protocol and storage only. Actual installed-model inference/quality on Galaxy remains a device check. Do not call the project blocked because physical setup is pending while independent implementation remains.
+
 ## Definition of success
 
-A downloadable Android APK that launches and offers a coherent playable experience on the Galaxy S26: scan or import barcodes, generate distinct persistent Codlings, inspect 3D bodies, interact with them, nurture them in populated biomes, observe time-based autonomous behavior, designate a voice-capable Primary, and use a working living-biome presentation. Clearly label any unfinished advanced feature. A CI success alone is not user acceptance.
+A downloadable Android APK that launches and offers a coherent playable experience on the Galaxy S26: scan or import barcodes, generate distinct persistent Codlings, view detailed illustrated portraits, interact with them, nurture them in populated biomes, observe time-based autonomous behavior, designate a voice-capable Primary, and use a working living-biome presentation. Clearly label any unfinished advanced feature. A CI success alone is not user acceptance.
 
 ## Coordination architecture
 
