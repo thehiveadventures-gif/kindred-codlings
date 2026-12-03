@@ -1,3 +1,9 @@
+## Portable backup integrity regression — 2026-12-03 21:xx UTC (candidate only)
+
+- Production lease is released; production head `721d2c257e2c03551a11201974ec218319fd3260`, draft PR #7 ahead with no behind commits. The latest verified Android workflow_dispatch run [47179659206](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47179659206) passed for source `bf1aaa3c457f1f6343a0f1028a4e1102c4f09fc6`; that success predates this new test.
+- Added an actual Android instrumentation regression in commit `905e866cb964a03f9a84e28204b4d5eabd4b1848`: reconstruct a structurally valid portable ZIP with a forged portrait SHA-256, reject it and verify the existing world and painted portrait checksum remain unchanged. The synthetic fixture is disposable; no owner art or save is touched. **This new test is not yet verified by CI.**
+- No release or merge: process-death import reconciliation, signed install-over portrait preservation, exact candidate APK inspection and screenshot review remain gates. Maintain 0.7.0/code8 as published; next release >0.7.0/code>=9, established signer/package, zero spend, illustrated-only presentation and no Faith changes.
+
 ## Verified missing-art portable ZIP restoration — 2026-12-03 19:59 UTC
 
 - Independently checked all-event workflow evidence for candidate source **bf1aaa3c457f1f6343a0f1028a4e1102c4f09fc6**. [workflow_dispatch run 47179659206](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47179659206) completed successfully: assemble job 144515066639 and API35 emulator job 144517242613 both succeeded; promote and prerelease skipped intentionally. Push/PR event searches returned no additional runs for this SHA.
