@@ -1,6 +1,6 @@
 {
-  "owner": "work-illustrated-companions-20261203",
-  "branch": "feature/illustrated-companions-20261203",
-  "lease_until_utc": "2026-12-03T05:45:00Z",
-  "purpose": "Owner pivot: park 3D and make illustrated companions the active experience, subtle animation, barcode art generation, care/personality/player bonds/resident relationships/breeding. Preserve all saves and archived 3D infrastructure. Other sessions verify independently; no competing mutations or release."
+  "owner": "released",
+  "branch": "feature/foundation-genesis-20261201",
+  "lease_until_utc": "2026-12-03T04:28:14Z",
+  "purpose": "0.7.0 illustrated companions published and verified; source170b3cf, verification47034397623, publication47035250110. PR6 merged; no active implementation owner. Resume latest ledger without extra manual approval. Keep 3D parked, preserve all saves/signer and zero additional expenditure."
 }

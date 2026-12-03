@@ -1,0 +1,360 @@
+{
+  "commit": "170b3cf176ef798233916acbbd3a8aee82282aed",
+  "run_id": "47034397623",
+  "package_id": "com.kindred.codlings",
+  "version_code": 8,
+  "version_name": "0.7.0-illustrated-companions-alpha",
+  "apk": "app-release.apk",
+  "apk_sha256": "d3d89cf01d43629578c93af1580301fa0052d4d79b9ec5e7cea8f81d89e9bd4b",
+  "package": "package: name='com.kindred.codlings' versionCode='8' versionName='0.7.0-illustrated-companions-alpha' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+  "signing": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nSigner #1 certificate DN: CN=Kindred Codlings, O=Kindred, C=US\nSigner #1 certificate SHA-256 digest: 8f2a081495846994dff972991e488c79b90d44a9694cb7577097e46856c107b5\nSigner #1 certificate SHA-1 digest: 8c095f3868509e5985f7f6d8c6e9cf22604d9cc6\nSigner #1 certificate MD5 digest: cca8079227bd183c954f8be6cb6444a2\nSigner #1 key algorithm: RSA\nSigner #1 key size (bits): 3072\nSigner #1 public key SHA-256 digest: 1b1fa3cb07a7f187e679232235147cad867abf028890df94add6cf25dd528b34\nSigner #1 public key SHA-1 digest: dd2200a3caa4242e118929fb5facb8120b598407\nSigner #1 public key MD5 digest: ebcb213b4a13e70ca7a5fd71e6eacc61\n",
+  "jvm_tests": [
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.BarcodeDecoderTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.BarcodeSessionTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CharacterArtTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CharacterGeometryTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CodlingAnatomyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CodlingMotionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CodlingStoreTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CodlingTransactionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CodlingTransferTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.CompanionConversationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.GenomeTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.HabitatPolicyTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.IllustratedCompanionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.LivingWorldTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.PortraitGeneratorTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.SceneMotionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.SocialSimulationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testDebugUnitTest",
+      "name": "com.kindred.codlings.VillageMapTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.BarcodeDecoderTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.BarcodeSessionTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CharacterArtTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CharacterGeometryTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CodlingAnatomyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CodlingMotionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CodlingStoreTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CodlingTransactionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CodlingTransferTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.CompanionConversationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.GenomeTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.HabitatPolicyTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.IllustratedCompanionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.LivingWorldTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.PortraitGeneratorTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.SceneMotionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.SocialSimulationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "name": "com.kindred.codlings.VillageMapTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "debuggable": false,
+  "lint": {
+    "errors": 0,
+    "warnings": 46
+  },
+  "device_acceptance": "Pending physical Galaxy S26 / Android 17 testing",
+  "village_artwork": {
+    "asset": "world/kindred-valley-v1.png",
+    "sha256": "f20f0b23ac5546d5123f523102684d16441389f5800f2c33720473dba6528a17",
+    "width": 1024,
+    "height": 1536,
+    "production_method": "Original image generated with the built-in OpenAI image tool in ChatGPT; reviewed and integrated as offline 2D environment artwork."
+  },
+  "emulator_acceptance": "Passed in the prerequisite Android emulator job on this workflow run",
+  "physical_device_acceptance": "Pending Samsung Galaxy S26 / Android 17 testing",
+  "publication_run_id": "47035250110",
+  "portrait_inference": "HTTP protocol fixture verified; actual Nightmare Mobile model inference and art quality pending physical device setup",
+  "android_acceptance_phases": [
+    "prepare-upgrade",
+    "verify-upgrade",
+    "habitat-prepare-upgrade",
+    "habitat-verify-upgrade",
+    "current-prepare-upgrade",
+    "current-verify-upgrade",
+    "exercise",
+    "verify-restart",
+    "keyboard",
+    "media",
+    "external-features",
+    "illustrated-portraits",
+    "game-ui"
+  ],
+  "signed_upgrade_baselines": [
+    "0.3.1",
+    "0.5.0",
+    "0.6.0"
+  ],
+  "screenshots": [
+    {
+      "name": "Kindred-0.7.0-game-village.png",
+      "sha256": "b86e804b61da4c4b52f26e0f96ad70c404563261b5b6f4d5e9c87180310c29dc"
+    },
+    {
+      "name": "Kindred-0.7.0-game-portrait.png",
+      "sha256": "ed70f65fd5c827a53e105c5e33882c5f4a3e70919c3c45edf6bc0ae6dfc0b760"
+    },
+    {
+      "name": "Kindred-0.7.0-game-home.png",
+      "sha256": "12998ba62f7e84d66243c6b3d51c1f5b9693a3ac103965325782cd063e99a1c8"
+    },
+    {
+      "name": "Kindred-0.7.0-game-nursery.png",
+      "sha256": "32b93dfaf6e6f30fcd48fa5d5f9cc841d45c2a59d2e74b005192e6442c6b5b5e"
+    },
+    {
+      "name": "Kindred-0.7.0-illustrated-chat.png",
+      "sha256": "b08a7a65b1e84cef9a60bf5ddbe87d31b61ea5780e64016529d1bb946256aff2"
+    }
+  ]
+}

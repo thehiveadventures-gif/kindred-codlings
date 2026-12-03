@@ -37,6 +37,12 @@ Status: EXECUTION PLAN, not proof of a running 24/7 worker.
 Budget: **$0 additional expenditure**. Canonical branch: `feature/foundation-genesis-20261201`.
 User's standing instruction: execute all ordinary development decisions autonomously, in sequence; interrupt only for indispensable approval, financial risk, authentication, or physical device action. Preserve Faith.
 
+## Latest verified release — 0.7.0 Illustrated Companions
+
+Released source `170b3cf176ef798233916acbbd3a8aee82282aed`, verified workflow **47034397623**, exact-artifact publication **47035250110**, merged PR6. 76 JVM cases per variant, lint 0 errors / 46 warnings and thirteen Android phases passed; actual corrected illustrated captures inspected. Signed populated updates from 0.3.1/0.5.0/0.6.0 preserve world/settings. Public download hash `d3d89cf01d43629578c93af1580301fa0052d4d79b9ec5e7cea8f81d89e9bd4b`. Next version code **>=9**. See latest ledger and release JSON for exact evidence.
+
+The active interface is now illustrated; **3D is parked**. Follow the next unblocked illustrated art/personality/player-bond/social/breeding improvement, without rebuilding existing simulation. Actual free same-phone Nightmare inference/quality/latency and Galaxy acceptance remain phone checks; their pending status does not block independent implementation. Keep the hourly cadence enabled. The existing world backup excludes portrait pixels; improving portable art backup is an independent useful next task. Preserve private credentials and never include the local API token in chat, logs, public artifacts or a world backup.
+
 ## Current owner direction — December 2 evening / December 3 UTC, 2026
 
 **Supersedes earlier active-3D priorities below.** Make illustrated companions the sole active presentation. Keep the existing 3D source/assets for later; do not restore an active renderer without new owner direction. Prioritize beautiful original barcode portraits, subtle reduced-motion-aware effects, personality, player bonds, Codling relationships, inherited offspring and game navigation. Preserve Nox and all saves. Implementation branch `feature/illustrated-companions-20261203`; candidate 0.7.0 code 8. See `ILLUSTRATED_COMPANIONS.md` and the latest ledger for exact CI/release status. Historical unchecked lists are not current feature-state evidence.
