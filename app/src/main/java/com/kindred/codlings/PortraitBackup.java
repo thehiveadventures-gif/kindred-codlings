@@ -98,31 +98,41 @@ public final class PortraitBackup {
       if (c == null) throw new IOException("Unmatched portrait");
       validate(c, e.getValue());
     }
-    // All backup bytes are checked before changing the saved world.
-    repository.importSnapshot(world);
-    HashSet<String> current = new HashSet<>();
-    for (JSONObject c : repository.snapshot()) current.add(PortraitStore.key(c));
-    int restored = 0;
-    for (Map.Entry<String, byte[]> e : art.entrySet()) {
-      if (!current.contains(e.getKey())) continue;
-      File file = new File(context.getFilesDir(), "portrait-art/" + e.getKey() + ".record");
-      if (file.exists()) continue; // Existing artwork always wins.
-      File parent = file.getParentFile();
-      if (!parent.exists() && !parent.mkdirs()) throw new IOException("Portrait directory unavailable");
-      AtomicFile atomic = new AtomicFile(file);
-      FileOutputStream out = null;
+    // Write only missing portraits before committing the world. If any write or world
+    // merge fails, remove just the files created by this import; existing art wins.
+    // The repository lock prevents another world mutation during this operation.
+    synchronized (repository) {
+      HashSet<String> current = new HashSet<>();
+      for (JSONObject c : repository.snapshot()) current.add(PortraitStore.key(c));
+      ArrayList<File> created = new ArrayList<>();
       try {
-        out = atomic.startWrite();
-        out.write(e.getValue());
-        atomic.finishWrite(out);
-        restored++;
-      } catch (IOException error) {
-        if (out != null) atomic.failWrite(out);
-        throw error;
+        for (Map.Entry<String, byte[]> e : art.entrySet()) {
+          File file = new File(context.getFilesDir(), "portrait-art/" + e.getKey() + ".record");
+          if (file.exists()) continue; // Never overwrite a previously saved painting.
+          File parent = file.getParentFile();
+          if (!parent.exists() && !parent.mkdirs()) throw new IOException("Portrait directory unavailable");
+          AtomicFile atomic = new AtomicFile(file);
+          FileOutputStream out = null;
+          try {
+            out = atomic.startWrite();
+            out.write(e.getValue());
+            atomic.finishWrite(out);
+            created.add(file);
+          } catch (Exception error) {
+            if (out != null) atomic.failWrite(out);
+            throw error;
+          }
+        }
+        repository.importSnapshot(world);
+      } catch (Exception failure) {
+        for (File file : created) {
+          new AtomicFile(file).delete();
+        }
+        throw failure;
       }
+      context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+          .putLong("artRevision", System.currentTimeMillis()).apply();
+      return created.size();
     }
-    context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
-        .putLong("artRevision", System.currentTimeMillis()).commit();
-    return restored;
   }
 }
