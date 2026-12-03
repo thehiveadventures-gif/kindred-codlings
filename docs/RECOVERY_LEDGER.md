@@ -1,3 +1,9 @@
+## Actual artwork review and display-test repair — December 2, 18:00 Central
+
+- Source `0f10657b15259adfabdf6db2bf34ae43060d3b70`, run [46998408657](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46998408657): assemble/JVM/lint/signing/assets passed. Real emulator passed both signed update baselines, shared GL/restart, repaired keyboard, media, overlay/wallpaper and four detailed genre renders. Game UI reached the village, tree portal, archive and original Nox study, then failed its generic portrait brightness threshold. No release.
+- Inspected actual Android village, Nox and keyboard screenshots. Nox was visibly correct; letterboxed side margins reduced the full ImageView's bright sample ratio to 23.6%, below the arbitrary 25% gate. Replaced that assumption with image-matrix-aware reference matching: at least 80% of 117 points must match the actual packaged portrait. This verifies the original image on screen rather than a generic color count.
+- Visual review also exposed the sixth building label below the portrait viewport. Changed the home to a full illustrated stage with floating HUD/Primary dock, and added explicit checks that all six nameplates are unobscured without scrolling. Other interactions still require the remaining game-UI checks; repeat the full pipeline.
+
 ## Keyboard regression repair — December 2, 17:51 Central
 
 - Source `bc733ca587806a2e176a0538730ae9c55bfbcea4`, run [46997453160](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/46997453160): assemble, 68 JVM tests in each variant, lint zero errors/39 warnings, exact art packaging and stable signature **passed**. Candidate APK `af0252f6d9b29d0c43233b7cfb9494306f1f7c2183a17f105e338c472ee88c8f` was inspected but is NOT released.

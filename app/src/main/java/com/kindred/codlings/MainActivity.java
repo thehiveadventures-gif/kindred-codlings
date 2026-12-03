@@ -278,7 +278,11 @@ public final class MainActivity extends Activity {
     }
     base("Home", "Kindred Valley", "");
     outer.removeAllViews();
+    FrameLayout stage = new FrameLayout(this);
+    outer.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1));
     LinearLayout hud = Ui.row(this);
+    hud.setTag("village-hud");
+    hud.setBackgroundColor(0xee0b121b);
     hud.setPadding(Ui.dp(this, 14), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
     LinearLayout title = Ui.column(this);
     title.addView(Ui.text(this, "K I N D R E D", 10, Ui.GOLD));
@@ -297,7 +301,6 @@ public final class MainActivity extends Activity {
     LinearLayout.LayoutParams more = new LinearLayout.LayoutParams(Ui.dp(this, 62), Ui.dp(this, 48));
     more.leftMargin = Ui.dp(this, 7);
     hud.addView(settings, more);
-    outer.addView(hud);
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(false);
     VillageView village = new VillageView(this, prefs().getBoolean("reducedMotion", false), destination -> {
@@ -305,9 +308,12 @@ public final class MainActivity extends Activity {
       else show(destination);
     });
     scroll.addView(village);
-    outer.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    stage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+    stage.addView(hud, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
     JSONObject primary = WorldState.primary(all());
     LinearLayout dock = Ui.column(this);
+    dock.setTag("village-dock");
+    dock.setBackgroundColor(0xf50b121b);
     dock.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), Ui.dp(this, 4));
     String label = primary == null ? "Your first Codling awaits · visit Barcode Genesis"
         : "★ " + primary.optString("name") + "  ·  Mood " + primary.optInt("mood", 60) + "  ·  Meet & care  ›";
@@ -322,7 +328,7 @@ public final class MainActivity extends Activity {
         + HabitatPolicy.count(all(), "Biome") + "/4    •    Tap a building to enter", 11, Ui.MUTED);
     occupancy.setGravity(Gravity.CENTER);
     dock.addView(occupancy);
-    outer.addView(dock);
+    stage.addView(dock, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
   }
 
   private void companionHome() {

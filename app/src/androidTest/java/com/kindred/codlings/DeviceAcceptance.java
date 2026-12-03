@@ -444,6 +444,14 @@ public final class DeviceAcceptance extends Instrumentation {
       check(door != null && door.isFocusable() && door.getContentDescription() != null
           && door.getWidth() >= Ui.dp(target, 48) && door.getHeight() >= Ui.dp(target, 48),
           "Village building " + place.key + " has a large native keyboard and accessibility target");
+      final android.graphics.Rect label = new android.graphics.Rect(), dock = new android.graphics.Rect(), hud = new android.graphics.Rect();
+      runOnMainSync(() -> {
+        door.getGlobalVisibleRect(label);
+        activity.getWindow().getDecorView().findViewWithTag("village-dock").getGlobalVisibleRect(dock);
+        activity.getWindow().getDecorView().findViewWithTag("village-hud").getGlobalVisibleRect(hud);
+      });
+      check(label.bottom <= dock.top && label.bottom - Ui.dp(target, 30) >= hud.bottom,
+          "Village nameplate is unobscured without scrolling: " + place.key);
     }
     saveVillageScreenshot(target, village);
     tapControl(activity, "village-World");
@@ -460,7 +468,7 @@ public final class DeviceAcceptance extends Instrumentation {
     removeMonitor(artMonitor);
     check(illustrated != null, "Field Guide opens the original Nox illustration alongside 3D");
     View portrait = illustrated.getWindow().getDecorView().findViewWithTag("illustration-full");
-    saveIllustratedScreenshot(target, portrait, "game-portrait.png", .25f);
+    savePortraitScreenshot(target, (ImageView)portrait);
     check(artPrimary.equals(WorldState.primary(repository.snapshot()).getString("id")),
         "Illustration viewing preserves the Primary identity");
     runOnMainSync(illustrated::finish);
@@ -596,6 +604,52 @@ public final class DeviceAcceptance extends Instrumentation {
 
   private void saveVillageScreenshot(Context target, VillageView village) throws Exception {
     saveIllustratedScreenshot(target, village, "game-village.png", .5f);
+  }
+
+  private void savePortraitScreenshot(Context target, ImageView view) throws Exception {
+    check(view != null, "Illustrated portrait has a native image view");
+    Bitmap expected = CharacterArt.bitmap(target);
+    long until = System.currentTimeMillis() + 10_000;
+    do {
+      float[] points = new float[9 * 13 * 2];
+      for (int y = 0; y < 13; y++) for (int x = 0; x < 9; x++) {
+        int index = (y * 9 + x) * 2;
+        points[index] = (x + .5f) * expected.getWidth() / 9;
+        points[index + 1] = (y + .5f) * expected.getHeight() / 13;
+      }
+      int[] location = new int[2];
+      runOnMainSync(() -> {
+        view.getImageMatrix().mapPoints(points);
+        view.getLocationOnScreen(location);
+      });
+      Bitmap actual = getUiAutomation().takeScreenshot();
+      if (actual != null) {
+        int matches = 0;
+        for (int y = 0; y < 13; y++) for (int x = 0; x < 9; x++) {
+          int index = (y * 9 + x) * 2;
+          int sx = Math.round(points[index] + location[0]), sy = Math.round(points[index + 1] + location[1]);
+          if (sx < 0 || sy < 0 || sx >= actual.getWidth() || sy >= actual.getHeight()) continue;
+          int a = actual.getPixel(sx, sy), e = expected.getPixel(
+              (int)((x + .5f) * expected.getWidth() / 9), (int)((y + .5f) * expected.getHeight() / 13));
+          int distance = Math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(e))
+              + Math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(e))
+              + Math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(e));
+          if (distance < 64) matches++;
+        }
+        if (matches >= 9 * 13 * .8f) {
+          try (FileOutputStream output = new FileOutputStream(new File(target.getExternalFilesDir(null), "game-portrait.png"))) {
+            actual.compress(Bitmap.CompressFormat.PNG, 100, output);
+          }
+          actual.recycle();
+          evidence.append("MEASURE portrait reference pixels matched=").append(matches).append("/117\n");
+          check(true, "Original Nox illustration reaches the Android display in game-portrait.png");
+          return;
+        }
+        actual.recycle();
+      }
+      Thread.sleep(100);
+    } while (System.currentTimeMillis() < until);
+    throw new AssertionError("Displayed portrait does not match the original packaged artwork");
   }
 
   private void saveIllustratedScreenshot(Context target, View illustration, String name, float visibleFraction) throws Exception {
