@@ -9,3 +9,8 @@ Package `com.kindred.codlings`; version code **7**, version **0.6.0-illustrated-
 Publish only after both JVM variants, release lint, packaged asset integrity, signed update preservation and all eleven Android emulator phases (including signed install-over from 0.3.1 and 0.5.0) pass. Inspect real map/building, illustrated card, companion and Nursery captures. Promote reviewed artifacts without rebuilding. Attached verification identifies source, run, APK hash and signer.
 
 Physical S26 / Android17 update and UI acceptance remain pending. Confirm Nox-B171 and history remain, tap the six buildings, open the illustration and 3D care view, and check large-font/landscape navigation. Samsung camera/gallery, voice/AICore, overlay, wallpaper and battery behavior require handset testing. Existing local dialogue and optional on-device/private-LAN model paths remain honestly labeled. No additional expenditure and no Faith changes.
+
+
+## Verified and published checkpoint
+
+Released source `25391b931c345668881e33505f0dcad49124df85`; verification run 46999921769; exact-artifact publication 47027889107. All 68 JVM cases per variant and eleven Android phases passed. Eight real captures were inspected. Public APK SHA-256 `4b05da23624e1685effcb7c7498e2211928edcce4aa56024a3593c73ae7cdda9`, 12,508,545 bytes; anonymous download matched. Only the reviewed Nox illustration is provided; automatic per-barcode illustration and higher quality 3D remain open. Physical Galaxy acceptance is pending.

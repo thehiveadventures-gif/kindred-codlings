@@ -1,13 +1,17 @@
-# Current owner priority — Warcodes reference, December 2, 2026
+# Current production checkpoint — 0.6.0 released, December 2, 2026
 
-Owner tested 0.5.0: improved, **art quality not accepted**. Detailed character illustrations alongside real 3D companions are approved. Read docs/WARCODES_RESEARCH.md and newest ledger. Current branch `feature/illustrated-village-20261202`; PR4 merged. Respect production docs/ACTIVE_EXECUTION.json.
+**[Download 0.6.0 Illustrated Valley Alpha](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.6.0-alpha/Kindred-0.6.0-Illustrated-Valley-Alpha.apk).** Released source `25391b931c345668881e33505f0dcad49124df85`; verification **46999921769** passed 68 JVM cases per variant and eleven real API35 phases; exact-artifact publication **47027889107** passed. APK SHA-256 `4b05da23624e1685effcb7c7498e2211928edcce4aa56024a3593c73ae7cdda9`. Both 0.3.1 and 0.5.0 signed update paths preserved complete synthetic state. PR4 and PR5 are merged. Production `feature/foundation-genesis-20261201` is canonical; the released APK is version code7. **Next version code must be at least 8.**
 
-1. Finish/verify 0.6.0 original illustrated valley, six building routes and original Nox study, signed update preservation, actual Android captures and stable-key versioned release.
-2. Full graphical interiors: four-place Nursery, optional/skippable/reduced-motion Genesis discovery, field-guide Collection/Journal, companion conversation. Building headers alone are not completion.
-3. Repeatable original genome → art brief → illustration → mesh/material/rig/animation pipeline; substantially better true 3D quality and genre breadth. No copied Warcodes assets, portrait-bank-as-unique claims, paid inference or private-model guesses. Identity/history stay independent of visual revisions.
-4. Continue all approved living-world, care, relationships, evolution, births and voice work; inspect implemented systems before rebuilding. S26-only checks do not block independent work. Keep hourly recovery enabled and $0 constraint.
+Read the entire newest ledger, docs/WARCODES_RESEARCH.md, current lease, refs/open PRs and actual Actions results. **List Actions across all event types, especially workflow_dispatch** (e.g. GET `/repos/thehiveadventures-gif/kindred-codlings/actions/runs?head_sha=COMMIT&per_page=100`). A helper defaulting to pull_request or a push-only search cannot prove there are no verification runs. An expired lease never requires an extra manual handoff: verify refs, claim a fresh lease and continue authorized work. Respect any genuinely valid other owner lease.
 
-Older ordered checkpoints below are historical; this correction takes precedence. Once 0.6.0/code7 is published, increase versions again for subsequent releases.
+Owner's Warcodes art target remains authoritative; 0.5.0 low-detail graphics were not accepted as final. Detailed illustrations alongside moving real 3D companions are approved. Original valley and Nox study are now shipped, but character quality and full interiors remain open. No paid inference, copied game assets or claims that a painting is a reconstructed mesh.
+
+1. Implement the next complete game-interior slice: four-place Nursery, optional/skippable/reduced-motion Genesis discovery, illustrated Field Guide/Journal or companion conversation. Inspect current implementation first; building headers alone do not finish interiors. Preserve keyboard, care and actual-touch/pixel regressions.
+2. Build repeatable saved genome→versioned original art brief→reviewed illustration→mesh/material/rig/animation/import stages. Keep original asset provenance and identity/history independent of render revisions. No fixed portrait bank advertised as unique per-barcode art. Free runtime generation has not been verified; optional local-runtime experiments need actual quality/performance/license evidence.
+3. Substantially improve true 3D anatomy, faces, fitted garments, silhouettes/genre breadth, materials, lighting and animation toward the supplied reference. Existing geometry remains basic; do not equate successful GL frames with art acceptance.
+4. Continue the approved world/care/personalities/relationships/evolution/births/voice roadmap. Existing implemented systems must be preserved, including Nursery=4, Biome=4 and single Primary. S26-only checks do not block independent implementation. Keep the hourly cadence enabled and $0 mandatory.
+
+After changes: increment version, test, commit, inspect actual Android captures/APK, publish only reviewed versioned stable-key artifacts, record exact source/run/hash and limitations. Do not rebuild/re-publish an unchanged successful milestone merely because an older history entry lists a failure. The older ordered checkpoints below are historical.
 
 ---
 

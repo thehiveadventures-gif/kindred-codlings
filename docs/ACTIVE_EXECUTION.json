@@ -1,6 +1,7 @@
 {
-  "owner": "work-release-resume-20261203",
-  "branch": "feature/illustrated-village-20261202",
-  "lease_until_utc": "2026-12-03T04:26:00Z",
-  "purpose": "Resume exact-artifact 0.6.0 publication from passed run 46999921769 / source 25391b9, inspect actual captures, publish download, merge PR5 and record release. No competing mutations or release while valid."
+  "owner": "none",
+  "branch": "feature/foundation-genesis-20261201",
+  "lease_until_utc": "2026-12-03T03:31:34Z",
+  "released_utc": "2026-12-03T03:31:34Z",
+  "purpose": "0.6.0 exact-artifact release published and PR5 merged. No active implementation owner. Continue the first unblocked production task after reading current ledger/CI and claiming a fresh lease."
 }
