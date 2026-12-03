@@ -383,6 +383,20 @@ public final class DeviceAcceptance extends Instrumentation {
         "Portable round-trip retains all gameplay, memories and relationships");
     check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
         "Portable round-trip retains exact original portrait checksum");
+    // Simulate a new-device import where the world exists but the original portrait
+    // record is missing. This uses only the disposable Android CI fixture, never owner data.
+    File fixtureRecord = new File(target.getFilesDir(), "portrait-art/" + PortraitStore.key(c) + ".record");
+    check(fixtureRecord.isFile(), "Original synthetic portrait record exists before restore");
+    check(new android.util.AtomicFile(fixtureRecord).readFully().length > fixture.length,
+        "Portable test starts with a real AtomicFile portrait record");
+    new android.util.AtomicFile(fixtureRecord).delete();
+    check(!fixtureRecord.exists(), "Disposable fixture portrait removed to exercise missing-art restore");
+    int restoredArt = PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(portable));
+    check(restoredArt == 1, "Portable import restores exactly one missing original painting");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Restored painting has the exact original checksum");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Restoring missing artwork does not change saved gameplay");
     // An invalid archive must not change the existing world or art.
     for (byte[] malformed : new byte[][] {new byte[]{1,2,3}, portableZip("world.json", "not-json".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
         portableZip("../credentials", "private".getBytes(java.nio.charset.StandardCharsets.UTF_8))}) {
