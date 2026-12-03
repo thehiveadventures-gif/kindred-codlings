@@ -1,3 +1,9 @@
+## Verified candidate portrait ZIP Android regression — 2026-12-03 17:06 UTC
+
+[Workflow 47157603188](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47157603188) completed **success** on candidate head `a413cc996f44ee60e32d38f0845c0b9d6da5bb43` (workflow_dispatch). Assemble job `144435897129` and real API35 emulator job `144437792356` both succeeded; publication/promote skipped. Artifacts: Android acceptance `15753700139`, JVM/test reports `15753170491`, verified candidate build `15751629999`. The actual instrumented source includes portable ZIP round-trip, existing-art checksum preservation, unchanged world JSON, and malformed archive rejection checks. This is a **verified candidate test milestone, not a released APK**. Artifact ZIP sizes/digests must not be misreported as APK digests.
+
+Draft [PR7](https://github.com/thehiveadventures-gif/kindred-codlings/pull/7) remains open; production `721d2c257e2c03551a11201974ec218319fd3260`, candidate 11 commits ahead / zero behind. Execution lease released. Remaining release blockers: process-death journal/recovery during art staging/world commit, explicit signed install-over portrait preservation, actual candidate APK/screenshot inspection and exact versioned signed publication. Physical Galaxy S26/Nightmare neural inference still require device checks. No save reset, active 3D, Faith change or spending. Keep hourly cadence enabled.
+
 ## Portable backup Android regression coverage added — 2026-12-03 16:xx UTC
 
 - Candidate commit `66a396d7ac4efc44532dcf18990875c7a7f862ac` adds real Android API35 instrumentation to the existing `illustrated-portraits` phase. It exports a ZIP after saving the actual Nox PNG HTTP fixture, imports it back, checks no existing painting is overwritten, verifies the entire world JSON and exact portrait checksum, and rejects invalid ZIP, malformed world JSON and unexpected/path-traversal entry while confirming both world and artwork remain intact.
