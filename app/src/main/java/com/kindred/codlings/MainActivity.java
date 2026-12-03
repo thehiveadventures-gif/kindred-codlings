@@ -167,12 +167,7 @@ public final class MainActivity extends Activity {
     outer.setBackgroundColor(Ui.BG);
     setContentView(outer);
     Ui.insets(this, outer);
-    LinearLayout header = Ui.column(this);
-    header.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 20), Ui.dp(this, 8));
-    header.addView(Ui.text(this, "K I N D R E D   /   C O D L I N G S", 11, Ui.ACCENT));
-    header.addView(Ui.title(this, title));
-    if (!subtitle.isEmpty()) header.addView(Ui.text(this, subtitle, 14, Ui.MUTED));
-    outer.addView(header);
+    outer.addView(VillageArt.banner(this, newPage, title, subtitle));
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(false);
     root = Ui.column(this);
@@ -230,6 +225,9 @@ public final class MainActivity extends Activity {
       case "Help":
         help();
         break;
+      case "Companion":
+        companionHome();
+        break;
       default:
         home();
     }
@@ -278,9 +276,71 @@ public final class MainActivity extends Activity {
       action("Settings & recovery backup", this::settings);
       return;
     }
+    base("Home", "Kindred Valley", "");
+    outer.removeAllViews();
+    FrameLayout stage = new FrameLayout(this);
+    outer.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1));
+    LinearLayout hud = Ui.row(this);
+    hud.setTag("village-hud");
+    hud.setBackgroundColor(0xee0b121b);
+    hud.setPadding(Ui.dp(this, 14), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
+    LinearLayout title = Ui.column(this);
+    title.addView(Ui.text(this, "K I N D R E D", 10, Ui.GOLD));
+    TextView heading = Ui.text(this, "Kindred Valley", 22, Ui.INK);
+    heading.setTypeface(Typeface.create("serif", Typeface.BOLD));
+    title.addView(heading);
+    hud.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+    Button journal = Ui.button(this, "Journal", () -> journal(null));
+    journal.setTextSize(12);
+    journal.setBackground(VillageArt.frame(this, 0xff304448));
+    hud.addView(journal, new LinearLayout.LayoutParams(Ui.dp(this, 76), Ui.dp(this, 48)));
+    Button settings = Ui.button(this, "More", this::more);
+    settings.setTextSize(12);
+    settings.setContentDescription("More: settings, permissions, help and backups");
+    settings.setBackground(VillageArt.frame(this, 0xff304448));
+    LinearLayout.LayoutParams more = new LinearLayout.LayoutParams(Ui.dp(this, 62), Ui.dp(this, 48));
+    more.leftMargin = Ui.dp(this, 7);
+    hud.addView(settings, more);
+    ScrollView scroll = new ScrollView(this);
+    scroll.setFillViewport(false);
+    VillageView village = new VillageView(this, prefs().getBoolean("reducedMotion", false), destination -> {
+      if ("Talk".equals(destination)) talk();
+      else show(destination);
+    });
+    scroll.addView(village);
+    stage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+    stage.addView(hud, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+    JSONObject primary = WorldState.primary(all());
+    LinearLayout dock = Ui.column(this);
+    dock.setTag("village-dock");
+    dock.setBackgroundColor(0xf50b121b);
+    dock.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), Ui.dp(this, 4));
+    String label = primary == null ? "Your first Codling awaits · visit Barcode Genesis"
+        : "★ " + primary.optString("name") + "  ·  Mood " + primary.optInt("mood", 60) + "  ·  Meet & care  ›";
+    Button companion = Ui.button(this, label, primary == null ? this::genesis : this::companionHome);
+    companion.setTag("village-companion");
+    companion.setTextSize(13);
+    companion.setBackground(VillageArt.frame(this, 0xff35534d));
+    companion.setContentDescription(primary == null ? "Create your first Codling at Barcode Genesis"
+        : "Meet and care for " + primary.optString("name") + " in their real 3D habitat");
+    dock.addView(companion);
+    TextView occupancy = Ui.text(this, "Nursery " + HabitatPolicy.count(all(), "Nursery") + "/4    •    Biome "
+        + HabitatPolicy.count(all(), "Biome") + "/4    •    Tap a building to enter", 11, Ui.MUTED);
+    occupancy.setGravity(Gravity.CENTER);
+    dock.addView(occupancy);
+    stage.addView(dock, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+  }
+
+  private void companionHome() {
+    if (!repository.healthy()) {
+      base("Home", "Your world is protected", "A save needs attention before play can resume.");
+      line(repository.error());
+      action("Settings & recovery backup", this::settings);
+      return;
+    }
     ArrayList<JSONObject> all = all();
     JSONObject primary = WorldState.primary(all);
-    base("Home", "Your little world", "Born from a code. Raised by you.");
+    base("Companion", "The Companion Hearth", "Born from a code. Raised by you.");
     if (primary == null) {
       LinearLayout card = Ui.card(this);
       card.addView(Ui.text(this, "A world waiting to awaken", 23, Ui.INK));
@@ -371,7 +431,7 @@ public final class MainActivity extends Activity {
         if (resident == null) throw new IllegalArgumentException("This Codling could not be found.");
         response[0] = CodlingLife.care(resident, care, System.currentTimeMillis());
       });
-      home();
+      companionHome();
       notice(response[0]);
     } catch (Exception e) { error(e); }
   }
@@ -454,6 +514,7 @@ public final class MainActivity extends Activity {
                 ? "Four newborn places. First awakening begins in the biome."
                 : "An unlimited, peaceful home. Identity and memories stay with each resident.");
     int count = 0;
+    if (home == null) action("Illustrated art studies", () -> CharacterArt.open(this));
     for (JSONObject c : all())
       if (home == null || home.equals(c.optString("home"))) {
         count++;
@@ -496,6 +557,7 @@ public final class MainActivity extends Activity {
 
   private void residentCard(JSONObject c) {
     LinearLayout card = Ui.card(this);
+    if (CharacterArt.hasStudy(c)) card.addView(CharacterArt.preview(this, 200, () -> CharacterArt.open(this)));
     card.addView(
         Ui.text(this, (c.optBoolean("primary") ? "★ " : "") + c.optString("name"), 20, Ui.INK));
     card.addView(
@@ -549,6 +611,10 @@ public final class MainActivity extends Activity {
         "Profile",
         c.optString("name"),
         c.optString("genre") + " · " + c.optString("gender") + " · " + c.optString("home"));
+    if (CharacterArt.hasStudy(c)) {
+      root.addView(CharacterArt.preview(this, 310, () -> CharacterArt.open(this)));
+      line("Original illustrated portrait study · Your real 3D companion follows below.");
+    }
     addScene(Collections.singletonList(c), false, 285);
     line(
         CodlingLife.stageName(c.optInt("stage"))

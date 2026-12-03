@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.*;
 import android.speech.*;
 import android.speech.tts.*;
+import android.view.View;
 import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -22,6 +23,8 @@ public final class ConversationActivity extends Activity implements RecognitionL
   private TextToSpeech speech;
   private SpeechRecognizer recognizer;
   private SceneView scene;
+  private View illustratedHeader;
+  private TextView compactName;
   private boolean speechReady, busy, active;
   private final ExecutorService io = Executors.newSingleThreadExecutor();
 
@@ -49,8 +52,14 @@ public final class ConversationActivity extends Activity implements RecognitionL
         visible -> {
           if (scene != null)
             scene.setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
+          if (illustratedHeader != null) illustratedHeader.setVisibility(visible ? View.GONE : View.VISIBLE);
+          if (compactName != null) compactName.setVisibility(visible ? View.VISIBLE : View.GONE);
         });
-    root.addView(Ui.title(this, c.optString("name")));
+    illustratedHeader = VillageArt.banner(this, "Talk", c.optString("name"), "");
+    root.addView(illustratedHeader);
+    compactName = Ui.text(this, c.optString("name"), 18, Ui.GOLD);
+    compactName.setVisibility(View.GONE);
+    root.addView(compactName);
     scene = new SceneView(this, Collections.singletonList(c), false, false, null);
     root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 150)));
     root.addView(

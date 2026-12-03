@@ -5,6 +5,7 @@ import os
 import re
 import pathlib
 import xml.etree.ElementTree as ET
+import zipfile
 
 apk = pathlib.Path("app/build/outputs/apk/release/app-release.apk")
 reports = []
@@ -30,4 +31,7 @@ record = {"commit": os.getenv("GITHUB_SHA"), "run_id": os.getenv("GITHUB_RUN_ID"
           "package": pathlib.Path("apk-package.txt").read_text().splitlines()[0],
           "signing": pathlib.Path("apk-signing.txt").read_text(), "jvm_tests": reports,
           "debuggable":False, "lint": {"errors":0,"warnings":sum(i.get("severity")=="Warning" for i in lint_issues)}, "device_acceptance": "Pending physical Galaxy S26 / Android 17 testing"}
+with zipfile.ZipFile(apk) as package:
+    art = json.loads(package.read("assets/world/provenance.json"))
+    record["village_artwork"] = {key: art[key] for key in ("asset", "sha256", "width", "height", "production_method")}
 pathlib.Path("release-record.json").write_text(json.dumps(record, indent=2) + "\n")

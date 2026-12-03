@@ -21,16 +21,17 @@ if record["commit"] != os.environ["GITHUB_SHA"]:
 record["emulator_acceptance"] = "Passed in the prerequisite Android emulator job on this workflow run"
 record["physical_device_acceptance"] = "Pending Samsung Galaxy S26 / Android 17 testing"
 record["publication_run_id"] = os.environ.get("GITHUB_RUN_ID")
-phases = ("prepare-upgrade", "verify-upgrade", "exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui")
+phases = ("prepare-upgrade", "verify-upgrade", "current-prepare-upgrade", "current-verify-upgrade", "exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui")
 for phase in phases:
     report = (acceptance / f"android-acceptance-{phase}.txt").read_text()
     if "INSTRUMENTATION_CODE: -1" not in report or "FAIL" in report:
         raise SystemExit(f"Android acceptance evidence did not pass: {phase}")
 game_report = (acceptance / "android-acceptance-game-ui.txt").read_text()
-for gate in ("Composited habitat pixels are visible in game-home.png", "Composited habitat pixels are visible in game-nursery.png", "Orbit and pinch gestures never trigger accidental care"):
+for gate in ("Composited illustrated village and building controls are visible in game-village.png", "Original Nox illustration reaches the Android display in game-portrait.png", "Composited habitat pixels are visible in game-home.png", "Composited habitat pixels are visible in game-nursery.png", "Orbit and pinch gestures never trigger accidental care"):
     if gate not in game_report:
         raise SystemExit(f"Required game acceptance evidence missing: {gate}")
 record["android_acceptance_phases"] = list(phases)
+record["signed_upgrade_baselines"] = ["0.3.1", "0.5.0"]
 repo = os.environ["GITHUB_REPOSITORY"]
 version=record["version_name"].split("-")[0]
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version):
@@ -38,10 +39,10 @@ if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version):
 tag=f"v{version}-alpha"
 with tempfile.TemporaryDirectory() as directory:
     out = pathlib.Path(directory)
-    deliver = out / f"Kindred-{version}-Living-Habitat-Alpha.apk"
+    deliver = out / f"Kindred-{version}-Illustrated-Valley-Alpha.apk"
     shutil.copyfile(apk, deliver)
     captures = []
-    for slug in ("game-home", "game-nursery", "graphics-demonic", "graphics-fantasy", "graphics-robotic", "graphics-angelic"):
+    for slug in ("game-village", "game-portrait", "game-home", "game-nursery", "graphics-demonic", "graphics-fantasy", "graphics-robotic", "graphics-angelic"):
         source = acceptance / f"android-acceptance-{slug}.png"
         data = source.read_bytes()
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -59,4 +60,4 @@ with tempfile.TemporaryDirectory() as directory:
                      f"APK SHA-256: `{record['apk_sha256']}`\n")
     subprocess.run(["gh", "release", "create", tag, str(deliver), str(evidence), *map(str,captures),
                     "--repo", repo, "--target", record["commit"], "--prerelease",
-                    "--title", f"Kindred {version} — Living Habitat Alpha", "--notes-file", str(notes)], check=True)
+                    "--title", f"Kindred {version} — Illustrated Valley Alpha", "--notes-file", str(notes)], check=True)

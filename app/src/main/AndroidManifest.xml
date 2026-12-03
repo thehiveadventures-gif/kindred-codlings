@@ -27,6 +27,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".ConversationActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".IllustrationActivity" android:exported="false"/>
         <service android:name=".CompanionOverlayService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-controlled animated Codling companion overlay with visible Close control; no background microphone or camera"/>
         </service>
