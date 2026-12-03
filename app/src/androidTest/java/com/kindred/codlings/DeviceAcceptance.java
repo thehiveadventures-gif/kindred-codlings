@@ -699,37 +699,39 @@ public final class DeviceAcceptance extends Instrumentation {
 
   private void saveSceneScreenshot(Context target, IllustratedSceneView view, String name) throws Exception {
     android.graphics.Rect viewport = new android.graphics.Rect();
-    runOnMainSync(() -> view.getGlobalVisibleRect(viewport));
+    int[] origin = new int[2];
+    runOnMainSync(() -> {view.getGlobalVisibleRect(viewport);view.getLocationOnScreen(origin);});
     check(viewport.width() > 0 && viewport.height() > 0, "Habitat viewport is visible");
-    long until = System.currentTimeMillis() + 10_000;
+    Bitmap reference=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);
+    runOnMainSync(()->view.painter.draw(new android.graphics.Canvas(reference),view.getWidth(),view.getHeight(),
+        android.os.SystemClock.uptimeMillis(),view.reducedMotion,target.getResources().getDisplayMetrics().density));
+    long until=System.currentTimeMillis()+10000;
     do {
-      Bitmap bitmap = getUiAutomation().takeScreenshot();
-      if (bitmap != null) {
-        int samples = 0, visible = 0;
-        Set<Integer> palette = new HashSet<>();
-        for (int y = Math.max(0, viewport.top + 12); y < Math.min(bitmap.getHeight(), viewport.bottom - 12); y += 8)
-          for (int x = Math.max(0, viewport.left + 12); x < Math.min(bitmap.getWidth(), viewport.right - 12); x += 8) {
-            int pixel = bitmap.getPixel(x, y);
-            int r = android.graphics.Color.red(pixel), g = android.graphics.Color.green(pixel), b = android.graphics.Color.blue(pixel);
-            samples++;
-            if (Math.abs(r - 11) + Math.abs(g - 18) + Math.abs(b - 27) > 45) {
-              visible++;
-              palette.add((r / 16 << 8) | (g / 16 << 4) | (b / 16));
-            }
+      Bitmap actual=getUiAutomation().takeScreenshot();
+      if(actual!=null){
+        int samples=0,matches=0;
+        for(int y=viewport.top+8;y<Math.min(actual.getHeight(),viewport.bottom-8);y+=13)
+          for(int x=viewport.left+8;x<Math.min(actual.getWidth(),viewport.right-8);x+=13){
+            int rx=x-origin[0],ry=y-origin[1];
+            if(rx<0||ry<0||rx>=reference.getWidth()||ry>=reference.getHeight())continue;
+            int a=actual.getPixel(x,y),e=reference.getPixel(rx,ry);samples++;
+            int distance=Math.abs(android.graphics.Color.red(a)-android.graphics.Color.red(e))
+                +Math.abs(android.graphics.Color.green(a)-android.graphics.Color.green(e))
+                +Math.abs(android.graphics.Color.blue(a)-android.graphics.Color.blue(e));
+            if(distance<72)matches++;
           }
-        if (visible > samples / 20 && palette.size() > 6) {
-          try (FileOutputStream output = new FileOutputStream(new File(target.getExternalFilesDir(null), name))) {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
-          }
-          bitmap.recycle();
-          check(true, "Composited habitat pixels are visible in " + name);
-          return;
+        // Nonblank pixels alone can be the preceding village screen. Require this exact
+        // companion layout on the real Android compositor before labeling a capture.
+        if(samples>100 && matches>=samples*.85f){
+          try(FileOutputStream output=new FileOutputStream(new File(target.getExternalFilesDir(null),name))){actual.compress(Bitmap.CompressFormat.PNG,100,output);}
+          evidence.append("MEASURE ").append(name).append(" matching current portrait layout=").append(matches).append('/').append(samples).append('\n');
+          actual.recycle();reference.recycle();check(true,"Composited habitat pixels are visible in "+name);return;
         }
-        bitmap.recycle();
+        actual.recycle();
       }
-      Thread.sleep(100);
-    } while (System.currentTimeMillis() < until);
-    throw new AssertionError("Blank composited habitat screenshot: " + name);
+      Thread.sleep(120);
+    }while(System.currentTimeMillis()<until);
+    reference.recycle();throw new AssertionError("Compositor did not show the current illustrated layout: "+name);
   }
 
   private void media(WorldRepository repository, Context target) throws Exception {

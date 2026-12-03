@@ -45,7 +45,13 @@ public final class IllustratedPainter {
       canvas.save(); canvas.clipRect(art);
       if (picture != null) {
         float drift = reducedMotion?0:(float)Math.sin(time/4300.0 + CodlingLife.dna(c,18,10))*Math.min(2,textScale);
-        canvas.translate(0,drift); image(canvas,picture,art,false);
+        canvas.translate(0,drift);
+        if (mode==Mode.SINGLE && art.width()>art.height()*1.25f) {
+          // A short conversation/card panel needs a face-and-shoulders portrait, rather than
+          // a tiny full figure surrounded by empty bars. Keep the crown/horns in frame.
+          float scale=art.width()/picture.getWidth(),w=picture.getWidth()*scale,h=picture.getHeight()*scale;
+          canvas.drawBitmap(picture,null,new RectF(art.centerX()-w/2,art.top,art.centerX()+w/2,art.top+h),paint);
+        } else image(canvas,picture,art,false);
       } else {
         image(canvas,backdrop,art,true);
         paint.setColor(0xc510202a); canvas.drawRect(art,paint);
