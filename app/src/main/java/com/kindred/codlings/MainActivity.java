@@ -37,7 +37,9 @@ public final class MainActivity extends Activity {
       EXPORT = 4404,
       IMPORT = 4405,
       OVERLAY = 4406,
-      ART_STUDIO = 4407;
+      ART_STUDIO = 4407,
+      EXPORT_ART = 4408,
+      IMPORT_ART = 4409;
   private WorldRepository repository;
   private LinearLayout root, outer;
   private TextView message;
