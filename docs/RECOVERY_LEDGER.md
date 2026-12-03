@@ -1,3 +1,7 @@
+## Illustrated companion implementation candidate — 2026-12-03 04:08 UTC
+
+Owner pivot implemented on `feature/illustrated-companions-20261203`, candidate 0.7.0 code 8. Every active character surface now shares Canvas paintings; prior 3D source/assets and EGL wallpaper source retained for later. Added full-genome portrait brief/seed, same-phone authenticated Nightmare A1111 client, Studio setup/import/rotation-safe jobs, atomic separate portrait storage, subtle reduced-motion-aware animation and player bonds. Existing world schema, all identities/history, capacity/Primary and autonomous social/birth simulation preserved. Added tests and expanded actual Android acceptance to three signed baselines / thirteen phases. **Implementation candidate only: no build, render or inference success claimed.** Next run CI, repair failures, inspect screenshots/APK, then promote exact verified run. Real Nightmare inference and Samsung acceptance require device setup. Full details/limitations in `ILLUSTRATED_COMPANIONS.md`.
+
 ## ACTIVE: Owner pivots to illustrated companions — December 2, 2026, 21:43 Central
 
 - Physical 0.6.0 screenshots confirm the detailed illustration is desired; the messy 3D presentation is rejected. Owner now directs illustrated companions with minimal characteristic movement/effects, barcode/personality/player bonds/Codling relationships and breeding as the core game. Preserve the 3D infrastructure for possible future work, but remove its active presentation. This supersedes earlier instructions to show 3D alongside art.

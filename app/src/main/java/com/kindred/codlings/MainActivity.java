@@ -36,11 +36,12 @@ public final class MainActivity extends Activity {
       OFFERING = 4403,
       EXPORT = 4404,
       IMPORT = 4405,
-      OVERLAY = 4406;
+      OVERLAY = 4406,
+      ART_STUDIO = 4407;
   private WorldRepository repository;
   private LinearLayout root, outer;
   private TextView message;
-  private SceneView scene;
+  private IllustratedSceneView scene;
   private String page = "Home",
       selectedId = "",
       draftCodes = "",
@@ -129,19 +130,7 @@ public final class MainActivity extends Activity {
   }
 
   private void savePositions() {
-    if (scene == null || !"World".equals(page) || !repository.healthy()) return;
-    List<JSONObject> positions = scene.positions();
-    if (positions.isEmpty()) return;
-    try {
-      repository.mutate(
-          all -> {
-            for (JSONObject p : positions) {
-              JSONObject c = FamilyLife.find(all, p.optString("id"));
-              if (c != null) c.put("position", p);
-            }
-          });
-    } catch (Exception ignored) {
-    }
+    // Stored 3D positions remain untouched while the illustrated presentation is active.
   }
 
   private void saveDraft() {
@@ -265,7 +254,7 @@ public final class MainActivity extends Activity {
   }
 
   private void addScene(List<JSONObject> residents, boolean shared, int height) {
-    scene = new SceneView(this, residents, shared, false, id -> profile(id));
+    scene = new IllustratedSceneView(this, residents, shared ? IllustratedPainter.Mode.BIOME : IllustratedPainter.Mode.SINGLE, this::profile);
     root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, height)));
   }
 
@@ -322,7 +311,7 @@ public final class MainActivity extends Activity {
     companion.setTextSize(13);
     companion.setBackground(VillageArt.frame(this, 0xff35534d));
     companion.setContentDescription(primary == null ? "Create your first Codling at Barcode Genesis"
-        : "Meet and care for " + primary.optString("name") + " in their real 3D habitat");
+        : "Meet and care for " + primary.optString("name") + " in their illustrated companion portrait");
     dock.addView(companion);
     TextView occupancy = Ui.text(this, "Nursery " + HabitatPolicy.count(all(), "Nursery") + "/4    •    Biome "
         + HabitatPolicy.count(all(), "Biome") + "/4    •    Tap a building to enter", 11, Ui.MUTED);
@@ -360,16 +349,13 @@ public final class MainActivity extends Activity {
       root.addView(name);
       root.addView(Ui.text(this, "★ Primary · " + primary.optString("genre") + " · "
           + CodlingLife.stageName(primary.optInt("stage")), 12, Ui.ACCENT));
-      scene = new SceneView(this, Collections.singletonList(primary), false, false,
+      scene = new IllustratedSceneView(this, Collections.singletonList(primary), IllustratedPainter.Mode.SINGLE,
           selected -> careAtHome(selected, "Attention"));
       scene.setTag("home-companion");
-      scene.setContentDescription(primary.optString("name") + " in their habitat. Tap for attention, or use Care below.");
-      scene.scene.habitatMode = true;
-      scene.scene.distance = primary.optInt("stage") == 0 ? 2.8f : 3.6f;
-      scene.scene.pitch = 13;
-      int height = Math.max(240, Math.min(340,
+      scene.setContentDescription(primary.optString("name") + " illustrated companion. Tap gently for attention, or use Care below.");
+      int height = Math.max(300, Math.min(420,
           Math.round(getResources().getDisplayMetrics().heightPixels
-              / getResources().getDisplayMetrics().density * .40f)));
+              / getResources().getDisplayMetrics().density * .52f)));
       root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, height)));
       JSONObject needs = primary.optJSONObject("needs");
       root.addView(HabitatUi.status(this, new String[] {"Mood", "Energy", "Satiety"},
@@ -384,8 +370,9 @@ public final class MainActivity extends Activity {
         if (opening) careTray.post(() -> careTray.requestRectangleOnScreen(
             new Rect(0, 0, careTray.getWidth(), careTray.getHeight()), false));
       });
-      HabitatUi.action(this, controls, "Explore", this::world);
+      HabitatUi.action(this, controls, "Bonds", () -> family(id));
       root.addView(controls);
+      line("Your bond · " + CompanionBond.description(primary) + " · " + CompanionBond.trust(primary) + " / 100");
       for (String care : new String[] {"Feed", "Attention", "Rest"})
         HabitatUi.action(this, careTray, care, () -> careAtHome(id, care));
       careTray.setVisibility(View.GONE);
@@ -436,6 +423,10 @@ public final class MainActivity extends Activity {
     } catch (Exception e) { error(e); }
   }
 
+  private void artStudio(String id, boolean automatic) {
+    startActivityForResult(new Intent(this,ArtStudioActivity.class).putExtra("id",id).putExtra("auto",automatic),ART_STUDIO);
+  }
+
   private void genesis() {
     base("Genesis", "Barcode Genesis", "Different codes. Different lives.");
     line(
@@ -478,6 +469,7 @@ public final class MainActivity extends Activity {
                 draftCodes = "";
                 codeInput = null;
                 profile(id[0]);
+                if (!prefs().getString("portraitToken", "").isEmpty() && prefs().getBoolean("autoPortrait",true)) artStudio(id[0],true);
               } catch (Exception e) {
                 error(e);
               }
@@ -514,7 +506,7 @@ public final class MainActivity extends Activity {
                 ? "Four newborn places. First awakening begins in the biome."
                 : "An unlimited, peaceful home. Identity and memories stay with each resident.");
     int count = 0;
-    if (home == null) action("Illustrated art studies", () -> CharacterArt.open(this));
+    if (home == null) action("Visit the portrait atelier", () -> { JSONObject p = WorldState.primary(all()); if (p == null) genesis(); else artStudio(p.optString("id"),false); });
     for (JSONObject c : all())
       if (home == null || home.equals(c.optString("home"))) {
         count++;
@@ -528,13 +520,10 @@ public final class MainActivity extends Activity {
     List<JSONObject> residents = new ArrayList<>();
     for (JSONObject c : all()) if ("Nursery".equals(c.optString("home"))) residents.add(c);
     base("Nursery", "The Nursery", residents.size() + " / 4 nests · A quiet place for new lives.");
-    scene = new SceneView(this, residents, true, false, this::profile);
+    scene = new IllustratedSceneView(this, residents, IllustratedPainter.Mode.NURSERY, selected -> { if (selected.isEmpty()) genesis(); else profile(selected); });
     scene.setTag("nursery-habitat");
-    scene.setContentDescription("Four 3D nursery nests. Tap a Codling to meet them. The four nest buttons below provide the same choices.");
-    scene.scene.nurseryMode = true;
-    scene.scene.distance = 7.2f;
-    scene.scene.pitch = 34;
-    root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 310)));
+    scene.setContentDescription("Four illustrated Nursery places. Tap a companion or an empty place. The four controls below provide the same choices.");
+    root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 430)));
     for (int row = 0; row < 2; row++) {
       LinearLayout places = Ui.row(this);
       for (int col = 0; col < 2; col++) {
@@ -557,7 +546,8 @@ public final class MainActivity extends Activity {
 
   private void residentCard(JSONObject c) {
     LinearLayout card = Ui.card(this);
-    if (CharacterArt.hasStudy(c)) card.addView(CharacterArt.preview(this, 200, () -> CharacterArt.open(this)));
+    IllustratedSceneView portrait = new IllustratedSceneView(this, Collections.singletonList(c), IllustratedPainter.Mode.SINGLE, this::profile,384);
+    card.addView(portrait,new LinearLayout.LayoutParams(-1,Ui.dp(this,200)));
     card.addView(
         Ui.text(this, (c.optBoolean("primary") ? "★ " : "") + c.optString("name"), 20, Ui.INK));
     card.addView(
@@ -589,13 +579,13 @@ public final class MainActivity extends Activity {
       action("Visit the Nursery", () -> collection("Nursery"));
     } else {
       addScene(residents, true, 370);
-      line("Drag to orbit · pinch to zoom · tap a resident. A gold marker follows your Primary.");
+      line("Tap a companion to visit. Gold marks your Primary; each portrait carries their own personality.");
       for (JSONObject c : residents) residentCard(c);
     }
     line(
         "Residents "
             + residents.size()
-            + " / 4. Movement runs while this view is open. Needs and social experiences catch up"
+            + " / 4. Shared experiences and relationships catch up"
             + " by up to seven days when you return.");
     action("Activity journal", () -> journal(null));
   }
@@ -611,11 +601,9 @@ public final class MainActivity extends Activity {
         "Profile",
         c.optString("name"),
         c.optString("genre") + " · " + c.optString("gender") + " · " + c.optString("home"));
-    if (CharacterArt.hasStudy(c)) {
-      root.addView(CharacterArt.preview(this, 310, () -> CharacterArt.open(this)));
-      line("Original illustrated portrait study · Your real 3D companion follows below.");
-    }
-    addScene(Collections.singletonList(c), false, 285);
+    addScene(Collections.singletonList(c), false, 410);
+    action("Portrait atelier", () -> artStudio(id, false));
+    line("Your bond · " + CompanionBond.description(c) + " · " + CompanionBond.trust(c) + " / 100");
     line(
         CodlingLife.stageName(c.optInt("stage"))
             + " · Care "
@@ -677,7 +665,7 @@ public final class MainActivity extends Activity {
     line(
         c.optBoolean("primary")
             ? "★ Primary companion"
-            : "One Primary companion can join your voice conversations and overlay.");
+            : "One Primary companion can join your voice conversations and portrait overlay.");
     action(
         c.optBoolean("primary") ? "Open conversation" : "Make Primary",
         () -> {
@@ -744,7 +732,9 @@ public final class MainActivity extends Activity {
       collection(null);
       return;
     }
-    base("Family", "Relationships & family", c.optString("name"));
+    base("Family", "Life & bonds", c.optString("name"));
+    line("Your companionship · " + CompanionBond.description(c) + " · Trust " + CompanionBond.trust(c) + " / 100");
+    line("Their relationships grow through shared time, personality and care. Partnerships and new life happen on their own.");
     JSONArray parents = c.optJSONArray("parents");
     line(parents == null || parents.length() == 0 ? "Origin: barcode Genesis." : "Parents:");
     if (parents != null)
@@ -773,7 +763,9 @@ public final class MainActivity extends Activity {
       while (keys.hasNext()) {
         String other = keys.next();
         JSONObject r = links.optJSONObject(other), neighbor = FamilyLife.find(all, other);
+        if (r == null) continue;
         LinearLayout card = Ui.card(this);
+        if (neighbor != null) card.addView(new IllustratedSceneView(this, Collections.singletonList(neighbor), IllustratedPainter.Mode.SINGLE, this::profile,384), new LinearLayout.LayoutParams(-1,Ui.dp(this,180)));
         card.addView(
             Ui.text(this, neighbor == null ? other : neighbor.optString("name"), 19, Ui.INK));
         card.addView(
@@ -891,8 +883,9 @@ public final class MainActivity extends Activity {
     toggle("voice", "Spoken replies", true);
     toggle("microphone", "Microphone for conversation", false);
     toggle("quiet", "Quiet mode", false);
-    toggle("reducedMotion", "Reduce motion in habitats and character previews", false);
+    toggle("reducedMotion", "Reduce motion in portraits and habitats", false);
     toggle("wallpaperBiome", "Wallpaper shows the whole biome", true);
+    action("Portrait atelier & phone artist setup", () -> { JSONObject primary = WorldState.primary(all()); if (primary == null) genesis(); else artStudio(primary.optString("id"),false); });
     line(
         "Microphone access is requested when you tap Listen in conversation. Listening stops when"
             + " conversation leaves the screen. Android speech recognition may use the network.");
@@ -1074,8 +1067,8 @@ public final class MainActivity extends Activity {
               + " Manual codes work too. More scans can be combined before awakening.",
           "2. Nursery: every new Codling starts here. There are four places. Move a newborn to the"
               + " Living Biome for its first evolution.",
-          "3. Living Biome: four residents share a single 3D world. Drag to orbit, pinch to zoom,"
-              + " and tap a resident. Feed, give attention or offer rest from their profile.",
+          "3. Living Biome: four illustrated companions share experiences and form relationships."
+              + " Tap a resident to feed, give attention or offer rest from their profile.",
           "4. Personality and care: genes seed traits and preferences. Care changes needs and mood."
               + " Eight care experiences unlock the next stage; further growth needs sustained care"
               + " and memories.",
@@ -1139,6 +1132,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onActivityResult(int request, int result, Intent data) {
     super.onActivityResult(request, result, data);
+    if (request == ART_STUDIO) { if (result == RESULT_OK) show(page); return; }
     if (result != RESULT_OK) {
       if (request == CAMERA) clearCapture();
       return;

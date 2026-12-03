@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>
+        <package android:name="com.abrah.nightmare"/>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
         <intent><action android:name="android.speech.RecognitionService"/></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
@@ -27,6 +28,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".ConversationActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ArtStudioActivity" android:exported="false"/>
         <activity android:name=".IllustrationActivity" android:exported="false"/>
         <service android:name=".CompanionOverlayService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-controlled animated Codling companion overlay with visible Close control; no background microphone or camera"/>

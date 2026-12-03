@@ -12,7 +12,7 @@ import java.util.*;
 import org.json.*;
 
 /**
- * Real Android instrumentation: AtomicFile, migration, activity lifecycle and GL surface. No phone
+ * Real Android instrumentation: AtomicFile, migration, activity lifecycle and illustrated Canvas presentation. No phone
  * compatibility claim.
  */
 public final class DeviceAcceptance extends Instrumentation {
@@ -57,8 +57,8 @@ public final class DeviceAcceptance extends Instrumentation {
                 }
                 List<JSONObject> all = repository.snapshot();
                 WorldState.validate(all);
-                if ("graphics".equals(phase)) {
-                  graphics(target);
+                if ("illustrated-portraits".equals(phase)) {
+                  illustratedPortraits(repository, target);
                   finishResult(result, true);
                   return;
                 }
@@ -148,14 +148,11 @@ public final class DeviceAcceptance extends Instrumentation {
                 waitForIdleSync();
                 tapControl(activity, "village-World");
                 waitForIdleSync();
-                SceneView scene = scene(activity);
-                check(scene != null, "One shared GL surface present");
+                IllustratedSceneView scene = scene(activity);
+                check(scene != null, "Illustrated shared biome present");
+                check(!hasGl(activity.getWindow().getDecorView()), "No active OpenGL view in gameplay");
                 waitFrame(scene);
-                check(
-                    scene.scene.detailedTriangles > 30000, "Detailed skinned resident mesh loaded");
-                check(
-                    scene.scene.screenPoints.length == 4,
-                    "All four residents rendered in one GL surface");
+                check(scene.painter.residents.size() == 4, "All four residents have illustrated places");
                 saveScreenshot(target, "biome-acceptance.png");
                 ActivityMonitor monitor = addMonitor(MainActivity.class.getName(), null, false);
                 Activity old = activity;
@@ -167,7 +164,7 @@ public final class DeviceAcceptance extends Instrumentation {
                 Thread.sleep(1200);
                 check(repository.snapshot().size() >= 4, "Rotation retained individual collection");
                 if (rotated != null) {
-                  SceneView rotatedScene = scene(rotated);
+                  IllustratedSceneView rotatedScene = scene(rotated);
                   check(rotatedScene != null, "World view restored after rotation");
                   waitFrame(rotatedScene);
                 }
@@ -331,58 +328,85 @@ public final class DeviceAcceptance extends Instrumentation {
     return Objects.equals(a, b);
   }
 
-  private void graphics(Context target) throws Exception {
-    Activity activity =
-        startActivitySync(
-            new Intent(target, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-    waitForIdleSync();
-    for (String genre : new String[] {"Demonic", "Fantasy", "Robotic", "Angelic"}) {
-      List<JSONObject> temporary = new ArrayList<>();
-      JSONObject c =
-          WorldState.genesis(
-              temporary,
-              Collections.singletonList("036000291452"),
-              genre,
-              genre.equals("Demonic") || genre.equals("Robotic") ? "Male" : "Female",
-              System.currentTimeMillis());
-      c.put("stage", 2);
-      c.put("activity", "idle");
-      SceneView[] view = new SceneView[1];
-      runOnMainSync(
-          () -> {
-            view[0] = new SceneView(activity, Collections.singletonList(c), false, false, null);
-            view[0].scene.yaw = 18;
-            view[0].scene.pitch = 8;
-            activity.setContentView(view[0]);
-          });
-      waitForIdleSync();
-      waitFrame(view[0]);
-      long until = System.currentTimeMillis() + 20_000;
-      while (view[0].scene.framesDrawn < 12
-          && view[0].scene.failure.isEmpty()
-          && System.currentTimeMillis() < until) Thread.sleep(100);
-      check(
-          view[0].scene.framesDrawn >= 12 && view[0].scene.failure.isEmpty(),
-          genre + " detailed mesh, skinning and materials render repeatedly");
-      check(
-          view[0].scene.detailedTriangles > 30000,
-          genre + " has anatomical topology and fitted accessories");
-      evidence
-          .append("MEASURE ")
-          .append(genre)
-          .append(" triangles=")
-          .append(view[0].scene.detailedTriangles)
-          .append(" mean-render-ms=")
-          .append(view[0].scene.frameNanos / (double) view[0].scene.framesDrawn / 1_000_000)
-          .append('\n');
-      saveScreenshot(target, "graphics-" + genre.toLowerCase(Locale.ROOT) + ".png");
-      runOnMainSync(view[0]::onPause);
+  private void illustratedPortraits(WorldRepository repository, Context target) throws Exception {
+    JSONObject c = WorldState.primary(repository.snapshot());
+    String before = repository.export();
+    byte[] fixture;
+    try (InputStream input = target.getAssets().open(CharacterArt.NOX_ASSET);
+         ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+      byte[] buffer = new byte[16384]; int n;
+      while ((n = input.read(buffer)) != -1) bytes.write(buffer, 0, n);
+      fixture = bytes.toByteArray();
     }
-    runOnMainSync(activity::finish);
+    // Explicit HTTP fixture proves interop and persistence, never neural inference or art quality.
+    try (java.net.ServerSocket server = new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
+      java.util.concurrent.atomic.AtomicReference<Throwable> error = new java.util.concurrent.atomic.AtomicReference<>();
+      Thread artist = new Thread(() -> {
+        try (java.net.Socket socket = server.accept()) {
+          BufferedInputStream input = new BufferedInputStream(socket.getInputStream());
+          String first = httpLine(input); int length = 0; boolean authorized = false;
+          String line;
+          while (!(line = httpLine(input)).isEmpty()) {
+            if (line.toLowerCase(Locale.ROOT).startsWith("content-length:")) length = Integer.parseInt(line.substring(15).trim());
+            if (line.equals("Authorization: Bearer acceptance-only")) authorized = true;
+          }
+          byte[] body = new byte[length]; int position = 0;
+          while (position < length) { int n = input.read(body, position, length-position); if(n<0)throw new EOFException();position+=n; }
+          JSONObject request = new JSONObject(new String(body, java.nio.charset.StandardCharsets.UTF_8));
+          CodlingArtBrief brief = new CodlingArtBrief(c);
+          if (!first.startsWith("POST /sdapi/v1/txt2img ") || !authorized
+              || !brief.prompt.equals(request.getString("prompt")) || brief.seed != request.getLong("seed"))
+            throw new AssertionError("Local API request differs from the saved genome's art brief");
+          byte[] response = new JSONObject().put("images", new JSONArray().put(java.util.Base64.getEncoder().encodeToString(fixture)))
+              .put("info", "HTTP acceptance fixture; no neural inference performed").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          OutputStream out = socket.getOutputStream();
+          out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + response.length + "\r\nConnection: close\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+          out.write(response); out.flush();
+        } catch(Throwable t) { error.set(t); }
+      }, "portrait-protocol-fixture");
+      server.setSoTimeout(15000); artist.start();
+      PortraitGenerator.Result result = new PortraitGenerator().generate("http://127.0.0.1:"+server.getLocalPort(), "acceptance-only", "", new CodlingArtBrief(c));
+      artist.join(15000);
+      check(!artist.isAlive() && error.get()==null, "Authenticated local portrait protocol matches the saved genome (HTTP fixture only)");
+      PortraitStore.save(target,c,result.png,"acceptance-http-fixture",result.info);
+    }
+    String hash = PortraitStore.metadata(target,c).getString("sha256");
+    check(hash.equals(CodlingLife.digestBytes(fixture)), "Portrait pixels and provenance persisted atomically under the full genome");
+    try { PortraitStore.save(target,c,new byte[]{1,2,3},"invalid","fixture"); throw new AssertionError("Invalid image accepted"); }
+    catch(IOException expected) { }
+    check(hash.equals(PortraitStore.metadata(target,c).getString("sha256")), "Failed portrait replacement retains the previous painting");
+    PortraitGenerator cancelled = new PortraitGenerator(); cancelled.cancel();
+    try { cancelled.generate(PortraitGenerator.DEFAULT_BASE,"fixture","",new CodlingArtBrief(c)); throw new AssertionError("Cancelled request accepted"); }
+    catch(java.io.InterruptedIOException expected) { }
+    check(sameJson(new JSONObject(before),new JSONObject(repository.export())), "Portrait success, failure and cancellation preserve the entire saved world");
+    Activity chat = startActivitySync(new Intent(target, ConversationActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    waitFrame(scene(chat));
+    check(!hasGl(chat.getWindow().getDecorView()), "Conversation presents an illustrated companion without OpenGL");
+    saveSceneScreenshot(target,scene(chat),"illustrated-chat.png");
+    runOnMainSync(chat::finish);
+    Activity studio = startActivitySync(new Intent(target, ArtStudioActivity.class).putExtra("id",c.optString("id")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    waitFrame(scene(studio));
+    savePortraitScreenshot(target,scene(studio));
+    runOnMainSync(studio::finish);
+    evidence.append("LIMITATION Actual Nightmare Mobile model inference and Samsung portrait quality require physical-device setup and testing.\n");
   }
 
-  private void tapResident(SceneView view, int index) throws Exception {
-    float[] point = view.scene.screenPoints[index];
+  private static String httpLine(InputStream input) throws IOException {
+    ByteArrayOutputStream line = new ByteArrayOutputStream(); int c;
+    while ((c=input.read())!=-1 && c!='\n') { if(c!='\r')line.write(c);if(line.size()>8192)throw new IOException("HTTP header too long"); }
+    if(c<0)throw new EOFException();
+    return line.toString(java.nio.charset.StandardCharsets.US_ASCII.name());
+  }
+
+  private static boolean hasGl(View view) {
+    if(view instanceof android.opengl.GLSurfaceView)return true;
+    if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(hasGl(((ViewGroup)view).getChildAt(i)))return true;
+    return false;
+  }
+
+  private void tapResident(IllustratedSceneView view, int index) throws Exception {
+    android.graphics.RectF box = view.painter.place(index, view.getWidth(), view.getHeight());
+    float[] point = {box.centerX(),box.centerY()};
     int[] origin = new int[2];
     runOnMainSync(() -> view.getLocationOnScreen(origin));
     long down = android.os.SystemClock.uptimeMillis();
@@ -396,7 +420,7 @@ public final class DeviceAcceptance extends Instrumentation {
     waitForIdleSync();
   }
 
-  private void orbitAndPinch(SceneView view) throws Exception {
+  private void dragAndPinch(IllustratedSceneView view) throws Exception {
     int[] origin = new int[2];
     runOnMainSync(() -> view.getLocationOnScreen(origin));
     float x = origin[0] + view.getWidth() * .5f, y = origin[1] + view.getHeight() * .5f;
@@ -406,7 +430,7 @@ public final class DeviceAcceptance extends Instrumentation {
     for (int i = 0; i < actions.length; i++) {
       MotionEvent event = MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), actions[i], x + offsets[i], y, 0);
       event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-      check(getUiAutomation().injectInputEvent(event, true), "Android accepted orbit event " + i);
+      check(getUiAutomation().injectInputEvent(event, true), "Android accepted drag event " + i);
       event.recycle();
       Thread.sleep(30);
     }
@@ -456,21 +480,21 @@ public final class DeviceAcceptance extends Instrumentation {
     saveVillageScreenshot(target, village);
     tapControl(activity, "village-World");
     waitFrame(scene(activity));
-    check(scene(activity).scene.screenPoints.length == 4, "Tree portal opens the persistent shared 3D biome");
+    check(scene(activity).painter.residents.size() == 4, "Tree portal opens the persistent illustrated biome");
     click(activity, "Home");
     tapControl(activity, "village-Collection");
     check(find(activity.getWindow().getDecorView(), "Your Codlings") != null,
         "Archive opens the existing collection");
     String artPrimary = WorldState.primary(repository.snapshot()).getString("id");
-    ActivityMonitor artMonitor = addMonitor(IllustrationActivity.class.getName(), null, false);
-    click(activity, "Illustrated art studies");
+    ActivityMonitor artMonitor = addMonitor(ArtStudioActivity.class.getName(), null, false);
+    click(activity, "Visit the portrait atelier");
     Activity illustrated = artMonitor.waitForActivityWithTimeout(10_000);
     removeMonitor(artMonitor);
-    check(illustrated != null, "Field Guide opens the original Nox illustration alongside 3D");
-    View portrait = illustrated.getWindow().getDecorView().findViewWithTag("illustration-full");
-    savePortraitScreenshot(target, (ImageView)portrait);
+    check(illustrated != null, "Field Guide opens the genome-linked portrait atelier");
+    waitFrame(scene(illustrated));
+    savePortraitScreenshot(target, scene(illustrated));
     check(artPrimary.equals(WorldState.primary(repository.snapshot()).getString("id")),
-        "Illustration viewing preserves the Primary identity");
+        "Portrait atelier preserves the Primary identity");
     runOnMainSync(illustrated::finish);
     waitForIdleSync();
     click(activity, "Home");
@@ -491,10 +515,10 @@ public final class DeviceAcceptance extends Instrumentation {
     runOnMainSync(chat::finish);
     waitForIdleSync();
     tapControl(activity, "village-companion");
-    SceneView home = scene(activity);
+    IllustratedSceneView home = scene(activity);
     waitFrame(home);
-    check(home.scene.habitatMode && home.scene.screenPoints.length == 1,
-        "Game home focuses the Primary in a real 3D habitat");
+    check(home.painter.mode == IllustratedPainter.Mode.SINGLE && home.painter.residents.size() == 1,
+        "Game home focuses the Primary in an illustrated habitat");
     JSONObject original = WorldState.primary(repository.snapshot());
     String id = original.getString("id"), genome = original.getString("genome");
     int care = original.optInt("care");
@@ -502,9 +526,9 @@ public final class DeviceAcceptance extends Instrumentation {
     tapResident(home, 0);
     check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
         "Tapping the home Codling persists attention exactly once");
-    orbitAndPinch(scene(activity));
+    dragAndPinch(scene(activity));
     check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 1,
-        "Orbit and pinch gestures never trigger accidental care");
+        "Drag and pinch gestures never trigger accidental care");
     click(activity, "Care");
     click(activity, "Feed");
     check(FamilyLife.find(repository.snapshot(), id).optInt("care") == care + 2,
@@ -521,9 +545,9 @@ public final class DeviceAcceptance extends Instrumentation {
           }
     });
     click(activity, "Nursery");
-    SceneView nursery = scene(activity);
+    IllustratedSceneView nursery = scene(activity);
     waitFrame(nursery);
-    check(nursery.scene.nurseryMode, "Nursery renders four recognizable 3D nests");
+    check(nursery.painter.mode == IllustratedPainter.Mode.NURSERY && nursery.painter.places() == 4, "Nursery renders four recognizable illustrated places");
     int count = HabitatPolicy.count(repository.snapshot(), "Nursery");
     check(count > 0 && count < 4, "Nursery fixture has both occupied and empty places");
     for (int i = 0; i < 4; i++) {
@@ -534,7 +558,7 @@ public final class DeviceAcceptance extends Instrumentation {
     saveSceneScreenshot(target, nursery, "game-nursery.png");
     tapResident(nursery, 0);
     waitFrame(scene(activity));
-    check(!scene(activity).scene.nurseryMode, "Tapping a Nursery resident opens their profile safely");
+    check(scene(activity).painter.mode == IllustratedPainter.Mode.SINGLE, "Tapping a Nursery resident opens their profile safely");
     click(activity, "Home");
     click(activity, "Nursery");
     runOnMainSync(() -> activity.getWindow().getDecorView()
@@ -545,7 +569,7 @@ public final class DeviceAcceptance extends Instrumentation {
     click(activity, "More");
     click(activity, "Settings & permissions");
     runOnMainSync(() -> {
-      TextView toggle = find(activity.getWindow().getDecorView(), "Reduce motion in habitats and character previews");
+      TextView toggle = find(activity.getWindow().getDecorView(), "Reduce motion in portraits and habitats");
       if (!((Switch)toggle).isChecked()) toggle.performClick();
     });
     check(target.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("reducedMotion", false),
@@ -559,7 +583,7 @@ public final class DeviceAcceptance extends Instrumentation {
     check(still.drawnFrames == frames, "Reduced-motion village schedules no ambient redraw loop");
     tapControl(activity, "village-companion");
     waitFrame(scene(activity));
-    check(scene(activity).scene.reducedMotion, "New habitats honor reduced motion");
+    check(scene(activity).reducedMotion, "New habitats honor reduced motion");
     WorldState.validate(repository.snapshot());
     runOnMainSync(activity::finish);
     villageRotation(target);
@@ -606,55 +630,37 @@ public final class DeviceAcceptance extends Instrumentation {
     saveIllustratedScreenshot(target, village, "game-village.png", .5f);
   }
 
-  private void savePortraitScreenshot(Context target, ImageView view) throws Exception {
-    check(view != null, "Illustrated portrait has a native image view");
+  private void savePortraitScreenshot(Context target, IllustratedSceneView view) throws Exception {
+    check(view != null, "Illustrated portrait has a Canvas view");
     Bitmap expected = CharacterArt.bitmap(target);
-    long until = System.currentTimeMillis() + 10_000;
+    long until=System.currentTimeMillis()+10000;
     do {
-      float[] points = new float[9 * 13 * 2];
-      for (int y = 0; y < 13; y++) for (int x = 0; x < 9; x++) {
-        int index = (y * 9 + x) * 2;
-        points[index] = (x + .5f) * expected.getWidth() / 9;
-        points[index + 1] = (y + .5f) * expected.getHeight() / 13;
-      }
-      int[] location = new int[2];
-      runOnMainSync(() -> {
-        // ImageView's matrix maps Drawable units, which may differ from bitmap pixels
-        // when BitmapDrawable applies the device's display density.
-        float dx = view.getDrawable().getIntrinsicWidth() / (float)expected.getWidth();
-        float dy = view.getDrawable().getIntrinsicHeight() / (float)expected.getHeight();
-        for (int i = 0; i < points.length; i += 2) { points[i] *= dx; points[i + 1] *= dy; }
-        view.getImageMatrix().mapPoints(points);
-        view.getLocationOnScreen(location);
-      });
-      Bitmap actual = getUiAutomation().takeScreenshot();
-      if (actual != null) {
-        int matches = 0;
-        for (int y = 0; y < 13; y++) for (int x = 0; x < 9; x++) {
-          int index = (y * 9 + x) * 2;
-          int sx = Math.round(points[index] + location[0]), sy = Math.round(points[index + 1] + location[1]);
-          if (sx < 0 || sy < 0 || sx >= actual.getWidth() || sy >= actual.getHeight()) continue;
-          int a = actual.getPixel(sx, sy), e = expected.getPixel(
-              (int)((x + .5f) * expected.getWidth() / 9), (int)((y + .5f) * expected.getHeight() / 13));
-          int distance = Math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(e))
-              + Math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(e))
-              + Math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(e));
-          if (distance < 64) matches++;
+      final int[] origin=new int[2];
+      runOnMainSync(()->view.getLocationOnScreen(origin));
+      android.graphics.RectF art=view.painter.place(0,view.getWidth(),view.getHeight());art.inset(2,2);
+      float scale=Math.min(art.width()/expected.getWidth(),art.height()/expected.getHeight());
+      float left=art.centerX()-expected.getWidth()*scale/2,top=art.centerY()-expected.getHeight()*scale/2;
+      Bitmap actual=getUiAutomation().takeScreenshot();int matches=0;
+      if(actual!=null){
+        for(int y=0;y<13;y++)for(int x=0;x<9;x++){
+          int ex=(int)((x+.5f)*expected.getWidth()/9),ey=(int)((y+.5f)*expected.getHeight()/13);
+          int sx=Math.round(origin[0]+left+ex*scale),sy=Math.round(origin[1]+top+ey*scale);
+          if(sx<0||sy<0||sx>=actual.getWidth()||sy>=actual.getHeight())continue;
+          int a=actual.getPixel(sx,sy),e=expected.getPixel(ex,ey);
+          int distance=Math.abs(android.graphics.Color.red(a)-android.graphics.Color.red(e))
+              +Math.abs(android.graphics.Color.green(a)-android.graphics.Color.green(e))+Math.abs(android.graphics.Color.blue(a)-android.graphics.Color.blue(e));
+          if(distance<72)matches++;
         }
-        if (matches >= 9 * 13 * .8f) {
-          try (FileOutputStream output = new FileOutputStream(new File(target.getExternalFilesDir(null), "game-portrait.png"))) {
-            actual.compress(Bitmap.CompressFormat.PNG, 100, output);
-          }
-          actual.recycle();
-          evidence.append("MEASURE portrait reference pixels matched=").append(matches).append("/117\n");
-          check(true, "Original Nox illustration reaches the Android display in game-portrait.png");
-          return;
+        if(matches>=9*13*.8f){
+          try(FileOutputStream output=new FileOutputStream(new File(target.getExternalFilesDir(null),"game-portrait.png"))){actual.compress(Bitmap.CompressFormat.PNG,100,output);}
+          actual.recycle();evidence.append("MEASURE portrait reference pixels matched=").append(matches).append("/117\n");
+          check(true,"Original Nox illustration reaches the Android display in game-portrait.png");return;
         }
         actual.recycle();
       }
       Thread.sleep(100);
-    } while (System.currentTimeMillis() < until);
-    throw new AssertionError("Displayed portrait does not match the original packaged artwork");
+    }while(System.currentTimeMillis()<until);
+    throw new AssertionError("Displayed portrait does not match the saved painting");
   }
 
   private void saveIllustratedScreenshot(Context target, View illustration, String name, float visibleFraction) throws Exception {
@@ -691,7 +697,7 @@ public final class DeviceAcceptance extends Instrumentation {
     throw new AssertionError("Illustration did not reach the Android display: " + name);
   }
 
-  private void saveSceneScreenshot(Context target, SceneView view, String name) throws Exception {
+  private void saveSceneScreenshot(Context target, IllustratedSceneView view, String name) throws Exception {
     android.graphics.Rect viewport = new android.graphics.Rect();
     runOnMainSync(() -> view.getGlobalVisibleRect(viewport));
     check(viewport.width() > 0 && viewport.height() > 0, "Habitat viewport is visible");
@@ -927,7 +933,7 @@ public final class DeviceAcceptance extends Instrumentation {
       Thread.sleep(250);
     check(
         LivingWallpaperService.framesDrawn > frames,
-        "Android live-wallpaper preview rendered the shared EGL scene");
+        "Android live-wallpaper preview rendered the illustrated Canvas scene");
     startActivitySync(
         new Intent(target, MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
@@ -937,14 +943,11 @@ public final class DeviceAcceptance extends Instrumentation {
         "Wallpaper renderer pauses after preview becomes hidden");
   }
 
-  private void waitFrame(SceneView view) throws Exception {
-    long until = System.currentTimeMillis() + 20_000;
-    while (!view.scene.hasFrame()
-        && view.scene.failure.isEmpty()
-        && System.currentTimeMillis() < until) Thread.sleep(200);
-    check(
-        view.scene.failure.isEmpty() && view.scene.ready && view.scene.hasFrame(),
-        "OpenGL ES scene produced a frame on Android (ready=" + view.scene.ready + ", failure=" + view.scene.failure + ")");
+  private void waitFrame(IllustratedSceneView view) throws Exception {
+    check(view != null, "Illustrated viewport exists");
+    long until = System.currentTimeMillis() + 10000;
+    while(view.framesDrawn==0 && System.currentTimeMillis()<until)Thread.sleep(100);
+    check(view.framesDrawn>0,"Illustrated Canvas produced a frame on Android");
   }
 
   private void check(boolean value, String name) {
@@ -983,17 +986,17 @@ public final class DeviceAcceptance extends Instrumentation {
     }
   }
 
-  private SceneView scene(Activity activity) {
-    final SceneView[] found = {null};
+  private IllustratedSceneView scene(Activity activity) {
+    final IllustratedSceneView[] found = {null};
     runOnMainSync(() -> found[0] = findScene(activity.getWindow().getDecorView()));
     return found[0];
   }
 
-  private static SceneView findScene(View view) {
-    if (view instanceof SceneView) return (SceneView) view;
+  private static IllustratedSceneView findScene(View view) {
+    if (view instanceof IllustratedSceneView) return (IllustratedSceneView) view;
     if (view instanceof ViewGroup)
       for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
-        SceneView result = findScene(((ViewGroup) view).getChildAt(i));
+        IllustratedSceneView result = findScene(((ViewGroup) view).getChildAt(i));
         if (result != null) return result;
       }
     return null;

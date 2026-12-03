@@ -2,7 +2,7 @@
 
 **Born from a code. Raised by you.** An Android barcode companion ecosystem, developed with $0 additional expenditure.
 
-The integrated **0.3.1 Living World Alpha** implements barcode Genesis, distinct procedural 3D characters, a four-resident shared biome, persistent personality and care, autonomous relationships and inherited offspring, conversation, an optional overlay and a living wallpaper. It remains a prerelease until physical Samsung Galaxy S26 / Android 17 acceptance is completed.
+The **0.7.0 Illustrated Companions Alpha** candidate makes detailed paintings the active presentation across the companion, Nursery, Biome, conversation, overlay and wallpaper. Barcode DNA supplies a versioned art brief and seed for a connected **free on-phone Nightmare Mobile artist**, plus persistent personality, care, player bonds, autonomous Codling relationships and inherited offspring. Existing Nox art is bundled; other paintings require phone artist setup or an imported picture. The 3D infrastructure is retained for later, outside active gameplay. Check the recovery ledger for the last actually published version and evidence.
 
 - [Release candidate and phone acceptance](docs/RELEASE_CANDIDATE.md)
 - [Current recovery ledger](docs/RECOVERY_LEDGER.md)
@@ -24,7 +24,7 @@ The delivered APK uses the non-debuggable release variant; the same signed relea
 
 ## How the application is organized
 
-`WorldRepository` owns one transactional AtomicFile world shared by activities, overlay and wallpaper. `WorldState`, `CodlingLife`, `LifeSimulation` and `FamilyLife` implement identity, care, bounded simulation, kinship and births. `SceneRenderer`/`SceneView` render actual procedural 3D geometry. `ConversationActivity` coordinates Android speech, optional AICore inference and private-LAN inference with an honest local-dialogue fallback. Photos remain private and user-selected.
+`WorldRepository` owns one transactional AtomicFile world shared by activities, overlay and wallpaper. `WorldState`, `CodlingLife`, `LifeSimulation` and `FamilyLife` implement identity, care, bounded simulation, kinship and births. `IllustratedPainter`/`IllustratedSceneView` share the active 2D presentation. `PortraitStore` saves paintings independently and atomically; `CodlingArtBrief` and `PortraitGenerator` connect barcode identity to the user-configured local artist. The prior `SceneRenderer`/`SceneView` and character assets remain parked. `ConversationActivity` coordinates Android speech, optional AICore inference and private-LAN inference with an honest local-dialogue fallback. Photos remain private and user-selected.
 
 A v3 world imports existing v1/v2 preferences while retaining the original saves. Backup import merges identities rather than replacing an existing individual. Birth event IDs, pending births and daily replay markers are written atomically with all effects.
 
@@ -36,7 +36,7 @@ Overlay and accessible-screen-text observation each require user-controlled Andr
 
 ## Verification limits
 
-JVM tests are domain evidence. Emulator rendering and lifecycle checks are separate evidence. Neither establishes physical GPU, camera, speech, AICore or battery behavior on a Galaxy S26. Procedural models are not reference-image reconstructions. See the recovery ledger for exact commits and completed versus pending checks.
+JVM tests are domain evidence. Emulator rendering and lifecycle checks are separate evidence. Neither establishes physical GPU, camera, speech, AICore or battery behavior on a Galaxy S26. The local art API protocol fixture does not prove actual neural inference, portrait quality or render latency; these require Nightmare setup and a real installed image model on the phone. See the recovery ledger for exact commits and completed versus pending checks.
 
 ## Main dependencies
 

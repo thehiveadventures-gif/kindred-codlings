@@ -22,7 +22,7 @@ public final class ConversationActivity extends Activity implements RecognitionL
   private Button listen, send;
   private TextToSpeech speech;
   private SpeechRecognizer recognizer;
-  private SceneView scene;
+  private IllustratedSceneView scene;
   private View illustratedHeader;
   private TextView compactName;
   private boolean speechReady, busy, active;
@@ -60,7 +60,7 @@ public final class ConversationActivity extends Activity implements RecognitionL
     compactName = Ui.text(this, c.optString("name"), 18, Ui.GOLD);
     compactName.setVisibility(View.GONE);
     root.addView(compactName);
-    scene = new SceneView(this, Collections.singletonList(c), false, false, null);
+    scene = new IllustratedSceneView(this, Collections.singletonList(c), IllustratedPainter.Mode.SINGLE, null,512);
     root.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 150)));
     root.addView(
         Ui.text(

@@ -20,8 +20,9 @@ public final class CompanionOverlayService extends Service {
   private WindowManager windows;
   private WindowManager.LayoutParams position;
   private LinearLayout panel;
-  private SceneView scene;
+  private IllustratedSceneView scene;
   private String primaryId = "", lastState = "";
+  private long artRevision;
   private boolean visible = true;
   private final Handler clock = new Handler(Looper.getMainLooper());
   private final Runnable refresh =
@@ -38,7 +39,7 @@ public final class CompanionOverlayService extends Service {
             stopSelf();
             return;
           }
-          if (!primaryId.equals(primary.optString("id")) || !lastState.equals(primary.toString()))
+          if (!primaryId.equals(primary.optString("id")) || !lastState.equals(primary.toString()) || artRevision != getSharedPreferences("settings", MODE_PRIVATE).getLong("artRevision",0))
             show(primary);
           if (!getSharedPreferences("settings", MODE_PRIVATE).getBoolean("screenAwareness", false))
             ScreenObservation.current = "";
@@ -129,6 +130,7 @@ public final class CompanionOverlayService extends Service {
       if (scene != null) scene.onPause();
       windows.removeView(panel);
     }
+    artRevision = getSharedPreferences("settings", MODE_PRIVATE).getLong("artRevision",0);
     primaryId = primary.optString("id");
     lastState = primary.toString();
     panel = Ui.column(this);
@@ -136,7 +138,7 @@ public final class CompanionOverlayService extends Service {
     TextView handle = Ui.text(this, primary.optString("name") + "  ·  drag", 11, Ui.ACCENT);
     handle.setGravity(Gravity.CENTER);
     panel.addView(handle, new LinearLayout.LayoutParams(-1, Ui.dp(this, 28)));
-    scene = new SceneView(this, Collections.singletonList(primary), false, true, null);
+    scene = new IllustratedSceneView(this, Collections.singletonList(primary), IllustratedPainter.Mode.SINGLE, null,512);
     scene.setFrameDelay(66);
     panel.addView(scene, new LinearLayout.LayoutParams(-1, Ui.dp(this, 176)));
     LinearLayout actions = Ui.row(this);

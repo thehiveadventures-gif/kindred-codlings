@@ -137,6 +137,7 @@ public final class OfflineConversation {
 
   public static void saveTurn(JSONObject c, String user, String answer, String mode, long now)
       throws JSONException {
+    CompanionBond.share(c, "Conversation", now);
     JSONArray prior = c.optJSONArray("conversation"), turns = new JSONArray();
     if (prior != null)
       for (int i = Math.max(0, prior.length() - 39); i < prior.length(); i++)

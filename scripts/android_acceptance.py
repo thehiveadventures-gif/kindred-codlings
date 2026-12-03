@@ -18,13 +18,14 @@ def adb(*args):
 
 def accept():
     adb("logcat", "-c")
-    # Separate disposable emulator fixtures prove both the older and current public
+    # Separate disposable emulator fixtures prove older and current public
     # update paths. Never run fixture cleanup against a handset or an owner's save.
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != "1":
         raise SystemExit("Acceptance fixtures require a disposable Android emulator")
     baselines = (
         ("0.3.1", "Living-World", "2ab4b4dd97002e36fc871e5fc0c05488b238b1ce4bf8e665e306d0eea0e82d6f", ""),
-        ("0.5.0", "Living-Habitat", "64a4aeb3467ce8c10f9439e8cf37c383f1d2293820097d72ba89f9552b862089", "current-"),
+        ("0.5.0", "Living-Habitat", "64a4aeb3467ce8c10f9439e8cf37c383f1d2293820097d72ba89f9552b862089", "habitat-"),
+        ("0.6.0", "Illustrated-Valley", "4b05da23624e1685effcb7c7498e2211928edcce4aa56024a3593c73ae7cdda9", "current-"),
     )
     for index, (version, title, digest, label) in enumerate(baselines):
         if index:
@@ -55,17 +56,16 @@ def phase_result(phase, report=None):
     return output
 
 def run_phases():
-    for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "graphics", "game-ui"):
-        if phase in ("verify-restart", "graphics", "game-ui"):
+    for phase in ("exercise", "verify-restart", "keyboard", "media", "external-features", "illustrated-portraits", "game-ui"):
+        if phase in ("verify-restart", "illustrated-portraits", "game-ui"):
             adb("shell", "am", "force-stop", "com.kindred.codlings")
         phase_result(phase)
         if phase == "keyboard":
             adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/conversation-keyboard.png", "android-acceptance-keyboard.png")
         if phase == "exercise":
             adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/biome-acceptance.png", "android-acceptance-biome.png")
-        if phase == "graphics":
-            for genre in ("demonic", "fantasy", "robotic", "angelic"):
-                adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/graphics-{genre}.png", f"android-acceptance-graphics-{genre}.png")
+        if phase == "illustrated-portraits":
+            adb("pull", "/sdcard/Android/data/com.kindred.codlings/files/illustrated-chat.png", "android-acceptance-illustrated-chat.png")
         if phase == "game-ui":
             for screen in ("village", "portrait", "home", "nursery"):
                 adb("pull", f"/sdcard/Android/data/com.kindred.codlings/files/game-{screen}.png", f"android-acceptance-game-{screen}.png")
@@ -73,7 +73,7 @@ def run_phases():
 try:
     accept()
 finally:
-    # A failed first frame still needs the shader/GL exception and the visible result.
+    # Capture Android exceptions and the visible result, including failures.
     # Keep these even when instrumentation exits before its normal screenshot path.
     try:
         pathlib.Path("android-acceptance-logcat.txt").write_text(adb("logcat", "-d", "-v", "threadtime"))
