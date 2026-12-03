@@ -1,3 +1,10 @@
+## ACTIVE: Owner pivots to illustrated companions — December 2, 2026, 21:43 Central
+
+- Physical 0.6.0 screenshots confirm the detailed illustration is desired; the messy 3D presentation is rejected. Owner now directs illustrated companions with minimal characteristic movement/effects, barcode/personality/player bonds/Codling relationships and breeding as the core game. Preserve the 3D infrastructure for possible future work, but remove its active presentation. This supersedes earlier instructions to show 3D alongside art.
+- All existing Nox UUID/genome/gender, memories, conversations, relationships, care, journal, capacities and Primary rules remain mandatory. No save reset, no Faith change, $0 additional expenditure. New release must advance beyond code7.
+- First slice: replace active 3D views across companion/profile/chat/Nursery/biome/overlay/wallpaper with illustrated presentations, subtle optional personality effects and native accessibility; preserve and improve the social/care loop. Build a truthful genome-driven original art-generation path; do not mislabel a fixed portrait bank or placeholder as unique generated art.
+- Source starts from verified 0.6.0 production c4a9dc7; latest production CI47028334581 passed. Active branch feature/illustrated-companions-20261203; lease through05:45Z. Implement, test actual Android views, inspect screenshots/APK, publish versioned update and record exact evidence. Current pivot is not yet implemented/verified.
+
 ## PUBLISHED: 0.6.0 Illustrated Valley Alpha — December 2, 2026, 21:28 Central
 
 - **Download:** [signed install-over APK](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.6.0-alpha/Kindred-0.6.0-Illustrated-Valley-Alpha.apk); [release and eight actual Android captures](https://github.com/thehiveadventures-gif/kindred-codlings/releases/tag/v0.6.0-alpha); [verification JSON](https://github.com/thehiveadventures-gif/kindred-codlings/releases/download/v0.6.0-alpha/Kindred-0.6.0-Verification.json). Public anonymous download independently checked against the reviewed artifact: **12,508,545 bytes**.
