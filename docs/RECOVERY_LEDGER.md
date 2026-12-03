@@ -1,3 +1,8 @@
+## Portable backup partial-commit repair — 2026-12-03 12:xx UTC
+
+- Candidate commit `2062939d8dd254c855a93693d957443bc812b805` changes `PortraitBackup.importFrom` to validate the full ZIP first, stage only missing AtomicFile portrait records, then merge the world. On an exception it deletes only records created by this import; existing paintings are never overwritten. Repository monitor serializes this operation against world mutations. This repairs the previously identified *world-first* partial-commit path in ordinary exception handling; sudden process death between staging and merge still needs recovery design and device verification.
+- **NOT VERIFIED:** no targeted ZIP round-trip/malformed/archive/rollback Android tests or install-over verification were completed for this commit. Do not merge PR #7 or publish a new APK yet. Verify compilation and exact run SHA (including workflow_dispatch), add tests and inspect screenshots. Existing 0.7.0 remains published. No spending or Faith changes.
+
 ## Portable backup verification checkpoint — 2026-12-03 11:00 UTC
 
 - Confirmed **workflow_dispatch** [47080808643](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47080808643) for source `d0ba1ad4841ee30e29e8ff5c266a701370fe5519`: `assemble` and actual API35 `emulator` jobs completed **success**; promotion/prerelease skipped by design. Evidence artifact `kindred-android-acceptance` ID `15707015698` (archive digest `sha256:a18a7b551d667854e18177ac2d91f3fb7d39edf42d2f013b3fbe3f2544e47ba5`); verified APK bundle ID `15706129239` (archive digest `sha256:e02e78f667e870460e26cf6a8a64088e12eec61b5551b10b8f4e357c99842926`). These are **ZIP artifact digests, not APK SHA-256**.
