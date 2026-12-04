@@ -1,3 +1,9 @@
+## Portable portrait export consistency — verification confirmed 2026-12-04 UTC
+
+Candidate source `545cb6db9b9a72613817c8782303731adbc2e99d` passed [GitHub Actions workflow_dispatch 47239850205](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47239850205). Assemble and API35 emulator jobs both completed **success**; publication jobs were intentionally skipped. This verifies the synchronized portrait/world snapshot and 300-identity export-bound change at that exact source, in addition to existing Android backup integrity tests. Artifact archives: Android acceptance ID 15791855995 (ZIP SHA256 41cfc68f1de2b7394870ad8cc75bf77d4982a77c835a9f9a596dc284254fb7ea); test reports ID 15791277495 (ZIP SHA256 c799fc1e66dad745dd89a7699eb4205c20a51434a4621b1100868ea41f658e22); verified build ID 15791237003 (ZIP SHA256 b042ed33cdcc5012bdb5a7df69a00ef165085ac1885eb30e0488b0c512b8ecbc). These are **archive** hashes, not APK hashes. Checked workflow_dispatch, push and pull_request: only workflow_dispatch returned this run. Production and candidate compare: 22 commits ahead, zero behind, as checked before this ledger-only commit.
+
+**Not released:** Process-death ZIP import recovery, signed install-over portrait preservation, independent extracted APK signature/hash inspection and actual current screenshots still require review. Do not merge/publish merely on green CI. PR7 stays draft; 0.7.0/code8 remains public. Real Nightmare neural inference and Galaxy physical acceptance remain separate checks. No expenditure, owner data reset, credential exposure, Faith modification or active 3D restoration.
+
 ## December 4 UTC — portable backup export consistency follow-up
 
 - Verified production lease remains released, PR #7 draft and ahead of production with no behind commits; latest preceding green dispatch run 47223660065 verified the forged-checksum regression at 071470c7.
