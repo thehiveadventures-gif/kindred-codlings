@@ -25,6 +25,7 @@ public final class PortraitBackup {
     ZipOutputStream zip = new ZipOutputStream(destination);
     add(zip, "world.json", worldBytes);
     HashSet<String> seen = new HashSet<>();
+    long exportedArtBytes = 0;
     for (JSONObject c : repository.snapshot()) {
       String key = PortraitStore.key(c);
       if (!seen.add(key)) continue;
@@ -33,6 +34,9 @@ public final class PortraitBackup {
       if (!file.isFile()) continue;
       byte[] bytes = new AtomicFile(file).readFully();
       if (bytes.length > MAX_RECORD) throw new IOException("Portrait record too large");
+      exportedArtBytes += bytes.length;
+      if (exportedArtBytes > MAX_TOTAL_ART_BYTES)
+        throw new IOException("Combined portrait export exceeds safe backup budget");
       validate(c, bytes);
       add(zip, "portraits/" + key + ".record", bytes);
     }
