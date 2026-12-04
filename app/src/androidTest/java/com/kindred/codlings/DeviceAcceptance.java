@@ -397,6 +397,23 @@ public final class DeviceAcceptance extends Instrumentation {
         "Restored painting has the exact original checksum");
     check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
         "Restoring missing artwork does not change saved gameplay");
+    // Simulate abrupt termination after an orphan portrait write but before world commit.
+    // A valid existing Codling's painting must survive the same recovery pass.
+    String orphanKey = String.join("", java.util.Collections.nCopies(64, "a"));
+    File orphan = new File(target.getFilesDir(), "portrait-art/" + orphanKey + ".record");
+    new java.io.FileOutputStream(orphan).write(new byte[]{1,2,3});
+    File pending = new File(target.getFilesDir(), "portrait-import-pending.json");
+    android.util.AtomicFile pendingAtomic = new android.util.AtomicFile(pending);
+    java.io.FileOutputStream pendingOut = pendingAtomic.startWrite();
+    pendingOut.write(new JSONArray().put(orphanKey).put(PortraitStore.key(c)).toString()
+        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    pendingAtomic.finishWrite(pendingOut);
+    PortraitBackup.reconcile(target, repository.snapshot());
+    check(!orphan.exists() && !pending.exists(), "Interrupted import removes orphan art and clears durable journal");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Interrupted import preserves preexisting Codling artwork");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Interrupted import reconciliation preserves world and relationships");
     // An invalid archive must not change the existing world or art.
     for (byte[] malformed : new byte[][] {new byte[]{1,2,3}, portableZip("world.json", "not-json".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
         portableZip("../credentials", "private".getBytes(java.nio.charset.StandardCharsets.UTF_8))}) {
