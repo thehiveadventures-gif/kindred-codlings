@@ -13,6 +13,8 @@ public final class PortraitBackup {
   private static final int MAX_WORLD = 8_000_000;
   private static final int MAX_RECORD = 24_000_000;
   private static final int MAX_ART = 300;
+  // Bound total retained record bytes as well as each ZIP entry (mobile heap safety).
+  private static final long MAX_TOTAL_ART_BYTES = 48_000_000L;
   private PortraitBackup() {}
 
   public static void exportTo(Context context, WorldRepository repository, OutputStream destination) throws Exception {
@@ -78,6 +80,7 @@ public final class PortraitBackup {
     ZipInputStream zip = new ZipInputStream(source);
     ZipEntry entry;
     int entries = 0;
+    long totalArtBytes = 0;
     while ((entry = zip.getNextEntry()) != null) {
       if (++entries > MAX_ART + 1) throw new IOException("Too many backup entries");
       String name = entry.getName();
@@ -86,8 +89,13 @@ public final class PortraitBackup {
         if (world != null) throw new IOException("Duplicate world");
         world = new String(readBounded(zip, MAX_WORLD), StandardCharsets.UTF_8);
       } else if (name.matches("portraits/[a-f0-9]{64}\\.record")) {
-        if (art.put(name.substring(10, 74), readBounded(zip, MAX_RECORD)) != null)
-          throw new IOException("Duplicate portrait");
+        String key = name.substring(10, 74);
+        if (art.containsKey(key)) throw new IOException("Duplicate portrait");
+        byte[] record = readBounded(zip, MAX_RECORD);
+        totalArtBytes += record.length;
+        if (totalArtBytes > MAX_TOTAL_ART_BYTES)
+          throw new IOException("Combined portrait backup exceeds safe memory budget");
+        art.put(key, record);
       } else throw new IOException("Unexpected backup entry");
       zip.closeEntry();
     }
