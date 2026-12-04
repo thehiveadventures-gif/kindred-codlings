@@ -17,6 +17,41 @@ public final class PortraitBackup {
   private static final long MAX_TOTAL_ART_BYTES = 48_000_000L;
   private PortraitBackup() {}
 
+  private static final String IMPORT_JOURNAL = "portrait-import-pending.json";
+
+  /** Recover after process death without removing art for committed or preexisting identities. */
+  static void reconcile(Context context, Collection<JSONObject> committed) throws Exception {
+    File journalFile = new File(context.getFilesDir(), IMPORT_JOURNAL);
+    AtomicFile journal = new AtomicFile(journalFile);
+    if (!journalFile.exists() && !new File(journalFile + ".bak").exists()) return;
+    JSONArray pending = new JSONArray(new String(journal.readFully(), StandardCharsets.UTF_8));
+    if (pending.length() > MAX_ART) throw new IOException("Invalid portrait import journal");
+    HashSet<String> committedKeys = new HashSet<>();
+    for (JSONObject c : committed) committedKeys.add(PortraitStore.key(c));
+    for (int i = 0; i < pending.length(); i++) {
+      String key = pending.getString(i);
+      if (!key.matches("[a-f0-9]{64}")) throw new IOException("Invalid portrait journal key");
+      if (!committedKeys.contains(key))
+        new AtomicFile(new File(context.getFilesDir(), "portrait-art/" + key + ".record")).delete();
+    }
+    journal.delete();
+  }
+
+  private static void journal(Context context, Collection<String> keys) throws Exception {
+    JSONArray pending = new JSONArray();
+    for (String key : keys) pending.put(key);
+    AtomicFile file = new AtomicFile(new File(context.getFilesDir(), IMPORT_JOURNAL));
+    FileOutputStream out = null;
+    try {
+      out = file.startWrite();
+      out.write(pending.toString().getBytes(StandardCharsets.UTF_8));
+      file.finishWrite(out);
+    } catch (Exception e) {
+      if (out != null) file.failWrite(out);
+      throw e;
+    }
+  }
+
   public static void exportTo(Context context, WorldRepository repository, OutputStream destination) throws Exception {
     synchronized (repository) {
     String world = repository.export();
@@ -116,9 +151,14 @@ public final class PortraitBackup {
     // merge fails, remove just the files created by this import; existing art wins.
     // The repository lock prevents another world mutation during this operation.
     synchronized (repository) {
-      HashSet<String> current = new HashSet<>();
-      for (JSONObject c : repository.snapshot()) current.add(PortraitStore.key(c));
+      reconcile(context, repository.snapshot());
       ArrayList<File> created = new ArrayList<>();
+      ArrayList<String> missing = new ArrayList<>();
+      for (String key : art.keySet())
+        if (!new File(context.getFilesDir(), "portrait-art/" + key + ".record").exists())
+          missing.add(key);
+      // Durable write intent precedes every portrait file write.
+      journal(context, missing);
       try {
         for (Map.Entry<String, byte[]> e : art.entrySet()) {
           File file = new File(context.getFilesDir(), "portrait-art/" + e.getKey() + ".record");
@@ -139,11 +179,11 @@ public final class PortraitBackup {
         }
         repository.importSnapshot(world);
       } catch (Exception failure) {
-        for (File file : created) {
-          new AtomicFile(file).delete();
-        }
+        for (File file : created) new AtomicFile(file).delete();
+        reconcile(context, repository.snapshot());
         throw failure;
       }
+      reconcile(context, repository.snapshot());
       context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
           .putLong("artRevision", System.currentTimeMillis()).apply();
       return created.size();
