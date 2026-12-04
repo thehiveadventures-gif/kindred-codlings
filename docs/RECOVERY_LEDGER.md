@@ -1,3 +1,10 @@
+## December 4 UTC — portable backup export consistency follow-up
+
+- Verified production lease remains released, PR #7 draft and ahead of production with no behind commits; latest preceding green dispatch run 47223660065 verified the forged-checksum regression at 071470c7.
+- Implemented source commit `545cb6db9b9a72613817c8782303731adbc2e99d`: synchronize portable ZIP export's world JSON and portrait identity snapshot under the repository lock, preventing concurrent world mutations from creating mismatched archives. Enforce the 300-identity export cap even when portrait records are absent. No change to saved-world format, existing artwork, credentials, signer or active 3D.
+- Submitted free public-runner workflow_dispatch against `feature/portable-portrait-backup-20261203`, run_device_tests=true and publish_release=false. Dispatch API returned success without a run ID; **verification is pending**, do not claim this source passed until the new exact-head run and jobs are confirmed.
+- Remaining release gates: process-death import recovery, signed install-over preservation, APK signature/digest and actual screenshot review; next version >0.7.0 code >=9. No new release authorized yet.
+
 ## Verified latest portable-backup candidate CI — 2026-12-04 00:00 UTC
 
 - Independently read production ledger, active lease, pipeline, illustrated-companion design, issues #1/#2 and actual draft PR #7/source. Production lease is **released**; PR7 head **071470c7eeabf403b3589b4a1e30c889cafb73ec**, 19 commits ahead / zero behind production **721d2c257e2c03551a11201974ec218319fd3260**.
