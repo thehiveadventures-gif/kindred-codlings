@@ -1,3 +1,10 @@
+## Verified latest portable-backup candidate CI — 2026-12-04 00:00 UTC
+
+- Independently read production ledger, active lease, pipeline, illustrated-companion design, issues #1/#2 and actual draft PR #7/source. Production lease is **released**; PR7 head **071470c7eeabf403b3589b4a1e30c889cafb73ec**, 19 commits ahead / zero behind production **721d2c257e2c03551a11201974ec218319fd3260**.
+- Newly identified [workflow_dispatch run 47223660065](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47223660065) completed **success** on that exact PR head. Assemble job **144672171870** and actual API35 emulator job **144673727856** both succeeded. This supersedes the prior uncertainty about whether the forged-checksum regression was CI-verified; it is included in this source. Promotion and prerelease jobs were intentionally skipped.
+- Candidate artifacts: test reports **15783815141**, verified build **15783615882**, Android acceptance **15783341639**. Listed artifact ZIP SHA-256 values are **not APK hashes**; no candidate APK/signature/screenshot manual inspection or release claimed in this checkpoint.
+- Outstanding before merge/release: durable process-death recovery/journaling for portrait ZIP import; explicit signed install-over portrait retention; independent review of candidate APK identity/certificate/digest and real screenshot contents; version >0.7.0/code>=9 with stable signer. Physical Samsung/Nightmare model inference remains device-only. Published 0.7.0 stays unchanged. No spending, owner-data reset, active 3D or Faith changes.
+
 ## Portable backup integrity regression — 2026-12-03 UTC (candidate only)
 
 - Production lease is released; production head `721d2c257e2c03551a11201974ec218319fd3260`, draft PR #7 ahead with no behind commits. The latest verified Android workflow_dispatch run [47179659206](https://github.com/thehiveadventures-gif/kindred-codlings/actions/runs/47179659206) passed for source `bf1aaa3c457f1f6343a0f1028a4e1102c4f09fc6`; that success predates this new test.
