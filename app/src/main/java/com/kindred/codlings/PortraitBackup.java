@@ -16,6 +16,7 @@ public final class PortraitBackup {
   private PortraitBackup() {}
 
   public static void exportTo(Context context, WorldRepository repository, OutputStream destination) throws Exception {
+    synchronized (repository) {
     String world = repository.export();
     byte[] worldBytes = world.getBytes(StandardCharsets.UTF_8);
     if (worldBytes.length > MAX_WORLD) throw new IOException("World backup is too large");
@@ -25,15 +26,16 @@ public final class PortraitBackup {
     for (JSONObject c : repository.snapshot()) {
       String key = PortraitStore.key(c);
       if (!seen.add(key)) continue;
+      if (seen.size() > MAX_ART) throw new IOException("Too many portraits");
       File file = new File(context.getFilesDir(), "portrait-art/" + key + ".record");
       if (!file.isFile()) continue;
       byte[] bytes = new AtomicFile(file).readFully();
       if (bytes.length > MAX_RECORD) throw new IOException("Portrait record too large");
       validate(c, bytes);
       add(zip, "portraits/" + key + ".record", bytes);
-      if (seen.size() > MAX_ART) throw new IOException("Too many portraits");
     }
     zip.finish();
+    }
   }
 
   private static void add(ZipOutputStream zip, String name, byte[] data) throws IOException {
