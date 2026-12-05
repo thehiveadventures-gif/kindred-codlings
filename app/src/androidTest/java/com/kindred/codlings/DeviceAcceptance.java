@@ -370,6 +370,92 @@ public final class DeviceAcceptance extends Instrumentation {
       check(!artist.isAlive() && error.get()==null, "Authenticated local portrait protocol matches the saved genome (HTTP fixture only)");
       PortraitStore.save(target,c,result.png,"acceptance-http-fixture",result.info);
     }
+    // Portable artwork backup acceptance uses the real Android AtomicFile store and a real PNG.
+    ByteArrayOutputStream portableBytes = new ByteArrayOutputStream();
+    PortraitBackup.exportTo(target, repository, portableBytes);
+    byte[] portable = portableBytes.toByteArray();
+    String originalWorld = repository.export();
+    String originalArt = PortraitStore.metadata(target,c).getString("sha256");
+    check(portable.length > fixture.length, "Portable ZIP includes world and saved portrait pixels");
+    int newArt = PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(portable));
+    check(newArt == 0, "Import never overwrites existing paintings");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Portable round-trip retains all gameplay, memories and relationships");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Portable round-trip retains exact original portrait checksum");
+    // Simulate a new-device import where the world exists but the original portrait
+    // record is missing. This uses only the disposable Android CI fixture, never owner data.
+    File fixtureRecord = new File(target.getFilesDir(), "portrait-art/" + PortraitStore.key(c) + ".record");
+    check(fixtureRecord.isFile(), "Original synthetic portrait record exists before restore");
+    check(new android.util.AtomicFile(fixtureRecord).readFully().length > fixture.length,
+        "Portable test starts with a real AtomicFile portrait record");
+    new android.util.AtomicFile(fixtureRecord).delete();
+    check(!fixtureRecord.exists(), "Disposable fixture portrait removed to exercise missing-art restore");
+    int restoredArt = PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(portable));
+    check(restoredArt == 1, "Portable import restores exactly one missing original painting");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Restored painting has the exact original checksum");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Restoring missing artwork does not change saved gameplay");
+    // Simulate abrupt termination after an orphan portrait write but before world commit.
+    // A valid existing Codling's painting must survive the same recovery pass.
+    String orphanKey = String.join("", java.util.Collections.nCopies(64, "a"));
+    File orphan = new File(target.getFilesDir(), "portrait-art/" + orphanKey + ".record");
+    new java.io.FileOutputStream(orphan).write(new byte[]{1,2,3});
+    File pending = new File(target.getFilesDir(), "portrait-import-pending.json");
+    android.util.AtomicFile pendingAtomic = new android.util.AtomicFile(pending);
+    java.io.FileOutputStream pendingOut = pendingAtomic.startWrite();
+    pendingOut.write(new JSONArray().put(orphanKey).put(PortraitStore.key(c)).toString()
+        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    pendingAtomic.finishWrite(pendingOut);
+    PortraitBackup.reconcile(target, repository.snapshot());
+    check(!orphan.exists() && !pending.exists(), "Interrupted import removes orphan art and clears durable journal");
+    check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+        "Interrupted import preserves preexisting Codling artwork");
+    check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+        "Interrupted import reconciliation preserves world and relationships");
+    // An invalid archive must not change the existing world or art.
+    for (byte[] malformed : new byte[][] {new byte[]{1,2,3}, portableZip("world.json", "not-json".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+        portableZip("../credentials", "private".getBytes(java.nio.charset.StandardCharsets.UTF_8))}) {
+      try {
+        PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(malformed));
+        throw new AssertionError("Malformed portable archive accepted");
+      } catch (Exception expected) {
+        check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+            "Malformed ZIP leaves the saved world unchanged");
+        check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+            "Malformed ZIP leaves painted artwork unchanged");
+      }
+    }
+    // A structurally valid archive with a forged portrait digest must fail before
+    // any gameplay or existing artwork is changed.
+    ByteArrayOutputStream corruptedArchive = new ByteArrayOutputStream();
+    try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(new ByteArrayInputStream(portable));
+         java.util.zip.ZipOutputStream zout = new java.util.zip.ZipOutputStream(corruptedArchive)) {
+      java.util.zip.ZipEntry item;
+      while ((item = zin.getNextEntry()) != null) {
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192]; int count;
+        while ((count = zin.read(buffer)) != -1) data.write(buffer, 0, count);
+        byte[] bytes = data.toByteArray();
+        if (item.getName().startsWith("portraits/")) {
+          JSONObject forged = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
+          forged.put("sha256", "0000000000000000000000000000000000000000000000000000000000000000");
+          bytes = forged.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+        zout.putNextEntry(new java.util.zip.ZipEntry(item.getName()));
+        zout.write(bytes); zout.closeEntry(); zin.closeEntry();
+      }
+    }
+    try {
+      PortraitBackup.importFrom(target, repository, new ByteArrayInputStream(corruptedArchive.toByteArray()));
+      throw new AssertionError("Forged portrait digest accepted");
+    } catch (IOException | IllegalArgumentException expected) {
+      check(sameJson(new JSONObject(originalWorld), new JSONObject(repository.export())),
+          "Forged portrait checksum leaves gameplay unchanged");
+      check(originalArt.equals(PortraitStore.metadata(target,c).getString("sha256")),
+          "Forged portrait checksum leaves original painting unchanged");
+    }
     String hash = PortraitStore.metadata(target,c).getString("sha256");
     check(hash.equals(CodlingLife.digestBytes(fixture)), "Portrait pixels and provenance persisted atomically under the full genome");
     try { PortraitStore.save(target,c,new byte[]{1,2,3},"invalid","fixture"); throw new AssertionError("Invalid image accepted"); }
@@ -389,6 +475,16 @@ public final class DeviceAcceptance extends Instrumentation {
     savePortraitScreenshot(target,scene(studio));
     runOnMainSync(studio::finish);
     evidence.append("LIMITATION Actual Nightmare Mobile model inference and Samsung portrait quality require physical-device setup and testing.\n");
+  }
+
+  private static byte[] portableZip(String name, byte[] contents) throws Exception {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
+      zip.putNextEntry(new java.util.zip.ZipEntry(name));
+      zip.write(contents);
+      zip.closeEntry();
+    }
+    return bytes.toByteArray();
   }
 
   private static String httpLine(InputStream input) throws IOException {

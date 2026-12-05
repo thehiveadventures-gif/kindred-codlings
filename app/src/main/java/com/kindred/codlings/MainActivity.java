@@ -37,7 +37,9 @@ public final class MainActivity extends Activity {
       EXPORT = 4404,
       IMPORT = 4405,
       OVERLAY = 4406,
-      ART_STUDIO = 4407;
+      ART_STUDIO = 4407,
+      EXPORT_ART = 4408,
+      IMPORT_ART = 4409;
   private WorldRepository repository;
   private LinearLayout root, outer;
   private TextView message;
@@ -1043,6 +1045,22 @@ public final class MainActivity extends Activity {
                   .addCategory(Intent.CATEGORY_OPENABLE);
           startActivityForResult(intent, IMPORT);
         });
+    action(
+        "Export world + painted portraits (ZIP)",
+        () -> startActivityForResult(
+            new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .setType("application/zip")
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_TITLE, "kindred-world-and-portraits.zip"),
+            EXPORT_ART));
+    action(
+        "Import world + painted portraits (ZIP)",
+        () -> startActivityForResult(
+            new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .setType("application/zip")
+                .addCategory(Intent.CATEGORY_OPENABLE),
+            IMPORT_ART));
+    line("Portable ZIP includes private world history and original painted portrait pixels, but never your local artist token. Existing identities and paintings are kept when importing.");
     line(
         "Backups contain private memories and messages. Keep them private. Import merges without"
             + " replacing existing individuals; excess residents move safely to Sanctuary. Older"
@@ -1195,6 +1213,29 @@ public final class MainActivity extends Activity {
               runOnUiThread(() -> notice("Backup could not be exported."));
             }
           });
+    } else if (request == EXPORT_ART) {
+      io.execute(() -> {
+        try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+          if (out == null) throw new IOException("Cannot create ZIP");
+          PortraitBackup.exportTo(this, repository, out);
+          runOnUiThread(() -> notice("World and portrait artwork exported."));
+        } catch (Exception e) {
+          runOnUiThread(() -> notice("Portrait ZIP export failed. Existing saves are safe."));
+        }
+      });
+    } else if (request == IMPORT_ART) {
+      io.execute(() -> {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+          if (in == null) throw new IOException("Cannot open ZIP");
+          int restored = PortraitBackup.importFrom(this, repository, in);
+          runOnUiThread(() -> {
+            home();
+            notice("World merged; " + restored + " missing portraits restored. Existing art preserved.");
+          });
+        } catch (Exception e) {
+          runOnUiThread(() -> notice("Portrait ZIP import failed. Existing data was not erased."));
+        }
+      });
     } else if (request == IMPORT)
       io.execute(
           () -> {

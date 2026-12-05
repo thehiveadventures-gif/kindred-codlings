@@ -38,6 +38,9 @@ public final class WorldRepository {
                 ? CodlingStore.decodeLegacy(old.getString("codlings-v1", "[]"))
                 : CodlingStore.decode(v2));
       }
+      // Resolve interrupted portable art imports against the last durable world
+      // before normalizing or advancing simulation state.
+      PortraitBackup.reconcile(context, live);
       String legacy =
           context
               .getSharedPreferences("MainActivity", Context.MODE_PRIVATE)
